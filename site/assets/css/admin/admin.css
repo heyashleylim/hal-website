@@ -4,8 +4,10 @@
 
 /* ---------- page, tokens, focus ---------- */
 /* --muted is darker than brand.css's #777 here: the admin puts small grey text on tinted panels, and #777 falls below
-   4.5:1 contrast there (on --bg-alt, --bg-butter, --bad-bg). #666 passes on all of them. */
-.admin{--bad-bg:#FBE7E2;--bad-fg:#A4321A;--muted:#666666;--rail:64px;--subnav:240px;--rail-bg:var(--deep);min-height:100vh;background:var(--surface)}
+   4.5:1 contrast there (on --bg-alt, --bg-butter, --bad-bg). #666 passes on all of them.
+   --accent-text is a deeper vermilion for accent-coloured text and the primary button's hover: #DB4A2B is 4.2:1 on white
+   and the lighter --accent-hover 3.2:1, below the 4.5:1 rule; #C2411F is 5.2:1 (Alex, 2026-12-01, admin only). */
+.admin{--bad-bg:#FBE7E2;--bad-fg:#A4321A;--muted:#666666;--accent-text:#C2411F;--rail:64px;--subnav:240px;--rail-bg:var(--deep);min-height:100vh;background:var(--surface)}
 .admin a:focus-visible,.admin button:focus-visible,.admin input:focus-visible,.admin select:focus-visible,.admin textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .admin [hidden]{display:none!important}
 .admin code{font-size:.92em;background:var(--bg-alt);padding:1px 5px;border-radius:4px}
@@ -67,13 +69,13 @@ a.home-card:hover{border-color:var(--ink)}
 /* ---------- buttons ---------- */
 .btn-sm,.btn-ghost,.btn-danger{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:var(--r-sm);font:600 14px/1 var(--font-body);cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn-sm{border:0;background:var(--accent);color:var(--surface)}
-.btn-sm:hover{background:var(--accent-hover)}
+.btn-sm:hover{background:var(--accent-text)}
 .btn-ghost{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .btn-ghost:hover{border-color:var(--ink)}
 .btn-danger{border:1px solid var(--bad-fg);background:var(--surface);color:var(--bad-fg)}
 .btn-danger:hover{background:var(--bad-bg)}
 .btn-sm[disabled],.btn-ghost[disabled],.btn-danger[disabled]{opacity:.5;cursor:not-allowed}
-.linkish{border:0;background:none;padding:0;color:var(--accent);font:600 14px/1.4 var(--font-body);cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.linkish{border:0;background:none;padding:0;color:var(--accent-text);font:600 14px/1.4 var(--font-body);cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- tables ---------- */
 .admin-scroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch} /* relative: keeps .sr-only labels inside the scroll box */
@@ -99,7 +101,7 @@ a.home-card:hover{border-color:var(--ink)}
 .admin-form .btn{justify-self:start;padding:12px 24px}
 .admin-form__actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .admin-form__result{font-size:14px;line-height:1.6;word-break:break-all}
-.admin-form__result a{color:var(--accent)}
+.admin-form__result a{color:var(--accent-text)}
 .progress{grid-column:1/-1;height:8px;border-radius:var(--r-pill);background:var(--bg-alt);overflow:hidden}
 .progress>span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s ease}
 .inline-edit{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -167,7 +169,7 @@ audio.admin-player{width:100%;max-width:420px;margin-top:8px}
 .subnav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 .subnav a{display:flex;align-items:center;min-height:40px;padding:0 10px;border-radius:var(--r-sm);color:var(--ink);font:500 14px/1.3 var(--font-body);text-decoration:none}
 .subnav a:hover{background:var(--bg-alt)}
-.subnav a[aria-current="page"]{background:var(--bg-blush);color:var(--accent);font-weight:700}
+.subnav a[aria-current="page"]{background:var(--bg-blush);color:var(--accent-text);font-weight:700}
 .subnav a:focus-visible{outline:3px solid var(--accent);outline-offset:-2px}
 .show-switch{display:flex;flex-direction:column;gap:4px;font:600 12px/1.3 var(--font-body);color:var(--muted)}
 .show-switch select{width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:600 14px/1.3 var(--font-body);color:var(--ink)}
@@ -193,7 +195,7 @@ audio.admin-player{width:100%;max-width:420px;margin-top:8px}
 .email-row.is-selected td{background:var(--bg-blush)}
 .email-name{display:block;font-weight:600;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 button.email-name{color:var(--ink);text-decoration:none;font-size:14px;line-height:1.5}
-button.email-name:hover,a.email-name:hover{color:var(--accent);text-decoration:underline}
+button.email-name:hover,a.email-name:hover{color:var(--accent-text);text-decoration:underline}
 .email-subject{display:block;color:var(--ink-2);font-size:13px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 .email-subject--ko{color:var(--muted);font-size:12px}
 .email-cell{min-width:220px;max-width:460px}
@@ -284,7 +286,7 @@ button.email-name:hover,a.email-name:hover{color:var(--accent);text-decoration:u
 .st-tab.is-current .muted{color:inherit;opacity:.75}
 .st-qa{padding:20px 0;border-top:1px solid var(--line)}
 .st-qa h3{font:700 16px/1.5 var(--font-body);margin:0 0 4px}
-.st-qa__n{display:inline-block;min-width:32px;color:var(--accent)}
+.st-qa__n{display:inline-block;min-width:32px;color:var(--accent-text)}
 .st-qa__ko{font-size:13px;color:var(--muted);margin:0 0 12px;word-break:keep-all}
 .st-program{display:flex;align-items:center;gap:8px;font-size:14px}
 .snip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
