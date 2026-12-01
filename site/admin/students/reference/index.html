@@ -21,9 +21,9 @@
   </div>
   <p class="admin-actions" style="margin-bottom:16px">
     <span id="tabs" class="admin-actions"></span>
-    <label><input type="checkbox" id="show-ko"> Show the Korean original under each translated cell</label>
   </p>
-  <div id="sheet" class="admin-card ref-hide-ko" aria-live="polite"><p class="admin-empty">Loading…</p></div>
+  <p class="muted small" style="margin-bottom:12px">Every cell with Korean in it shows the Korean original first, then its English translation (a translation can be off: the Korean is what was written).</p>
+  <div id="sheet" class="admin-card" aria-live="polite"><p class="admin-empty">Loading…</p></div>
 </main>
 <script src="/assets/js/admin/admin.js"></script>
 <script>
@@ -32,7 +32,10 @@
   var box = document.getElementById('sheet');
   function cell(c) {
     if (!c || !c.ko) return '<td></td>';
-    return '<td>' + (c.en ? esc(c.en) + '<span class="ko" lang="ko">' + esc(c.ko) + '</span>' : esc(c.ko)) + '</td>';
+    // Korean original always shown, with its English translation under it (cells written in English have no en).
+    if (!c.en) return '<td' + (/[가-힣]/.test(c.ko) ? ' lang="ko"' : '') + '>' + esc(c.ko) + '</td>';
+    return '<td><span class="ref-ko" lang="ko"><span class="ref-lang">Korean · original</span>' + esc(c.ko) + '</span>' +
+      '<span class="ref-en"><span class="ref-lang">English · translation</span>' + esc(c.en) + '</span></td>';
   }
   function draw() {
     var s = sheets[current];
@@ -49,7 +52,6 @@
     var b = ev.target.closest('[data-i]');
     if (b) { current = Number(b.dataset.i); draw(); }
   });
-  document.getElementById('show-ko').addEventListener('change', function (ev) { box.classList.toggle('ref-hide-ko', !ev.target.checked); });
   Admin.get('program-reference').then(function (r) {
     sheets = r.sheets;
     var want = new URLSearchParams(location.search).get('sheet');

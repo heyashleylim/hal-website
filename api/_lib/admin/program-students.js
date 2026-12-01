@@ -15,7 +15,8 @@
  *   program-student-save        decision (persona, rating), permission, note, contact link, same person as
  *   program-snippets            the content library (snippets of every student, filterable)
  *   program-snippet-add         a new snippet: a passage selected in a Korean text (found again on the server)
- *   program-snippet-save        star / hide / sensitive / use / "good for" categories / note of a snippet (never its words)
+ *   program-snippet-save        star / sensitive / "good for" categories / note (why it was picked) / remove with a reason / restore
+ *                               (never its words; a removed snippet is kept, with its reason, never deleted)
  *   program-reference           the analysis sheets (personas, methodology…), Korean cells with their English
  *   program-reviews-import      a review form's CSV export → reviews (api/_lib/students/reviews.js)
  */
@@ -171,7 +172,7 @@ const actions = {
       db.query(`SELECT id, kind, question_key, text_ko, text_en, source, submitted_at, (translated_of IS NOT DISTINCT FROM md5(text_ko)) AS translated, created_at
                   FROM student_texts WHERE student_id = $1 AND superseded_by IS NULL ORDER BY array_position($2::text[], kind), id`, [sid, KINDS]),
       db.query(`SELECT * FROM student_analyses WHERE student_id = $1 ORDER BY created_at, id`, [sid]),
-      db.query(`SELECT sn.id, sn.text_id, sn.start, sn.quote, sn.quote_en, sn.use_for, sn.use_cats, sn.origin, sn.starred, sn.sensitive, sn.hidden, sn.note, t.kind, t.question_key
+      db.query(`SELECT sn.id, sn.text_id, sn.start, sn.quote, sn.quote_en, sn.use_for, sn.use_cats, sn.origin, sn.starred, sn.sensitive, sn.hidden, sn.note, sn.removed_reason, sn.removed_at, sn.updated_at, t.kind, t.question_key
                   FROM student_snippets sn JOIN student_texts t ON t.id = sn.text_id AND t.superseded_by IS NULL WHERE t.student_id = $1 ORDER BY sn.starred DESC, t.kind, sn.start`, [sid]),
       s.contact_id ? db.one(`SELECT id, ac_id, email, first_name, last_name, phone, tags, gone_from_ac_at FROM contacts WHERE id = $1`, [s.contact_id]) : null,
       // the person's other enrolments (shown as tabs of one profile)
@@ -245,14 +246,18 @@ const actions = {
     if (input.use_cat === 'none') where.push(`sn.use_cats = '{}'`);
     else if (input.use_cat) add('? = ANY(sn.use_cats)', useCats(input.use_cat)[0]);
     if (input.starred === '1') where.push('sn.starred');
-    if (input.include_sensitive !== '1') where.push('NOT sn.sensitive');
-    if (input.include_hidden !== '1') where.push('NOT sn.hidden');
+    // Sensitive snippets are only flagged, never left out unless asked (Alex, 2026-12-01): she decides.
+    if (input.sensitive === 'hide') where.push('NOT sn.sensitive');
+    else if (input.sensitive === 'only') where.push('sn.sensitive');
+    // Removed snippets (hidden) stay out unless asked for; "only" lists them with the reasons.
+    if (input.removed === 'only') where.push('sn.hidden');
+    else if (input.removed !== '1' && input.include_hidden !== '1') where.push('NOT sn.hidden');
     if (input.permission === 'usable') where.push(`p.permission <> 'no'`);
     if (input.permission === 'yes') where.push(`p.permission = 'yes'`);
     const q = text(input.q, { max: 100, label: 'search' }).toLowerCase();
-    if (q) add(`position(? in lower(sn.quote || ' ' || sn.quote_en || ' ' || sn.use_for || ' ' || sn.note || ' ' || p.name || ' ' || p.name_en)) > 0`, q);
+    if (q) add(`position(? in lower(sn.quote || ' ' || sn.quote_en || ' ' || sn.use_for || ' ' || sn.note || ' ' || sn.removed_reason || ' ' || p.name || ' ' || p.name_en)) > 0`, q);
     const rows = await db.query(
-      `SELECT sn.id, sn.quote, sn.quote_en, sn.use_for, sn.use_cats, sn.origin, sn.starred, sn.sensitive, sn.hidden, sn.note, t.kind, t.question_key,
+      `SELECT sn.id, sn.quote, sn.quote_en, sn.use_for, sn.use_cats, sn.origin, sn.starred, sn.sensitive, sn.hidden, sn.note, sn.removed_reason, sn.removed_at, sn.updated_at, t.kind, t.question_key,
               p.id AS student_id, p.name, p.name_en, p.program, sp.name AS program_name, p.cohort, ${PERSONA} AS persona, p.rating, p.permission
          FROM student_snippets sn JOIN student_texts t ON t.id = sn.text_id AND t.superseded_by IS NULL JOIN program_students p ON p.id = t.student_id
               LEFT JOIN student_programs sp ON sp.key = p.program
@@ -280,7 +285,9 @@ const actions = {
     if (!start) throw userError('this passage is not in the text exactly as selected');
     const row = await db.one(
       `INSERT INTO student_snippets (text_id, start, quote, use_for, use_cats, origin, note) VALUES ($1, $2, $3, $4, $5, 'admin', $6)
-       ON CONFLICT (text_id, start, quote) DO UPDATE SET hidden = false, updated_at = now() RETURNING *`,
+       ON CONFLICT (text_id, start, quote) DO UPDATE SET hidden = false, removed_at = NULL, updated_at = now(),
+         note = CASE WHEN EXCLUDED.note <> '' THEN EXCLUDED.note ELSE student_snippets.note END,
+         use_cats = CASE WHEN EXCLUDED.use_cats <> '{}' THEN EXCLUDED.use_cats ELSE student_snippets.use_cats END RETURNING *`,
       [tid, start, quote, text(input.use_for, { max: 300, label: 'use' }), useCats(input.use_cats), text(input.note, { max: 2000, label: 'note' })]);
     return { snippet: row, target: `${t.name} (cohort ${t.cohort})`, log: { snippet: row.id, characters: want.length } };
   },
@@ -289,10 +296,20 @@ const actions = {
     const sid = id(input.id);
     const sets = [], params = [sid];
     const set = (col, value) => { params.push(value); sets.push(`${col} = $${params.length}`); };
-    for (const flag of ['starred', 'sensitive', 'hidden']) if (flag in input) set(flag, Boolean(input[flag]));
+    for (const flag of ['starred', 'sensitive']) if (flag in input) set(flag, Boolean(input[flag]));
     if ('use_for' in input) set('use_for', text(input.use_for, { max: 300, label: 'use' }));
     if ('use_cats' in input) set('use_cats', useCats(input.use_cats));
     if ('note' in input) set('note', text(input.note, { max: 2000, label: 'note' }));
+    // Remove (with the reason why) or restore. The snippet is never deleted: removed = hidden, kept with its reason.
+    // `hidden` is the older name of the same switch.
+    const removed = 'removed' in input ? input.removed : 'hidden' in input ? input.hidden : undefined;
+    if (removed !== undefined) {
+      set('hidden', Boolean(removed));
+      if (removed) {
+        set('removed_reason', text(input.removed_reason, { max: 2000, label: 'reason' }));
+        sets.push('removed_at = now()');
+      } else sets.push('removed_at = NULL');
+    }
     if (!sets.length) throw userError('nothing to change');
     const row = await db.one(`UPDATE student_snippets SET ${sets.join(', ')}, updated_at = now() WHERE id = $1 RETURNING *`, params);
     if (!row) throw userError('snippet not found', 404);

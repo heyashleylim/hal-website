@@ -21,8 +21,8 @@
     <span>Selected <strong id="pick-len"></strong> characters of the Korean text.</span>
     <label class="sr-only" for="pick-cat">Good for (category)</label>
     <select id="pick-cat" style="min-height:36px;border-radius:var(--r-sm);border:0;padding:4px 8px"><option value="">Good for… (category)</option></select>
-    <label class="sr-only" for="pick-use">Note on what it is good for</label>
-    <input id="pick-use" maxlength="300" placeholder="Note (optional)" style="min-height:36px;padding:4px 8px;border-radius:var(--r-sm);border:0;min-width:200px">
+    <label class="sr-only" for="pick-use">Note: why you picked it</label>
+    <textarea id="pick-use" maxlength="2000" rows="1" placeholder="Note: why you picked it (optional)" style="min-height:36px;padding:7px 8px;border-radius:var(--r-sm);border:0;min-width:260px;flex:1;font:inherit;resize:vertical"></textarea>
     <button data-tip="Save the selected Korean passage, exactly as written, as a snippet of this student" class="btn-sm" type="button" id="pick-save">Save as snippet</button>
     <button data-tip="Forget the selection" class="btn-ghost" type="button" id="pick-cancel">Cancel</button>
     <span id="pick-out" role="status"></span>
@@ -80,12 +80,12 @@
       (sn.quote_en ? '<p class="snip__en">“' + esc(sn.quote_en) + '”</p>' : '<p class="muted small">English not saved yet</p>') +
       '<p class="snip__ko" lang="ko">' + esc(sn.quote) + '</p>' +
       '<p class="snip__meta"><span>' + esc(S.textLabel(sn.kind, sn.question_key, data.student.program, data.questions)) + '</span><span>· picked by ' + esc(sn.origin === 'admin' ? 'you' : S.round(sn.origin)) + '</span>' +
-        (sn.sensitive ? '<span class="badge badge--warn">Sensitive: not for marketing</span>' : '') + '</p>' +
-      S.goodFor(sn, data.use_cats) +
+        S.sensitiveBadge(sn) + '</p>' +
+      S.goodFor(sn, data.use_cats) + S.noteBlock(sn) + S.removedBlock(sn) +
       '<div class="snip__tools">' +
         '<button data-tip="Star this snippet: starred ones come first in the library" class="btn-ghost" type="button" data-act="starred">' + (sn.starred ? '★ Starred' : '☆ Star') + '</button>' +
-        '<button data-tip="Mark or unmark as sensitive (never used for marketing; hidden from the library by default)" class="btn-ghost" type="button" data-act="sensitive">' + (sn.sensitive ? 'Not sensitive' : 'Sensitive') + '</button>' +
-        '<button data-tip="Hide or show this snippet in the library (its words stay saved)" class="btn-ghost" type="button" data-act="hidden">' + (sn.hidden ? 'Show' : 'Hide') + '</button>' +
+        '<button data-tip="Flag or unflag a sensitive topic (health, suicide, abuse, children…). Only a flag: the snippet stays in the library" class="btn-ghost" type="button" data-act="sensitive">' + (sn.sensitive ? 'Unflag sensitive' : 'Flag sensitive') + '</button>' +
+        S.removeButton(sn) +
         '<button data-tip="Copy the Korean words exactly as she wrote them" class="btn-ghost" type="button" data-copy="' + sn.id + '">Copy Korean</button>' +
       '</div></article>';
   }
@@ -126,6 +126,7 @@
 
   function draw() {
     var s = data.student, rounds = data.analyses;
+    var kept = data.snippets.filter(function (x) { return !x.hidden; }), removed = data.snippets.filter(function (x) { return x.hidden; });
     document.title = (s.name_en || s.name) + ' · Students · Admin';
     var answers = data.texts.filter(function (t) { return t.kind === 'review'; }), others = data.texts.filter(function (t) { return t.kind !== 'review'; });
     var textNav = others.map(function (t) { return '<a href="#text-' + t.id + '">' + esc(S.KINDS[t.kind]) + '</a>'; })
@@ -164,8 +165,9 @@
         (rounds.length ? '<div class="st-compare">' + rounds.map(function (a) { return roundCard(a, rounds.filter(function (o) { return o !== a; })); }).join('') + '</div>' : '<p class="muted">No analysis yet.</p>') +
       '</section>' +
 
-      '<section class="st-section" aria-labelledby="snippets-title"><h2 id="snippets-title">Snippets <span class="muted small">' + data.snippets.length + ' · always word for word. To add one, select a passage in a Korean text below.</span></h2>' +
-        (data.snippets.length ? '<div class="snip-grid" id="snips">' + data.snippets.map(snippetCard).join('') + '</div>' : '<p class="muted">No snippet yet.</p>') +
+      '<section class="st-section" id="snips" aria-labelledby="snippets-title"><h2 id="snippets-title">Snippets <span class="muted small">' + kept.length + ' · always word for word. To add one, select a passage in a Korean text below.</span></h2>' +
+        (kept.length ? '<div class="snip-grid">' + kept.map(snippetCard).join('') + '</div>' : '<p class="muted">No snippet yet.</p>') +
+        (removed.length ? '<details class="st-removed"><summary>Removed snippets (' + removed.length + '), with the reasons</summary><div class="snip-grid">' + removed.map(snippetCard).join('') + '</div></details>' : '') +
       '</section>' +
 
       reviewBlock(answers) +
@@ -209,6 +211,12 @@
         }).join('') + '</ul>' : '<p class="muted">No contact found.</p>';
       }).catch(function (err) { box.innerHTML = '<p class="is-error">' + esc(err.message) + '</p>'; });
     }
+  });
+
+  S.bindCards(page, function (card) { return data.snippets.find(function (x) { return String(x.id) === card.dataset.snip; }); }, function (card, sn) {
+    var wasRemoved = card.closest('.st-removed') !== null;
+    if (wasRemoved !== Boolean(sn.hidden)) { var y = window.scrollY; draw(); window.scrollTo(0, y); return; }
+    card.outerHTML = snippetCard(sn);
   });
 
   page.addEventListener('change', function (ev) {
@@ -267,7 +275,7 @@
     var out = document.getElementById('pick-out');
     Admin.say(out, 'Saving…');
     var cat = document.getElementById('pick-cat').value;
-    Admin.post('program-snippet-add', Object.assign({ use_for: document.getElementById('pick-use').value, use_cats: cat ? [cat] : [] }, picked)).then(function () {
+    Admin.post('program-snippet-add', Object.assign({ note: document.getElementById('pick-use').value, use_cats: cat ? [cat] : [] }, picked)).then(function () {
       pick.hidden = true; picked = null; document.getElementById('pick-use').value = ''; document.getElementById('pick-cat').value = '';
       window.getSelection().removeAllRanges();
       return load();

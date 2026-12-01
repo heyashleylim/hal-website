@@ -23,7 +23,7 @@ hal-website/
 ├── api/shop*.js           ← checkout: shop-page.js (pages), shop.js (order API), shop-callback.js (CiderPay / PayPal notices)
 ├── api/_lib/shop/         ← shop rules (pricing, ledger, orders, flow, pay/ciderpay, pay/paypal, sync, copy.ko…); admin actions in api/_lib/admin/shop-*.js (docs/commerce-plan.md)
 ├── api/_lib/emails/       ← Emails section: score.js (performance score, pure), ac-sync.js (copies AC's emails and stats), translate.js (saved English translations); admin actions in api/_lib/admin/emails.js
-├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), applied with `npm run db:migrate`
+├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), snippet removal (022), applied with `npm run db:migrate`
 ├── tests/                 ← `npm test` (node:test, no extra packages)
 ├── package.json           ← API function dependencies only
 ├── middleware.js          ← login pages for /preview/* (PREVIEW_USER / PREVIEW_PASSWORD) and /admin/* (ADMIN_USER / ADMIN_PASSWORD)
@@ -451,8 +451,15 @@ onboarding questionnaires and testimonials, starting with NSMB. Admin section `/
   cohort (same email or contact, else the one spreadsheet record with her name) instead of creating a duplicate.
   The strength of a program with one analysis round shows as "suggested · not decided" until the admin decides. Only
   snippets of a text's current version are shown. The strength column is still `rating` in the data.
-- Sensitive snippets (health, suicide, abuse, children) are flagged and left out of the snippet library by default;
-  `permission` per student says whether her words may be used publicly. Never use those details in marketing.
+- **Sensitive topics are only flagged** (Alex, 2026-12-01): snippets about health, suicide, abuse, children… get
+  `sensitive` and a "Sensitive topic" badge, and stay in the library and in every list. Never leave one out, skip it
+  or decide for Alex whether to use it; Alex decides. `permission` per student says whether her words may be used publicly.
+- **Snippet notes and removals** (Alex, 2026-12-01; migration 022): `note` = Alex's note on a snippet (why it was
+  picked), shown and edited on every card and asked for when saving a selection. "Remove…" asks why: `hidden` = removed,
+  with `removed_reason` and `removed_at`; never deleted, restorable, listed with reasons under Snippets → Removed
+  (`removed=only`). Read the removed ones and the notes before picking snippets in a new analysis round.
+- **Always Korean with English** (Alex, 2026-12-01): wherever students' words or quotes are shown (snippets, texts,
+  Personas & method sheets), show the Korean original next to the English; translations can be off.
 
 ## Page configuration
 

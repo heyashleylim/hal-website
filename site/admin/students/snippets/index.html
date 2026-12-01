@@ -16,7 +16,7 @@
 <header class="admin-bar"></header>
 <main id="main" class="admin-main admin-main--wide">
   <h1>Snippets</h1>
-  <p class="muted" style="margin-bottom:20px;max-width:760px">Students’ words for content, filterable by what they are good for: each one is a passage of her text, word for word (the Korean is exactly what she wrote; the English is a translation). Starred ones come first. Sensitive snippets (health, suicide, abuse, children…) and students marked “Do not use” are left out unless you ask for them.</p>
+  <p class="muted" style="margin-bottom:20px;max-width:760px">Students’ words for content, filterable by what they are good for: each one is a passage of her text, word for word (the Korean is exactly what she wrote; the English is a translation). Starred ones come first. Sensitive topics (health, suicide, abuse, children…) are only flagged, never left out: you decide. Students marked “Do not use” and removed snippets are left out unless you ask for them; “Removed” lists the removed ones with the reasons.</p>
 
   <form class="filters" id="filters" role="search">
     <label>Search <input type="search" name="q" placeholder="Words (English or Korean), name, use" maxlength="100"></label>
@@ -27,8 +27,8 @@
     <label>From <select name="kind"><option value="">Everything she wrote</option><option value="testimonials">Testimonials and reviews</option><option value="reviews">Reviews only</option><option value="intake">Before the program (call, questionnaire)</option></select></label>
     <label>Permission <select name="permission"><option value="usable">Not marked “Do not use”</option><option value="yes">“May be used” only</option><option value="">Everyone</option></select></label>
     <label>Show <select name="starred"><option value="">All</option><option value="1">Starred only</option></select></label>
-    <label><span><input type="checkbox" name="include_sensitive" value="1"> Include sensitive</span></label>
-    <label><span><input type="checkbox" name="include_hidden" value="1"> Include hidden</span></label>
+    <label>Sensitive topics <select name="sensitive"><option value="">Show (flagged)</option><option value="hide">Leave out</option><option value="only">Only these</option></select></label>
+    <label>Removed <select name="removed"><option value="">Leave out</option><option value="1">Show too</option><option value="only">Only removed (with reasons)</option></select></label>
     <button data-tip="Show the snippets that match" class="btn-sm" type="submit">Search</button>
     <button data-tip="Clear the search and every filter" class="btn-ghost" type="button" id="clear-filters">Reset</button>
   </form>
@@ -42,13 +42,12 @@
 (function () {
   var S = StudentRecords, esc = Admin.esc;
   var form = document.getElementById('filters'), list = document.getElementById('list'), snippets = [], labels = {}, cats = null, questions = {};
-  var FIELDS = ['q', 'program', 'use_cat', 'persona', 'min_rating', 'kind', 'permission', 'starred'];
+  var FIELDS = ['q', 'program', 'use_cat', 'persona', 'min_rating', 'kind', 'permission', 'starred', 'sensitive', 'removed'];
   var params = new URLSearchParams(location.search);
 
   function values() {
     var v = {};
     FIELDS.forEach(function (f) { if (form[f].value) v[f] = form[f].value; });
-    ['include_sensitive', 'include_hidden'].forEach(function (f) { if (form[f].checked) v[f] = '1'; });
     return v;
   }
   function card(sn) {
@@ -58,13 +57,13 @@
       '<p class="snip__meta"><a href="/admin/students/student?id=' + sn.student_id + '">' + esc(sn.name_en || sn.name) + '</a><span>· ' + esc(sn.program_name || sn.program) + (sn.cohort ? ' ' + sn.cohort : '') + '</span>' +
         (sn.persona ? '<span>' + S.persona(sn.persona, labels) + '</span>' : '') + (sn.rating ? '<span>' + S.stars(sn.rating) + '</span>' : '') +
         '<span>· ' + esc(S.textLabel(sn.kind, sn.question_key, sn.program, questions)) + '</span>' + S.permission(sn.permission) +
-        (sn.sensitive ? '<span class="badge badge--warn">Sensitive: not for marketing</span>' : '') + '</p>' +
-      S.goodFor(sn, cats) +
+        S.sensitiveBadge(sn) + '</p>' +
+      S.goodFor(sn, cats) + S.noteBlock(sn) + S.removedBlock(sn) +
       '<div class="snip__tools">' +
         '<button data-tip="Star this snippet: starred ones come first" class="btn-ghost" type="button" data-act="starred">' + (sn.starred ? '★ Starred' : '☆ Star') + '</button>' +
         '<button data-tip="Copy the Korean words exactly as she wrote them" class="btn-ghost" type="button" data-copy="ko">Copy Korean</button>' +
         '<button data-tip="Copy the English translation" class="btn-ghost" type="button" data-copy="en"' + (sn.quote_en ? '' : ' disabled') + '>Copy English</button>' +
-        '<button data-tip="Hide or show this snippet (its words stay saved)" class="btn-ghost" type="button" data-act="hidden">' + (sn.hidden ? 'Show' : 'Hide') + '</button>' +
+        S.removeButton(sn) +
       '</div></article>';
   }
   function load() {
@@ -99,7 +98,9 @@
   // The categories' names come with the first answer; until then the URL's choice is kept as a lone option.
   if (params.get('use_cat')) form.use_cat.insertAdjacentHTML('beforeend', '<option value="' + esc(params.get('use_cat')) + '">…</option>');
   FIELDS.forEach(function (f) { if (params.has(f)) form[f].value = params.get(f); });
-  ['include_sensitive', 'include_hidden'].forEach(function (f) { form[f].checked = params.get(f) === '1'; });
+  // links from before 2026-12-01
+  if (params.get('include_hidden') === '1' && !params.has('removed')) form.removed.value = '1';
+  S.bindCards(list, function (el) { return snippets.find(function (x) { return String(x.id) === el.dataset.snip; }); }, function (el, sn) { el.outerHTML = card(sn); });
   list.addEventListener('change', function (ev) {
     if (!ev.target.dataset.cat) return;
     var c = ev.target.closest('[data-snip]'), sn = snippets.find(function (x) { return String(x.id) === c.dataset.snip; });
