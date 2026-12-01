@@ -204,6 +204,13 @@ async function main() {
     html = await r.text();
     check('an episode moved to a future fixed date is no longer playable, and shows as coming', !html.includes(`/learn/audio/${e1.guid}`) && /Week 1 제목[\s\S]*공개 예정/.test(html.slice(html.indexOf('learn__item--coming'))));
 
+    console.log('Admin student list and student page');
+    const adminGet = async (action, params) => (await fetch(`${base}/api/admin?${new URLSearchParams({ action, show: 'e2e-learn', ...params })}`)).json();
+    a = await adminGet('students');
+    check('the Students list loads and includes the student', Array.isArray(a.students) && a.students.some((x) => x.id === student.id), JSON.stringify(a).slice(0, 200));
+    a = await adminGet('student', { id: String(student.id) });
+    check('the student page loads', a.student && a.student.id === student.id, JSON.stringify(a).slice(0, 200));
+
     console.log('Real audio (an existing published episode, if the database has one)');
     const real = await one(`SELECT en.student_id, ep.guid FROM episodes ep JOIN cohorts c ON c.show_id = ep.show_id JOIN enrollments en ON en.cohort_id = c.id JOIN students st ON st.id = en.student_id
       WHERE ep.status = 'published' AND ep.blob_pathname NOT LIKE 'podcast/e2e/%' AND ep.day_offset = 0 AND st.status = 'active' AND en.status = 'active' LIMIT 1`);

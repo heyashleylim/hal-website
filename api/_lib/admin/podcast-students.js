@@ -90,7 +90,7 @@ const STUDENT_SQL = `
       FROM listening GROUP BY student_id),
   se AS (
     SELECT student_id, max(last_seen_at) AS last_visit_at, count(*) FILTER (WHERE ended_at IS NULL AND expires_at > now()) AS devices
-      FROM learn_sessions GROUP BY student_id),
+      FROM learn_sessions GROUP BY student_id)
   SELECT row_to_json(st) AS student, COALESCE(en.enrollments, '[]'::json) AS enrollments,
          l.finished, l.started, l.last_listen_at, l.listened_seconds, se.last_visit_at, se.devices
     FROM students st LEFT JOIN en ON en.student_id = st.id
