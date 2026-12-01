@@ -357,6 +357,8 @@ button.email-name:hover,a.email-name:hover{color:var(--accent);text-decoration:u
 .ref-switch button:hover{border-color:var(--ink-2)}
 .ref-switch button.is-current{border-color:var(--ink);background:var(--ink);color:var(--surface)}
 .ref-switch button.is-current span{color:inherit;opacity:.8}
+.ref-switch button:disabled{cursor:not-allowed;opacity:.55}
+.ref-switch+.ref-switch{margin-top:-6px}
 @media (max-width:720px){.st-round dl{grid-template-columns:1fr}.snip-grid{grid-template-columns:1fr}}
 .admin-card.is-warn{background:var(--bad-bg);border-color:transparent;font-size:14px;line-height:1.7}
 ul.plain{list-style:none;margin:0;padding:0}

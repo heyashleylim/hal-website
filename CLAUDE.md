@@ -464,6 +464,9 @@ onboarding questionnaires and testimonials, starting with NSMB. Admin section `/
   by `api/_lib/students/november.js` (pure, `tests/students/november.test.js`), with July and Alex's decisions alongside.
   Quotes there are November snippets only (removed ones left out), Korean with English. Merged personas and the Instagram
   plan are July only (the re-reads didn't redo the strategy); never fill November gaps with invented numbers.
+  Life Artist (`?program=lifeartist`, November only: no July analysis): `buildLifeArtist` counts the one review read
+  (`la-read-2026-11`) under each student's NSMB persona (decision, else both November NSMB reads), her snippets grouped by
+  review question, and a "Feedback on the program" tab (the read's `extra.feedback` next to her whole "improve" answer).
 - **Always Korean with English** (Alex, 2026-12-01): wherever students' words or quotes are shown (snippets, texts,
   Personas & method sheets), show the Korean original next to the English; translations can be off.
 

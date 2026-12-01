@@ -323,8 +323,30 @@ const actions = {
   // the two November 2026 reads (api/_lib/students/november.js), NSMB only.
   async 'program-reference'(input) {
     const prog = programOrDefault(input.program);
+    if (input.analysis === 'november' && prog === 'lifeartist') {
+      // Each Life Artist student with her NSMB record (same person) and its persona: decided, and the two November reads.
+      const [students, analyses, snippets, labels] = await Promise.all([
+        db.query(`SELECT p.id, p.sheet_row, p.name,
+                         (SELECT json_build_object('sheet_row', q.sheet_row, 'name', q.name, 'persona', q.persona,
+                                   'r2', (SELECT a.persona FROM student_analyses a WHERE a.student_id = q.id AND a.round = $1),
+                                   'r3', (SELECT a.persona FROM student_analyses a WHERE a.student_id = q.id AND a.round = $2))
+                            FROM program_students q WHERE q.program = 'nsmb' AND ${SAME_PERSON('p', 'q')} ORDER BY q.cohort DESC LIMIT 1) AS nsmb
+                    FROM program_students p WHERE p.program = 'lifeartist'`, [november.R2, november.R3]),
+        db.query(`SELECT a.student_id, a.round, a.rating, a.scores, a.rating_why, a.notes, a.flags, a.extra
+                    FROM student_analyses a JOIN program_students p ON p.id = a.student_id WHERE p.program = 'lifeartist'`),
+        db.query(`SELECT t.student_id, t.question_key, sn.origin, sn.quote, sn.quote_en, sn.use_cats, sn.starred, sn.hidden, sn.sensitive
+                    FROM student_snippets sn JOIN student_texts t ON t.id = sn.text_id AND t.superseded_by IS NULL JOIN program_students p ON p.id = t.student_id
+                   WHERE p.program = 'lifeartist' ORDER BY sn.id`),
+        personaLabels('nsmb'),
+      ]);
+      const improve = await db.query(`SELECT t.student_id, t.text_ko, CASE WHEN t.translated_of IS NOT DISTINCT FROM md5(t.text_ko) THEN t.text_en ELSE '' END AS text_en
+                                        FROM student_texts t JOIN program_students p ON p.id = t.student_id
+                                       WHERE p.program = 'lifeartist' AND t.kind = 'review' AND t.question_key = 'improve' AND t.superseded_by IS NULL`);
+      const questions = forms.FORMS['lifeartist-2026'].questions.map((x, i) => ({ key: x.key, n: i + 1, en: x.en, ko: x.ko }));
+      return { analysis: 'november', program: 'lifeartist', sheets: november.buildLifeArtist({ students, analyses, snippets, labels, questions, improve }) };
+    }
     if (input.analysis === 'november') {
-      if (prog !== 'nsmb') throw userError('the November analysis covers NSMB only');
+      if (prog !== 'nsmb') throw userError('the November analysis covers NSMB and Life Artist only');
       const [students, analyses, snippets, labels] = await Promise.all([
         db.query(`SELECT id, sheet_row, cohort, name, name_en, persona FROM program_students WHERE program = 'nsmb'`),
         db.query(`SELECT a.student_id, a.round, a.persona, a.persona_alt, a.confidence, a.trigger_text, a.outcomes, a.generational, a.rating, a.scores, a.rating_why, a.flags
@@ -337,7 +359,7 @@ const actions = {
       return { analysis: 'november', sheets: november.buildSheets({ students, analyses, snippets, labels }) };
     }
     const sheets = await db.query(`SELECT key, title, rows, source, updated_at FROM student_reference WHERE program = $1 ORDER BY position, id`, [prog]);
-    return { analysis: 'july', sheets };
+    return { analysis: 'july', program: prog, sheets };
   },
 };
 

@@ -193,4 +193,125 @@ function buildSheets({ students, analyses, snippets, labels = {} }) {
   ];
 }
 
-module.exports = { buildSheets, DEFINITIONS, R1, R2, R3 };
+/*
+ * Life Artist, November 2026 (Alex, 2026-12-01): one read of each review (round la-read-2026-11: strength, sub-scores,
+ * why, notes, program feedback in extra.feedback, snippets). Life Artist has no personas of its own: each student is
+ * shown under the persona of her NSMB record (the admin's decision, else the one both November NSMB reads agree on).
+ * Same tabs as NSMB where they make sense, plus the program feedback; there is no July analysis of Life Artist.
+ *   students: [{ id, sheet_row, name, nsmb: { sheet_row, name, persona (decided), r2, r3 } | null }]
+ *   snippets carry question_key (the review question they come from); questions: [{ key, n, en, ko }];
+ *   improve: her whole answer to “what could be better” [{ student_id, text_ko, text_en }] (feedback, not a snippet).
+ */
+const LA = 'la-read-2026-11';
+function buildLifeArtist({ students, analyses, snippets, labels = {}, questions = [], improve = [] }) {
+  const byStudent = new Map(students.map((s) => [s.id, { ...s, read: null, snips: [] }]));
+  for (const a of analyses) { const s = byStudent.get(a.student_id); if (s && a.round === LA) s.read = a; }
+  for (const sn of snippets) { const s = byStudent.get(sn.student_id); if (s && !sn.hidden && sn.origin === LA) s.snips.push(sn); }
+  const all = [...byStudent.values()].sort((a, b) => a.sheet_row - b.sheet_row);
+  const name = (id) => labels[id] || { en: '', ko: '' };
+  const q = Object.fromEntries(questions.map((x) => [x.key, x]));
+  const rating = (s) => (s.read && s.read.rating != null ? s.read.rating : null);
+  const score = (s, k) => (s.read && s.read.scores ? s.read.scores[k] : null);
+  // Her persona, from her NSMB record, and where it comes from.
+  for (const s of all) {
+    const n = s.nsmb;
+    s.persona = n ? n.persona || (n.r2 && n.r2 === n.r3 ? n.r2 : null) : null;
+    s.personaFrom = !n ? 'no NSMB record linked' : n.persona ? 'your decision' : s.persona ? 'both November NSMB reads' :
+      `not settled (second read ${n.r2 || '–'}, third ${n.r3 || '–'})`;
+  }
+  const whoLa = (s) => `${s.name} #${s.sheet_row}` + (s.nsmb ? ` (NSMB ${s.nsmb.name} #${s.nsmb.sheet_row})` : '');
+  const short = (s) => `${s.name} #${s.sheet_row}`;
+  function words(group, test, max = MAX_QUOTES) {
+    const found = [];
+    for (const s of group) for (const sn of s.snips) if (test(sn)) found.push({ s, sn });
+    found.sort((a, b) => (b.sn.starred - a.sn.starred) || ((rating(b.s) || 0) - (rating(a.s) || 0)) || a.s.sheet_row - b.s.sheet_row);
+    return { pairs: found.slice(0, max).map(({ s, sn }) => ({ ko: `“${sn.quote}” (${short(s)}${q[sn.question_key] ? ', Q' + q[sn.question_key].n : ''})`, en: sn.quote_en ? `“${sn.quote_en}”` : '', sensitive: Boolean(sn.sensitive) })),
+      more: Math.max(0, found.length - max) };
+  }
+  const byQ = (keys) => (sn) => keys.includes(sn.question_key);
+  const qLabel = (keys) => keys.map((k) => (q[k] ? 'Q' + q[k].n : k)).join(', ');
+
+  // ---- Personas: her NSMB persona, then her review grouped by question.
+  const cols = PERSONAS.map((id) => ({ id, group: all.filter((s) => s.persona === id) }));
+  const unsettled = all.filter((s) => !s.persona);
+  const none = (c, cell) => (c.group.length ? cell(c) : t('no Life Artist student'));
+  const row = (label, cell) => [t(label), ...cols.map((c) => none(c, cell))];
+  const QROWS = [
+    [['why_continue'], 'In her words: why she continued after NSMB'],
+    [['moment_changing', 'how_different', 'what_new'], 'In her words: what changed'],
+    [['best_part'], 'In her words: what helped most'],
+    [['recommend'], 'In her words: her recommendation'],
+    [['message_to_self', 'final_thoughts'], 'In her words: to herself, and last words'],
+  ];
+  const personas = [
+    [t('Persona'), ...cols.map((c) => t(c.id))],
+    [t('Name'), ...cols.map((c) => bi(name(c.id).ko, name(c.id).en))],
+    row('Life Artist students (her NSMB record)', (c) => list(c.group.map((s) => `${whoLa(s)} · persona from ${s.personaFrom}`))),
+    row('Strength of her review', (c) => list(c.group.map((s) => `${short(s)} · ${rating(s) == null ? 'not rated' : rating(s) + '★'}`))),
+    ...QROWS.map(([keys, label]) => row(`${label} (${qLabel(keys)})`, (c) => words(c.group, byQ(keys)))),
+    row('Sensitive topics in her review (flagged only)', (c) => list(c.group.filter((s) => s.read && (s.read.flags || []).length).map(short), 'none')),
+  ];
+  if (unsettled.length) personas.push([t(`Persona not settled yet: ${unsettled.map((s) => `${whoLa(s)}, ${s.personaFrom}`).join(' · ')}. Decide it on her NSMB page.`)]);
+
+  // ---- Distribution: per NSMB persona, how many NSMB students and how many of them reviewed Life Artist.
+  const head = ['Persona', 'Name (English)', 'Name (Korean)', 'Life Artist students (reviewed)', 'Avg strength 1–5', 'Avg depth 0–3', 'Avg advocacy 0–2', 'Return signals'].map(t);
+  const a = (group, f) => avg(group.map(f).filter((x) => typeof x === 'number'));
+  const distribution = [head, ...cols.map((c) => [t(c.id), t(name(c.id).en), t(name(c.id).ko), t(c.group.length),
+    t(a(c.group, rating) ?? '–'), t(a(c.group, (s) => score(s, 'depth')) ?? '–'), t(a(c.group, (s) => score(s, 'advocacy')) ?? '–'),
+    t(c.group.filter((s) => score(s, 'return_signal') === true).length)])];
+  distribution.push([t('TOTAL'), t(''), t(''), t(all.length), t(a(all, rating) ?? '–'), t(a(all, (s) => score(s, 'depth')) ?? '–'), t(a(all, (s) => score(s, 'advocacy')) ?? '–'),
+    t(all.filter((s) => score(s, 'return_signal') === true).length)]);
+  distribution.push([t(`${all.filter((s) => s.nsmb).length} of ${all.length} Life Artist students who sent a review are NSMB alumni. Only students who sent a review are counted.`)]);
+
+  // ---- Testimonial ratings: tiers, every review with why, top picks by use case.
+  const rated = all.filter((s) => rating(s) != null);
+  const tiers = [[t('HOW STRONG EACH REVIEW IS (strength 1–5, usability for marketing)')], ['Strength', 'Reviews', 'Meaning'].map(t)];
+  for (const n of [5, 4, 3, 2, 1]) { const k = rated.filter((s) => rating(s) === n).length; tiers.push([t(n), t(`${k} (${pct(k, rated.length)})`), t(TIERS[n])]); }
+  tiers.push([t('EVERY REVIEW')], ['Student', 'Strength', 'Why', 'Notes'].map(t));
+  for (const s of [...all].sort((x, y) => (rating(y) || 0) - (rating(x) || 0) || x.sheet_row - y.sheet_row)) {
+    tiers.push([t(whoLa(s)), t(rating(s) == null ? 'not rated' : rating(s) + '★'), t((s.read && s.read.rating_why) || ''), t((s.read && s.read.notes) || '')]);
+  }
+  tiers.push([t('TOP PICKS BY USE CASE (snippets you starred first, then the strongest reviews; one student in two use cases at most)')], ['Use case', 'Pick', 'In her words', ''].map(t));
+  const used = new Map();
+  for (const [cat, label] of USE_CASES) {
+    const has = (s) => s.snips.some((sn) => (sn.use_cats || []).includes(cat));
+    const starredIn = (s) => s.snips.some((sn) => sn.starred && (sn.use_cats || []).includes(cat));
+    const picks = all.filter((s) => has(s) && (used.get(s.id) || 0) < 2)
+      .sort((x, y) => (starredIn(y) - starredIn(x)) || (rating(y) || 0) - (rating(x) || 0) || x.sheet_row - y.sheet_row).slice(0, 3);
+    if (!picks.length) continue;
+    for (const s of picks) used.set(s.id, (used.get(s.id) || 0) + 1);
+    const pairs = picks.map((s) => words([s], (sn) => (sn.use_cats || []).includes(cat), 1).pairs[0]).filter(Boolean);
+    tiers.push([t(label), list(picks.map((s) => `${short(s)} · ${rating(s) == null ? '–' : rating(s) + '★'}`)), { pairs, more: 0 }, t('')]);
+  }
+
+  // ---- Feedback on the program: the read's summary of what she asked for, and her whole answer to "what could be better".
+  const answer = new Map(improve.map((x) => [x.student_id, x]));
+  const feedback = [['Student', 'What she asks for (the read’s summary)', `Her answer, word for word (${qLabel(['improve'])}: ${q.improve ? q.improve.en : 'what could be better'})`].map(t)];
+  for (const s of all) {
+    const x = answer.get(s.id);
+    feedback.push([t(short(s)), t((s.read && s.read.extra && s.read.extra.feedback) || '–'), x && x.text_ko ? bi(x.text_ko, x.text_en) : t('no answer')]);
+  }
+
+  const nSnips = all.reduce((n, s) => n + s.snips.length, 0);
+  const methodology = [
+    [t('Life Artist (라이프 아티스트) — November 2026 review read · Methodology')],
+    [t('What it is'), t(`One read of the ${all.length} reviews sent through the Life Artist review form (cohort 1), made in November 2026. There is no July analysis of Life Artist.`)],
+    [t('Data'), t(`Her answers to the review form’s ${questions.length} questions (${questions.map((x) => 'Q' + x.n + ' ' + x.en).join(' · ')}), in Korean, with an English translation as an aid only.`)],
+    [t('Personas'), t('Life Artist has no personas of its own: every student is shown under the persona of her NSMB record (your decision, else the one both November NSMB reads agree on). Change it on her NSMB page.')],
+    [t('Review strength'), t('1–5 for marketing use (5 = could lead a sales page), with specificity, outcome, quotability and completeness 0–3, depth 0–3, advocacy 0–2 and whether she wants more. The same scale as the NSMB testimonials.')],
+    [t('Snippets'), t(`Exact, unbroken passages of her Korean answers, checked character by character when saved. ${nSnips} are in use now (the ones you removed are left out; your own snippets are on the Snippets page). Each has an English translation and “good for” categories.`)],
+    [t('Feedback'), t('What each student asked for, summarised by the read, next to her own answer to “what could be better”.')],
+    [t('Sensitive topics'), t('Flagged only. Nothing is left out because of them: you decide.')],
+    [t('Limits'), t(`${all.length} reviews from one cohort, read once (no second read to compare with): treat the averages as indications, not measures.`)],
+  ];
+
+  return [
+    { key: 'personas', title: 'Personas (6)', source: 'Life Artist reviews, November 2026, under each student’s NSMB persona', rows: personas },
+    { key: 'distribution', title: 'Distribution', source: 'Life Artist reviews, November 2026', rows: distribution },
+    { key: 'testimonial_ratings', title: 'Testimonial ratings', source: 'Life Artist reviews, November 2026', rows: tiers },
+    { key: 'feedback', title: 'Feedback on the program', source: 'Life Artist reviews, November 2026', rows: feedback },
+    { key: 'methodology', title: 'Methodology', source: 'How the Life Artist review read was made', rows: methodology },
+  ];
+}
+
+module.exports = { buildSheets, buildLifeArtist, DEFINITIONS, R1, R2, R3, LA };

@@ -52,3 +52,28 @@ test('distribution and ratings compare July with both November reads', () => {
   assert.deepEqual(five.slice(1, 4).map((c) => c.ko), ['1 (50%)', '1 (50%)', '0 (0%)']);
   assert.ok(sheet('distribution').rows.some((r) => /all three analyses 1 · the two November reads 2/.test(r[0].ko)));
 });
+
+test('Life Artist: each student under her NSMB persona, her words by question, feedback word for word', () => {
+  const { buildLifeArtist, LA } = require('../../api/_lib/students/november.js');
+  const la = buildLifeArtist({
+    students: [
+      { id: 10, sheet_row: 1, name: '김하나', nsmb: { sheet_row: 51, name: '김하나', persona: 'P4', r2: 'P4', r3: 'P4' } },
+      { id: 11, sheet_row: 2, name: '이둘', nsmb: { sheet_row: 5, name: '이둘', persona: null, r2: 'P5', r3: 'P5' } },
+      { id: 12, sheet_row: 3, name: '박셋', nsmb: { sheet_row: 9, name: '박셋', persona: null, r2: 'P5', r3: 'P6' } },
+    ],
+    analyses: [{ student_id: 10, round: LA, rating: 4, scores: { depth: 2, advocacy: 2, return_signal: true }, rating_why: 'clear arc', notes: '', flags: [], extra: { feedback: 'more lives' } }],
+    snippets: [{ student_id: 10, question_key: 'recommend', origin: LA, quote: '꼭 추천해요', quote_en: 'I truly recommend it', use_cats: ['recommend'], starred: false, hidden: false, sensitive: false }],
+    questions: [{ key: 'recommend', n: 6, en: 'Why recommend it?' }, { key: 'improve', n: 7, en: 'What could be better?' }],
+    improve: [{ student_id: 10, text_ko: '라이브가 더 있으면 좋겠어요', text_en: 'I wish there were more lives' }],
+  });
+  const rows = (key) => la.find((s) => s.key === key).rows;
+  const find = (key, start) => rows(key).find((r) => r[0].ko.startsWith(start));
+  assert.deepEqual(la.map((s) => s.key), ['personas', 'distribution', 'testimonial_ratings', 'feedback', 'methodology']);
+  assert.match(find('personas', 'Life Artist students')[4].ko, /김하나 #1 \(NSMB 김하나 #51\) · persona from your decision/);
+  assert.match(find('personas', 'Life Artist students')[5].ko, /이둘 #2 .* both November NSMB reads/);
+  assert.equal(find('personas', 'Life Artist students')[1].ko, 'no Life Artist student');
+  assert.match(rows('personas').at(-1)[0].ko, /박셋 #3 .*not settled \(second read P5, third P6\)/);
+  assert.deepEqual(find('personas', 'In her words: her recommendation')[4].pairs[0], { ko: '“꼭 추천해요” (김하나 #1, Q6)', en: '“I truly recommend it”', sensitive: false });
+  assert.deepEqual(rows('feedback')[1].map((c) => c.ko), ['김하나 #1', 'more lives', '라이브가 더 있으면 좋겠어요']);
+  assert.equal(rows('feedback')[1][2].en, 'I wish there were more lives');
+});
