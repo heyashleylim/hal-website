@@ -325,6 +325,7 @@ button.email-name:hover,a.email-name:hover{color:var(--accent-text);text-decorat
 .ref-table .ref-ko{display:block;font-size:14px;color:var(--ink)}
 .ref-table .ref-en{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);color:var(--ink-2);font-size:13px}
 .ref-table .ref-lang{display:block;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ref-table .ref-section td{max-width:none;background:var(--ink);color:var(--surface);font-weight:600;font-size:13px}
 .ref-quotes{margin:0;padding-left:18px;display:grid;gap:10px}
 .ref-quotes li{padding-left:2px}
 .ref-switch{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 16px}

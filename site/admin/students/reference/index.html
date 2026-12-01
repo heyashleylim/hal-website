@@ -28,7 +28,7 @@
     <p><strong>Read with care.</strong> These sheets are the July 2026 analysis, kept as it was written. The November 2026 re-reads found that some of its quotes are not word for word, that its strength scores are generous (13 testimonials at strength 5 against 8 on the second read and 5 on the third) and that P5 is bigger than it says. Compare with the November tab, and check a student’s own page before quoting anything from here.</p>
   </div>
   <div class="admin-card" id="note-lifeartist" style="margin-bottom:20px" hidden>
-    <p><strong>Life Artist, November 2026.</strong> One read of the reviews sent through the Life Artist review form. Life Artist has no personas of its own: each student is shown under the persona of her NSMB record (your decision first). Every number is counted from the read each time this page opens, every quote is a word-for-word snippet (the ones you removed are left out), and the “Feedback on the program” tab gathers what each student asked for. There is no July analysis of Life Artist.</p>
+    <p><strong>Life Artist, November 2026.</strong> One read of the reviews sent through the Life Artist review form. Life Artist has no personas of its own: each student is shown under the persona of her NSMB record (your decision first). Every number is counted from the read each time this page opens, every quote is a word-for-word snippet (the ones you removed are left out), and the “Feedback on the program” tab gathers what each student asked for. The buyer concentration (which NSMB alumni to invite, with what) is at the bottom of the Personas tab, with a live list of alumni who asked for more. There is no July analysis of Life Artist.</p>
   </div>
   <div class="admin-card" id="note-november" style="margin-bottom:20px" hidden>
     <p><strong>Counted from the students’ records.</strong> Two independent reads made in November 2026, blind to the July analysis, with the same six personas and the same strength scale. Every number is counted from them each time this page opens, every quote is a word-for-word snippet (the ones you removed are left out), and your decisions sit next to them. Same tabs as July where there is something to compare; <span id="july-only"></span></p>
@@ -82,12 +82,21 @@
     }).join('');
     if (analysis === 'november' && program === 'nsmb' && cache['nsmb:july']) {
       var mine = sheets.map(function (x) { return x.key; }), only = cache['nsmb:july'].filter(function (x) { return mine.indexOf(x.key) < 0; }).map(function (x) { return '“' + x.title + '”'; });
-      document.getElementById('july-only').textContent = only.length ? only.join(' and ') + ' are July strategy the re-reads didn’t redo: they exist for July only (Methodology tab).' : '';
+      var ig = cache['nsmb:july'].filter(function (x) { return x.key === 'ig_buyer_concentration' && mine.indexOf(x.key) < 0; }).length;
+      only = cache['nsmb:july'].filter(function (x) { return mine.indexOf(x.key) < 0 && x.key !== 'ig_buyer_concentration'; }).map(function (x) { return '“' + x.title + '”'; });
+      document.getElementById('july-only').textContent = (ig ? 'The Instagram buyer concentration has no tab of its own here: its dimensions and readout are rows at the bottom of the Personas tab. ' : '') +
+        (only.length ? only.join(' and ') + (only.length > 1 ? ' exist' : ' exists') + ' for July only.' : '');
     }
     if (!s) { box.innerHTML = '<p class="admin-empty">No sheet imported yet.</p>'; return; }
     var rows = s.rows.filter(function (r) { return r.some(filled); });
+    var width = rows.reduce(function (n, r) { return Math.max(n, r.length); }, 0);
     box.innerHTML = '<h2>' + esc(s.title) + ' <span class="muted small">' + (program === 'lifeartist' ? 'Life Artist · ' : 'NSMB · ') + (analysis === 'november' ? 'November 2026' : 'July 2026') + '</span></h2><p class="muted small" style="margin-bottom:12px">From ' + esc(s.source) + '</p>' +
-      '<div class="admin-scroll"><table class="admin-table ref-table"><tbody>' + rows.map(function (r) { return '<tr>' + r.map(cell).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+      '<div class="admin-scroll"><table class="admin-table ref-table"><tbody>' + rows.map(function (r) {
+        // a row shorter than the table (a section title, a readout line) stretches its last cell across
+        var html = r.map(cell);
+        if (r.length < width && html.length) html[html.length - 1] = html[html.length - 1].replace(/^<td/, '<td colspan="' + (width - r.length + 1) + '"');
+        return '<tr' + (r.length === 1 ? ' class="ref-section"' : '') + '>' + html.join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
     history.replaceState(null, '', location.pathname + '?' + (program === 'lifeartist' ? 'program=lifeartist&' : '') + (analysis === 'november' && program === 'nsmb' ? 'analysis=november&' : '') + 'sheet=' + encodeURIComponent(s.key));
   }
   function fetchSheets(prog, which) {

@@ -72,8 +72,65 @@ test('Life Artist: each student under her NSMB persona, her words by question, f
   assert.match(find('personas', 'Life Artist students')[4].ko, /김하나 #1 \(NSMB 김하나 #51\) · persona from your decision/);
   assert.match(find('personas', 'Life Artist students')[5].ko, /이둘 #2 .* both November NSMB reads/);
   assert.equal(find('personas', 'Life Artist students')[1].ko, 'no Life Artist student');
-  assert.match(rows('personas').at(-1)[0].ko, /박셋 #3 .*not settled \(second read P5, third P6\)/);
+  assert.match(rows('personas').find((r) => r[0].ko.startsWith('Persona not settled'))[0].ko, /박셋 #3 .*not settled \(second read P5, third P6\)/);
   assert.deepEqual(find('personas', 'In her words: her recommendation')[4].pairs[0], { ko: '“꼭 추천해요” (김하나 #1, Q6)', en: '“I truly recommend it”', sensitive: false });
   assert.deepEqual(rows('feedback')[1].map((c) => c.ko), ['김하나 #1', 'more lives', '라이브가 더 있으면 좋겠어요']);
   assert.equal(rows('feedback')[1][2].en, 'I wish there were more lives');
+});
+
+test('strategy: buyer-concentration rows inside the persona table, merged personas counted live, quotes word for word', () => {
+  const strategy = {
+    author: 'Claude', written: '2026-12-01', rules: 'r',
+    personas: { P1: { priority: 'OVER-INDEX', priority_why: 'because #1', concepts: [{ ko: '훅', en: 'hook', anchor: '#1' }], proof: [{ row: 1, note: 'see #3' }] } },
+    readout: [{ label: 'Where to over-index', text: 'P1 (#1)' }],
+    merged: [{ id: 'N1', name_ko: '노력가', name_en: 'Striver', composed_of: ['P1', 'P5'], vom_snippets: [900, 901], heroes: [1], desires: [{ text: 'd', u: 9, sp: 8, sc: 7 }],
+      will: [{ ko: '해봤어요', en: 'I tried' }] }],
+    merged_howto: 'pick one',
+  };
+  const snips = [...snippets,
+    { id: 900, student_id: 1, origin: R2, quote: '보이는 문장', quote_en: 'shown', use_cats: [], hidden: false },
+    { id: 901, student_id: 1, origin: R2, quote: '지운 문장', quote_en: 'removed', use_cats: [], hidden: true }];
+  const studs = students.map((s) => (s.id === 1 ? { ...s, again: ['Life Artist'] } : s));
+  const sh = buildSheets({ students: studs, analyses, snippets: snips, labels: {}, strategy });
+  assert.deepEqual(sh.map((s) => s.key), ['personas', 'merged_personas', 'distribution', 'testimonial_ratings', 'methodology']);
+  const prow = (label) => sh[0].rows.find((r) => r[0].ko.startsWith(label));
+  assert.match(prow('Priority')[1].ko, /OVER-INDEX\n\nbecause 김하나 #1/);
+  assert.equal(prow('Attractor concepts')[1].pairs[0].en, 'hook · from 김하나 #1');
+  assert.equal(prow('Proof assets')[1].ko, '김하나 #1 · 5★ / 4★ — see 박셋 #3');
+  assert.equal(prow('Bought again')[1].ko, '김하나 #1: Life Artist');
+  assert.ok(sh[0].rows.some((r) => r.length === 2 && r[0].ko === 'Where to over-index' && r[1].ko === 'P1 (김하나 #1)'));
+  const mrow = (label) => sh[1].rows.find((r) => r[0].ko.startsWith(label));
+  assert.equal(mrow('Students (both')[1].ko, '2 of 3 (66.7%)'); // #1 (P1, P1) and #3 (P5, P5)
+  assert.match(mrow('Between this')[1].ko, /이둘 #2/);
+  assert.deepEqual(mrow('Voice of market')[1].pairs.map((q) => q.ko), ['“보이는 문장” (김하나 #1)']);
+  assert.equal(mrow('Desire 1 scores')[1].ko, 'U9 / SP8 / SC7');
+  assert.deepEqual(mrow('WILL')[1].pairs[0], { ko: '해봤어요', en: 'I tried' });
+  assert.equal(sh[1].rows.at(-1)[0].ko, 'pick one');
+});
+
+test('Life Artist strategy: alumni who asked for more in both reads and have no Life Artist review', () => {
+  const { buildLifeArtist } = require('../../api/_lib/students/november.js');
+  const la = buildLifeArtist({
+    students: [{ id: 10, sheet_row: 1, name: '김하나', nsmb: { sheet_row: 51, name: '김하나', persona: 'P4' } }],
+    analyses: [], snippets: [], questions: [],
+    strategy: { author: 'Claude', written: '2026-12-01', rules: 'r', personas: { P5: { priority: 'PRIMARY', proof: [{ la: 1, note: 'n' }], buyer_signals: 'like #L1 and #5' } } },
+    nsmbNames: { 5: '유희경' },
+    prospects: [
+      { sheet_row: 5, name: '유희경', persona: 'P5', ret2: true, ret3: true, in_la: false },
+      { sheet_row: 6, name: '임미정', persona: null, r2: 'P5', r3: 'P5', ret2: true, ret3: false, in_la: false },
+      { sheet_row: 47, name: '김소희', persona: null, r2: 'P5', r3: 'P5', ret2: true, ret3: true, in_la: true },
+    ],
+  });
+  const rows = la.find((s) => s.key === 'personas').rows;
+  assert.equal(rows.find((r) => r[0].ko.startsWith('Asked for more'))[5].ko, '유희경 #5');
+  assert.equal(rows.find((r) => r[0].ko.startsWith('Buyer signals'))[5].ko, 'like 김하나 #L1 and 유희경 #5');
+  assert.equal(rows.find((r) => r[0].ko.startsWith('Proof'))[5].ko, '김하나 #1 · not rated — n');
+});
+
+test('strategy import: finds every row and snippet a strategy refers to', () => {
+  const { references } = require('../../tools/students/strategy.js');
+  const ref = references({ personas: { P1: { pillars: 'see #22 and #L3', proof: [{ row: 34 }, { la: 4 }] } }, merged: [{ vom_snippets: [881, 994], heroes: [5] }] });
+  assert.deepEqual(ref.rows.sort((a, b) => a - b), [5, 22, 34]);
+  assert.deepEqual(ref.laRows.sort(), [3, 4]);
+  assert.deepEqual(ref.snippets, [881, 994]);
 });

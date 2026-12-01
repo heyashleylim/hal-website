@@ -23,7 +23,7 @@ hal-website/
 ├── api/shop*.js           ← checkout: shop-page.js (pages), shop.js (order API), shop-callback.js (CiderPay / PayPal notices)
 ├── api/_lib/shop/         ← shop rules (pricing, ledger, orders, flow, pay/ciderpay, pay/paypal, sync, copy.ko…); admin actions in api/_lib/admin/shop-*.js (docs/commerce-plan.md)
 ├── api/_lib/emails/       ← Emails section: score.js (performance score, pure), ac-sync.js (copies AC's emails and stats), translate.js (saved English translations); admin actions in api/_lib/admin/emails.js
-├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), snippet removal (022), applied with `npm run db:migrate`
+├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), snippet removal (022), strategy (023), applied with `npm run db:migrate`
 ├── tests/                 ← `npm test` (node:test, no extra packages)
 ├── package.json           ← API function dependencies only
 ├── middleware.js          ← login pages for /preview/* (PREVIEW_USER / PREVIEW_PASSWORD) and /admin/* (ADMIN_USER / ADMIN_PASSWORD)
@@ -470,6 +470,14 @@ onboarding questionnaires and testimonials, starting with NSMB. Admin section `/
   Life Artist (`?program=lifeartist`, November only: no July analysis): `buildLifeArtist` counts the one review read
   (`la-read-2026-11`) under each student's NSMB persona (decision, else both November NSMB reads), her snippets grouped by
   review question, and a "Feedback on the program" tab (the read's `extra.feedback` next to her whole "improve" answer).
+  **Strategy on top of the November round** (Alex, 2026-12-01; migration 023, table `student_strategy`): the Instagram
+  buyer concentration is not a tab: its dimensions (priority, buyer signals, pillars, hook ideas KO+EN, filters, proof,
+  measures) and a readout are rows at the bottom of each persona table; NSMB also gets a "Merged personas (3)" tab
+  (N1 = P1+P2+P5, N2 = P3+P4, N3 = P6 with the mother overlay; members counted live). Life Artist's version is about
+  which NSMB alumni to invite, with a live "Asked for more" row (return signal in both NSMB reads, no Life Artist
+  review). Written in a Claude session into `_originals/students-strategy-2026-12/{nsmb,lifeartist}.json` (never the
+  repo: it describes students), saved with `node --env-file-if-exists=.env.local tools/students/strategy.js <file>
+  [--preview --skip-missing]`. Texts say #N / #LN (expanded to names); quotes are snippet ids (production numbering).
 - **Always Korean with English** (Alex, 2026-12-01): wherever students' words or quotes are shown (snippets, texts,
   Personas & method sheets), show the Korean original next to the English; translations can be off.
 

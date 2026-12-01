@@ -108,6 +108,26 @@ async function programList() {
   return rows;
 }
 
+// The strategy written on top of the November round (migration 023), or null (before the migration, or none saved yet).
+const strategyFor = (prog) => db.one(`SELECT data FROM student_strategy WHERE program = $1 AND round = 'november-2026'`, [prog])
+  .then((r) => (r ? r.data : null)).catch(() => null);
+
+// Each NSMB student with what she bought after: Life Artist (same person has a Life Artist record) and a second NSMB.
+const NSMB_WITH_AGAIN = `
+  SELECT p.id, p.sheet_row, p.cohort, p.name, p.name_en, p.persona,
+         EXISTS (SELECT 1 FROM program_students q WHERE q.program = 'lifeartist' AND ${SAME_PERSON('p', 'q')}) AS in_la,
+         (SELECT json_build_object('sheet_row', q.sheet_row, 'cohort', q.cohort) FROM program_students q
+           WHERE q.program = 'nsmb' AND ${SAME_PERSON('p', 'q')} ORDER BY q.cohort LIMIT 1) AS twin
+    FROM program_students p WHERE p.program = 'nsmb'`;
+function withAgain(rows) {
+  for (const s of rows) {
+    s.again = [];
+    if (s.in_la) s.again.push('Life Artist');
+    if (s.twin) s.again.push(s.twin.cohort > s.cohort ? `came back for a second NSMB (#${s.twin.sheet_row})` : `her second NSMB (first: #${s.twin.sheet_row})`);
+  }
+  return rows;
+}
+
 const actions = {
   async 'program-students-overview'(input) {
     const prog = program(input.program);
@@ -343,20 +363,30 @@ const actions = {
                                         FROM student_texts t JOIN program_students p ON p.id = t.student_id
                                        WHERE p.program = 'lifeartist' AND t.kind = 'review' AND t.question_key = 'improve' AND t.superseded_by IS NULL`);
       const questions = forms.FORMS['lifeartist-2026'].questions.map((x, i) => ({ key: x.key, n: i + 1, en: x.en, ko: x.ko }));
-      return { analysis: 'november', program: 'lifeartist', sheets: november.buildLifeArtist({ students, analyses, snippets, labels, questions, improve }) };
+      // NSMB alumni with their persona and whether both November reads saw a return signal (for the "Asked for more" row).
+      const [strategy, prospects] = await Promise.all([strategyFor('lifeartist'), db.query(
+        `SELECT n.sheet_row, n.name, n.persona, n.in_la,
+                (SELECT a.persona FROM student_analyses a WHERE a.student_id = n.id AND a.round = $1) AS r2,
+                (SELECT a.persona FROM student_analyses a WHERE a.student_id = n.id AND a.round = $2) AS r3,
+                (SELECT (a.scores->>'return_signal')::boolean FROM student_analyses a WHERE a.student_id = n.id AND a.round = $1) AS ret2,
+                (SELECT (a.scores->>'return_signal')::boolean FROM student_analyses a WHERE a.student_id = n.id AND a.round = $2) AS ret3
+           FROM (${NSMB_WITH_AGAIN}) n ORDER BY n.sheet_row`, [november.R2, november.R3])]);
+      const nsmbNames = Object.fromEntries(prospects.map((x) => [x.sheet_row, x.name]));
+      return { analysis: 'november', program: 'lifeartist', sheets: november.buildLifeArtist({ students, analyses, snippets, labels, questions, improve, strategy, nsmbNames, prospects }) };
     }
     if (input.analysis === 'november') {
       if (prog !== 'nsmb') throw userError('the November analysis covers NSMB and Life Artist only');
-      const [students, analyses, snippets, labels] = await Promise.all([
-        db.query(`SELECT id, sheet_row, cohort, name, name_en, persona FROM program_students WHERE program = 'nsmb'`),
+      const [students, analyses, snippets, labels, strategy] = await Promise.all([
+        db.query(NSMB_WITH_AGAIN).then(withAgain),
         db.query(`SELECT a.student_id, a.round, a.persona, a.persona_alt, a.confidence, a.trigger_text, a.outcomes, a.generational, a.rating, a.scores, a.rating_why, a.flags
                     FROM student_analyses a JOIN program_students p ON p.id = a.student_id WHERE p.program = 'nsmb'`),
-        db.query(`SELECT t.student_id, sn.origin, sn.quote, sn.quote_en, sn.use_cats, sn.starred, sn.hidden, sn.sensitive
+        db.query(`SELECT sn.id, t.student_id, sn.origin, sn.quote, sn.quote_en, sn.use_cats, sn.starred, sn.hidden, sn.sensitive
                     FROM student_snippets sn JOIN student_texts t ON t.id = sn.text_id AND t.superseded_by IS NULL JOIN program_students p ON p.id = t.student_id
                    WHERE p.program = 'nsmb' ORDER BY sn.id`),
         personaLabels('nsmb'),
+        strategyFor('nsmb'),
       ]);
-      return { analysis: 'november', sheets: november.buildSheets({ students, analyses, snippets, labels }) };
+      return { analysis: 'november', sheets: november.buildSheets({ students, analyses, snippets, labels, strategy }) };
     }
     const sheets = await db.query(`SELECT key, title, rows, source, updated_at FROM student_reference WHERE program = $1 ORDER BY position, id`, [prog]);
     return { analysis: 'july', program: prog, sheets };

@@ -44,7 +44,44 @@ const avg = (list) => (list.length ? Math.round((list.reduce((a, b) => a + b, 0)
 const who = (s) => `${s.name} #${s.sheet_row}`;
 const list = (items, empty = '–') => t(items.length ? items.join('\n') : empty);
 
-function buildSheets({ students, analyses, snippets, labels = {} }) {
+/*
+ * Strategy written on top of the round (student_strategy, migration 023; tools/students/strategy.js): the Instagram
+ * buyer-concentration dimensions of each persona and a readout, added inside the persona table, and merged personas.
+ * Its texts refer to students as #N (NSMB row) or #LN (Life Artist row): shown with the student's name. Hook concepts
+ * are Ashley-voice proposals in Korean with English; quotes are snippet ids, shown word for word.
+ */
+function expander(nsmbNames = {}, laNames = {}) {
+  return (text) => String(text == null ? '' : text).replace(/#(L?)(\d+)/g, (m, la, n) => {
+    const name = (la ? laNames : nsmbNames)[n];
+    return name ? `${name} ${m}` : m;
+  });
+}
+function concepts(list, expand) {
+  return { pairs: (list || []).map((c) => ({ ko: c.ko, en: c.en + (c.anchor ? ` · from ${expand(c.anchor)}` : '') })), more: 0 };
+}
+// The strategy rows of a persona table: a section title, then one row per dimension (cells in the table's persona order).
+function strategyRows(strategy, ids, expand, proofCell) {
+  if (!strategy || !strategy.personas) return [];
+  const per = (id) => strategy.personas[id] || {};
+  const row = (label, cell) => [t(label), ...ids.map((id) => cell(per(id), id))];
+  const text = (v) => t(expand(v || '–'));
+  return [
+    [t(`INSTAGRAM BUYER CONCENTRATION — attract high-fit buyers, filter low-fit ones, not reach (${strategy.author}, ${strategy.written}). ${strategy.rules}`)],
+    row('Priority', (x) => t(expand([x.priority, x.priority_why].filter(Boolean).join('\n\n') || '–'))),
+    row('Buyer signals (in DMs, comments, sales-call forms)', (x) => text(x.buyer_signals)),
+    row('Attractor pillars', (x) => text(x.pillars)),
+    row('Attractor concepts (hook ideas, Korean with English)', (x) => concepts(x.concepts, expand)),
+    row('Filter / repel', (x) => text(x.repel)),
+    row('Proof assets to use', (x) => proofCell(x.proof || [])),
+    row('Measure', (x) => text(x.measure)),
+  ];
+}
+function readoutRows(strategy, expand) {
+  if (!strategy || !strategy.readout) return [];
+  return [[t('STRATEGIC READOUT')], ...strategy.readout.map((r) => [t(r.label), t(expand(r.text))])];
+}
+
+function buildSheets({ students, analyses, snippets, labels = {}, strategy = null }) {
   const byStudent = new Map(students.map((s) => [s.id, { ...s, reads: {}, snips: [] }]));
   for (const a of analyses) { const s = byStudent.get(a.student_id); if (s) s.reads[a.round] = a; }
   for (const sn of snippets) {
@@ -52,6 +89,9 @@ function buildSheets({ students, analyses, snippets, labels = {} }) {
     if (s && !sn.hidden && (sn.origin === R2 || sn.origin === R3)) s.snips.push(sn);
   }
   const all = [...byStudent.values()].sort((a, b) => a.sheet_row - b.sheet_row);
+  const expand = expander(Object.fromEntries(all.map((s) => [s.sheet_row, s.name])));
+  const byRow = new Map(all.map((s) => [s.sheet_row, s]));
+  const snipById = new Map(snippets.filter((sn) => !sn.hidden).map((sn) => [sn.id, sn]));
   const p = (s, r) => (s.reads[r] ? s.reads[r].persona : null);
   const rating = (s, r) => (s.reads[r] && s.reads[r].rating != null ? s.reads[r].rating : null);
   const novRatings = (s) => [rating(s, R2), rating(s, R3)].filter((x) => x != null);
@@ -115,7 +155,74 @@ function buildSheets({ students, analyses, snippets, labels = {} }) {
     row('In her words: hooks', (c) => c.hooks),
     row('Strongest testimonials (second / third read)', (c) => list(c.strong.map((s) => `${who(s)} · ${stars(s)}`), 'none rated 4 or 5')),
     row('Sensitive topics in her record (flagged only)', (c) => list(c.sensitive.map(who), 'none')),
+    row('Bought again (Life Artist, a second NSMB)', (c) => list(c.agreed.filter((s) => (s.again || []).length).map((s) => `${who(s)}: ${s.again.join(', ')}`), 'none yet')),
   ];
+  const proofCell = (proof) => list(proof.map((x) => {
+    const s = byRow.get(x.row);
+    return s ? `${who(s)} · ${stars(s)}${x.note ? ' — ' + expand(x.note) : ''}` : '';
+  }).filter(Boolean));
+  personas.push(...strategyRows(strategy, PERSONAS, expand, proofCell), ...readoutRows(strategy, expand));
+
+  // ---- Merged personas (from the strategy): who is in each, counted from the reads, with the strategy's dimensions.
+  let merged = null;
+  if (strategy && Array.isArray(strategy.merged) && strategy.merged.length) {
+    const ms = strategy.merged;
+    const members = (m) => all.filter((s) => m.composed_of.includes(p(s, R2)) && m.composed_of.includes(p(s, R3)));
+    const straddle = (m) => all.filter((s) => m.composed_of.includes(p(s, R2)) !== m.composed_of.includes(p(s, R3)));
+    const mrow = (label, cell) => [t(label), ...ms.map(cell)];
+    const txt = (v) => t(expand(v || '–'));
+    const quotes = (ids) => ({ pairs: (ids || []).map((id) => snipById.get(id)).filter(Boolean).map((sn) => {
+      const s = byStudent.get(sn.student_id);
+      return { ko: `“${sn.quote}” (${s ? who(s) : ''})`, en: sn.quote_en ? `“${sn.quote_en}”` : '', sensitive: Boolean(sn.sensitive) };
+    }), more: 0 });
+    const lines = (list) => ({ pairs: (list || []).map((x) => ({ ko: x.ko, en: x.en })), more: 0 });
+    const desire = (i) => (m) => t(m.desires && m.desires[i] ? m.desires[i].text : '–');
+    const scores = (i) => (m) => t(m.desires && m.desires[i] ? `U${m.desires[i].u} / SP${m.desires[i].sp} / SC${m.desires[i].sc}` : '–');
+    merged = [
+      mrow('Merged persona', (m) => t(m.id)),
+      mrow('Name', (m) => bi(m.name_ko, m.name_en)),
+      mrow('Made of', (m) => list(m.composed_of.map((id) => `${id} ${name(id).ko} (${name(id).en})`))),
+      mrow('Students (both November reads agree)', (m) => t(`${members(m).length} of ${total} (${pct(members(m).length, total)})`)),
+      mrow('Between this and another merged persona (the reads differ)', (m) => list(straddle(m).map((s) => `${who(s)} (second read: ${p(s, R2) || '–'}, third: ${p(s, R3) || '–'})`), 'none')),
+      mrow('Testimonials · strength 5 in a November read · bought again', (m) => {
+        const g = members(m);
+        return t(`${g.filter((s) => novRatings(s).length).length} testimonials · ${g.filter((s) => novRatings(s).includes(5)).length} rated 5 · ${g.filter((s) => (s.again || []).length).length} bought again`);
+      }),
+      mrow('Buying evidence', (m) => txt(m.buying_evidence)),
+      mrow('Priority', (m) => txt(m.priority)),
+      mrow('Job to be done (one line)', (m) => txt(m.jtbd)),
+      mrow('Faces or wings', (m) => txt(m.faces)),
+      mrow('Overlay', (m) => txt(m.overlay)),
+      mrow('Who', (m) => txt(m.who)),
+      mrow('Q1 · Market', (m) => txt(m.q1_market)),
+      mrow('Q2 · Narrower group', (m) => txt(m.q2_subgroup)),
+      mrow('Q3 · Problems and desires', (m) => txt(m.q3_problems_desires)),
+      mrow('Q4 · Mindset', (m) => txt(m.q4_mindset)),
+      mrow('Q5 · Awareness stage', (m) => txt(m.q5_awareness)),
+      mrow('Functional job', (m) => txt(m.functional_job)),
+      mrow('Emotional job', (m) => txt(m.emotional_job)),
+      mrow('Social job', (m) => txt(m.social_job)),
+      mrow('Struggling moments', (m) => txt(m.struggling_moments)),
+      mrow('What she tried before', (m) => txt(m.prior_attempts)),
+      mrow('Mass desire 1', desire(0)), mrow('Desire 1 scores (urgency / staying power / scope, Claude\'s judgement)', scores(0)),
+      mrow('Mass desire 2', desire(1)), mrow('Desire 2 scores', scores(1)),
+      mrow('Mass desire 3', desire(2)), mrow('Desire 3 scores', scores(2)),
+      mrow('Voice of market (her words, word for word)', (m) => quotes(m.vom_snippets)),
+      mrow('Emotional language bank', (m) => (m.language_bank ? bi(m.language_bank.ko, m.language_bank.en) : t('–'))),
+      mrow('WILL statements (what she says out loud; written by Claude from their words, not quotes)', (m) => lines(m.will)),
+      mrow('WON\'T statements (what she won\'t admit; hypotheses to test)', (m) => lines(m.wont)),
+      mrow('Objections and reframes', (m) => txt(m.objections)),
+      mrow('Link to the method', (m) => txt(m.mechanism)),
+      mrow('Content pillars', (m) => txt(m.pillars)),
+      mrow('Hook examples (Korean with English)', (m) => lines(m.hooks)),
+      mrow('Vocabulary: do', (m) => txt(m.vocab_do)),
+      mrow('Vocabulary: don\'t', (m) => txt(m.vocab_dont)),
+      mrow('Hero testimonials (second / third read)', (m) => list((m.heroes || []).map((r) => byRow.get(r)).filter(Boolean).map((s) => `${who(s)} · ${stars(s)}`))),
+      mrow('Risks and watch-outs', (m) => txt(m.risks)),
+    ];
+    if (strategy.merged_howto) merged.push([t(expand(strategy.merged_howto))]);
+    if (strategy.merged_split) merged.push([t(expand(strategy.merged_split))]);
+  }
 
   // ---- Distribution: July, both November reads and your decisions side by side, plus the testimonial measures.
   const scoreAvg = (group, key) => avg(group.flatMap((s) => [R2, R3].map((r) => s.reads[r] && s.reads[r].rating != null && s.reads[r].scores ? s.reads[r].scores[key] : null)).filter((x) => typeof x === 'number'));
@@ -178,7 +285,9 @@ function buildSheets({ students, analyses, snippets, labels = {} }) {
     [t('Snippets'), t(`Exact, unbroken passages of her Korean text, checked character by character when saved (a passage not found word for word was thrown away). ${nSnips} November snippets are in use now (the ones you removed are left out here). Each has an English translation and “good for” categories.`)],
     [t('Sensitive topics'), t('Health, suicide, abuse, a child’s diagnosis… are flagged only. Nothing is left out because of them: you decide.')],
     [t('How the tabs are built'), t('Counted from the two reads each time the page opens, so your decisions (persona, removed snippets) show as soon as they are saved. “Both November reads agree” is the core of each persona; “only one read” lists the students to look at.')],
-    [t('Not in the November reads'), t('Willingness to pay, mass desires, WILL & WON’T statements, objections & reframes, merged personas and the Instagram plan were strategy written in July from the July personas. The November reads did not redo them, so those tabs exist for July only. Read them with the November persona sizes in mind.')],
+    strategy
+      ? [t('Strategy on top of the reads'), t(`The Instagram buyer concentration (inside the Personas tab: priority, buyer signals, pillars, hook ideas, filters, proof, measures, readout) and the Merged personas tab were written by ${strategy.author} on ${strategy.written}, from the November records. Willingness to pay isn't scored (the reads hold no such data): buying evidence (testimonials, strength, second purchases, occupations) is shown instead. Hook ideas, WILL/WON'T statements, priorities and desire scores are proposals and judgement, to test; quotes are word for word.`)]
+      : [t('Not in the November reads'), t('Willingness to pay, mass desires, WILL & WON’T statements, objections & reframes, merged personas and the Instagram plan were strategy written in July from the July personas. The November reads did not redo them, so those tabs exist for July only. Read them with the November persona sizes in mind.')],
     [t('Main differences from July'), t(`The persona is the same in both November reads for ${agreeNov} of ${total} students and in all three analyses for ${agreeAll}. ` +
       `Persona sizes, July → second read → third read: ${PERSONAS.map((id) => `${id} ${[R1, R2, R3].map((r) => all.filter((s) => p(s, r) === id).length).join('→')}`).join(' · ')}. ` +
       `Strength 5 testimonials: July ${rated(R1).filter((s) => rating(s, R1) === 5).length}, second read ${rated(R2).filter((s) => rating(s, R2) === 5).length}, third read ${rated(R3).filter((s) => rating(s, R3) === 5).length}.`)],
@@ -186,7 +295,8 @@ function buildSheets({ students, analyses, snippets, labels = {} }) {
   ];
 
   return [
-    { key: 'personas', title: 'Personas (6)', source: 'November 2026 re-reads, counted from the student records', rows: personas },
+    { key: 'personas', title: 'Personas (6)', source: 'November 2026 re-reads, counted from the student records' + (strategy ? `; buyer-concentration dimensions and readout by ${strategy.author} (${strategy.written})` : ''), rows: personas },
+    ...(merged ? [{ key: 'merged_personas', title: 'Merged personas (3)', source: `${strategy.author} (${strategy.written}); members counted from the November reads`, rows: merged }] : []),
     { key: 'distribution', title: 'Distribution', source: 'November 2026 re-reads, with the July analysis and your decisions for comparison', rows: distribution },
     { key: 'testimonial_ratings', title: 'Testimonial ratings', source: 'November 2026 re-reads, with the July analysis for comparison', rows: tiers },
     { key: 'methodology', title: 'Methodology', source: 'How the November 2026 re-reads were made', rows: methodology },
@@ -203,7 +313,7 @@ function buildSheets({ students, analyses, snippets, labels = {} }) {
  *   improve: her whole answer to “what could be better” [{ student_id, text_ko, text_en }] (feedback, not a snippet).
  */
 const LA = 'la-read-2026-11';
-function buildLifeArtist({ students, analyses, snippets, labels = {}, questions = [], improve = [] }) {
+function buildLifeArtist({ students, analyses, snippets, labels = {}, questions = [], improve = [], strategy = null, nsmbNames = {}, prospects = [] }) {
   const byStudent = new Map(students.map((s) => [s.id, { ...s, read: null, snips: [] }]));
   for (const a of analyses) { const s = byStudent.get(a.student_id); if (s && a.round === LA) s.read = a; }
   for (const sn of snippets) { const s = byStudent.get(sn.student_id); if (s && !sn.hidden && sn.origin === LA) s.snips.push(sn); }
@@ -220,6 +330,8 @@ function buildLifeArtist({ students, analyses, snippets, labels = {}, questions 
       `not settled (second read ${n.r2 || '–'}, third ${n.r3 || '–'})`;
   }
   const whoLa = (s) => `${s.name} #${s.sheet_row}` + (s.nsmb ? ` (NSMB ${s.nsmb.name} #${s.nsmb.sheet_row})` : '');
+  // #LN in the strategy = Life Artist row N (its own numbering: #L1…), #N = NSMB row N.
+  const expand = expander(nsmbNames, Object.fromEntries(all.map((s) => [s.sheet_row, s.name])));
   const short = (s) => `${s.name} #${s.sheet_row}`;
   function words(group, test, max = MAX_QUOTES) {
     const found = [];
@@ -252,6 +364,17 @@ function buildLifeArtist({ students, analyses, snippets, labels = {}, questions 
     row('Sensitive topics in her review (flagged only)', (c) => list(c.group.filter((s) => s.read && (s.read.flags || []).length).map(short), 'none')),
   ];
   if (unsettled.length) personas.push([t(`Persona not settled yet: ${unsettled.map((s) => `${whoLa(s)}, ${s.personaFrom}`).join(' · ')}. Decide it on her NSMB page.`)]);
+  // Warm prospects: NSMB alumni of the persona (decided, else both reads) who asked for more in both NSMB reads and have
+  // no Life Artist review yet.
+  const prospectPersona = (x) => x.persona || (x.r2 && x.r2 === x.r3 ? x.r2 : null);
+  personas.push([t('Asked for more after NSMB (return signal in both reads), no Life Artist review yet'), ...PERSONAS.map((id) =>
+    list(prospects.filter((x) => prospectPersona(x) === id && x.ret2 === true && x.ret3 === true && !x.in_la).map((x) => `${x.name} #${x.sheet_row}`), 'none'))]);
+  const laByRow = new Map(all.map((s) => [s.sheet_row, s]));
+  const proofCell = (proof) => list(proof.map((x) => {
+    const s = laByRow.get(x.la);
+    return s ? `${short(s)} · ${rating(s) == null ? 'not rated' : rating(s) + '★'}${x.note ? ' — ' + expand(x.note) : ''}` : '';
+  }).filter(Boolean), 'no Life Artist reviewer yet');
+  personas.push(...strategyRows(strategy, PERSONAS, expand, proofCell), ...readoutRows(strategy, expand));
 
   // ---- Distribution: per NSMB persona, how many NSMB students and how many of them reviewed Life Artist.
   const head = ['Persona', 'Name (English)', 'Name (Korean)', 'Life Artist students (reviewed)', 'Avg strength 1–5', 'Avg depth 0–3', 'Avg advocacy 0–2', 'Return signals'].map(t);
@@ -303,6 +426,7 @@ function buildLifeArtist({ students, analyses, snippets, labels = {}, questions 
     [t('Feedback'), t('What each student asked for, summarised by the read, next to her own answer to “what could be better”.')],
     [t('Sensitive topics'), t('Flagged only. Nothing is left out because of them: you decide.')],
     [t('Limits'), t(`${all.length} reviews from one cohort, read once (no second read to compare with): treat the averages as indications, not measures.`)],
+    ...(strategy ? [[t('Buyer concentration'), t(`Inside the Personas tab: which NSMB alumni to invite, with what (priority, buyer signals, pillars, hook ideas, filters, proof, measures, readout), written by ${strategy.author} on ${strategy.written}. The "Asked for more" row is counted live from the NSMB reads.`)]] : []),
   ];
 
   return [
