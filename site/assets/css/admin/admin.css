@@ -5,9 +5,10 @@
 /* ---------- page, tokens, focus ---------- */
 /* --muted is darker than brand.css's #777 here: the admin puts small grey text on tinted panels, and #777 falls below
    4.5:1 contrast there (on --bg-alt, --bg-butter, --bad-bg). #666 passes on all of them.
-   --accent-text is a deeper vermilion for accent-coloured text and the primary button's hover: #DB4A2B is 4.2:1 on white
-   and the lighter --accent-hover 3.2:1, below the 4.5:1 rule; #C2411F is 5.2:1 (Alex, 2026-12-01, admin only). */
-.admin{--bad-bg:#FBE7E2;--bad-fg:#A4321A;--muted:#666666;--accent-text:#C2411F;--rail:64px;--subnav:240px;--rail-bg:var(--deep);min-height:100vh;background:var(--surface)}
+   --accent-text is a deeper vermilion for accent-coloured text and the vermilion buttons, --accent-text-hover their hover:
+   #DB4A2B is 4.2:1 against white and the lighter --accent-hover 3.2:1, below the 4.5:1 rule; #C2411F is 5.2:1 and #A8381B
+   6.5:1 (Alex, 2026-12-01, admin only). */
+.admin{--bad-bg:#FBE7E2;--bad-fg:#A4321A;--muted:#666666;--accent-text:#C2411F;--accent-text-hover:#A8381B;--rail:64px;--subnav:240px;--rail-bg:var(--deep);min-height:100vh;background:var(--surface)}
 .admin a:focus-visible,.admin button:focus-visible,.admin input:focus-visible,.admin select:focus-visible,.admin textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .admin [hidden]{display:none!important}
 .admin code{font-size:.92em;background:var(--bg-alt);padding:1px 5px;border-radius:4px}
@@ -68,8 +69,10 @@ a.home-card:hover{border-color:var(--ink)}
 
 /* ---------- buttons ---------- */
 .btn-sm,.btn-ghost,.btn-danger{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:var(--r-sm);font:600 14px/1 var(--font-body);cursor:pointer;text-decoration:none;white-space:nowrap}
-.btn-sm{border:0;background:var(--accent);color:var(--surface)}
-.btn-sm:hover{background:var(--accent-text)}
+.btn-sm{border:0;background:var(--accent-text);color:var(--surface)}
+.btn-sm:hover{background:var(--accent-text-hover)}
+.admin .btn{background:var(--accent-text)} /* brand.css's large button, used by a few admin forms */
+.admin .btn:hover,.admin .btn:focus-visible{background:var(--accent-text-hover)}
 .btn-ghost{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .btn-ghost:hover{border-color:var(--ink)}
 .btn-danger{border:1px solid var(--bad-fg);background:var(--surface);color:var(--bad-fg)}
