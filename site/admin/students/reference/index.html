@@ -16,8 +16,15 @@
 <header class="admin-bar"></header>
 <main id="main" class="admin-main admin-main--wide">
   <h1>Personas &amp; method</h1>
-  <div class="admin-card is-warn" style="margin-bottom:20px">
-    <p><strong>Read with care.</strong> These sheets are the July 2026 analysis, kept as it was written. The November 2026 second read found that some of its quotes are not word for word, that its strength scores are generous (13 testimonials at strength 5 against 8 on the second read and 5 on the third) and that P5 is bigger than it says. Check a student’s own page before quoting anything from here.</p>
+  <div class="ref-switch" role="group" aria-label="Which analysis">
+    <button data-tip="Show the July 2026 spreadsheet analysis (personas, strategy, ratings)" type="button" data-analysis="july"><strong>July 2026</strong><span>Spreadsheet analysis · personas and strategy</span></button>
+    <button data-tip="Show the November 2026 analysis: the same sheets counted from the two blind re-reads" type="button" data-analysis="november"><strong>November 2026</strong><span>Two blind re-reads · same sheets, for comparison</span></button>
+  </div>
+  <div class="admin-card is-warn" id="note-july" style="margin-bottom:20px" hidden>
+    <p><strong>Read with care.</strong> These sheets are the July 2026 analysis, kept as it was written. The November 2026 re-reads found that some of its quotes are not word for word, that its strength scores are generous (13 testimonials at strength 5 against 8 on the second read and 5 on the third) and that P5 is bigger than it says. Compare with the November tab, and check a student’s own page before quoting anything from here.</p>
+  </div>
+  <div class="admin-card" id="note-november" style="margin-bottom:20px" hidden>
+    <p><strong>Counted from the students’ records.</strong> Two independent reads made in November 2026, blind to the July analysis, with the same six personas and the same strength scale. Every number is counted from them each time this page opens, every quote is a word-for-word snippet (the ones you removed are left out), and your decisions sit next to them. Same tabs as July where there is something to compare; <span id="july-only"></span></p>
   </div>
   <p class="admin-actions" style="margin-bottom:16px">
     <span id="tabs" class="admin-actions"></span>
@@ -28,36 +35,68 @@
 <script src="/assets/js/admin/admin.js"></script>
 <script>
 (function () {
-  var esc = Admin.esc, sheets = [], current = 0;
-  var box = document.getElementById('sheet');
+  var esc = Admin.esc, sheets = [], current = 0, cache = {};
+  var box = document.getElementById('sheet'), params = new URLSearchParams(location.search);
+  var analysis = params.get('analysis') === 'november' ? 'november' : 'july', wantSheet = params.get('sheet');
+  function bilingual(ko, en) {
+    return '<span class="ref-ko" lang="ko"><span class="ref-lang">Korean · original</span>' + esc(ko) + '</span>' +
+      '<span class="ref-en"><span class="ref-lang">English · translation</span>' + esc(en) + '</span>';
+  }
   function cell(c) {
-    if (!c || !c.ko) return '<td></td>';
+    // Students' own words: each passage in Korean, word for word, with its English under it.
+    if (c && c.pairs) {
+      if (!c.pairs.length) return '<td class="muted">–</td>';
+      return '<td><ol class="ref-quotes">' + c.pairs.map(function (q) {
+        return '<li>' + (q.sensitive ? '<span class="badge badge--warn">Sensitive topic</span> ' : '') + '<span class="ref-ko" lang="ko">' + esc(q.ko) + '</span>' +
+          (q.en ? '<span class="ref-en">' + esc(q.en) + '</span>' : '<span class="ref-en muted">English not saved yet</span>') + '</li>';
+      }).join('') + '</ol>' + (c.more ? '<p class="muted small">+ ' + c.more + ' more on the <a href="/admin/students/snippets">Snippets</a> page</p>' : '') + '</td>';
+    }
+    if (!c || c.ko === '' || c.ko == null) return '<td></td>';
     // Korean original always shown, with its English translation under it (cells written in English have no en).
     if (!c.en) return '<td' + (/[가-힣]/.test(c.ko) ? ' lang="ko"' : '') + '>' + esc(c.ko) + '</td>';
-    return '<td><span class="ref-ko" lang="ko"><span class="ref-lang">Korean · original</span>' + esc(c.ko) + '</span>' +
-      '<span class="ref-en"><span class="ref-lang">English · translation</span>' + esc(c.en) + '</span></td>';
+    return '<td>' + bilingual(c.ko, c.en) + '</td>';
   }
+  function filled(c) { return c && (c.pairs || (c.ko !== '' && c.ko != null)); }
   function draw() {
     var s = sheets[current];
+    document.querySelectorAll('[data-analysis]').forEach(function (b) { b.classList.toggle('is-current', b.dataset.analysis === analysis); b.setAttribute('aria-pressed', b.dataset.analysis === analysis); });
+    document.getElementById('note-july').hidden = analysis !== 'july';
+    document.getElementById('note-november').hidden = analysis !== 'november';
     document.getElementById('tabs').innerHTML = sheets.map(function (x, i) {
       return '<button data-tip="Show the sheet “' + esc(x.title) + '”" class="' + (i === current ? 'btn-sm' : 'btn-ghost') + '" type="button" data-i="' + i + '">' + esc(x.title) + '</button>';
     }).join('');
+    if (analysis === 'november' && cache.july) {
+      var mine = sheets.map(function (x) { return x.key; }), only = cache.july.filter(function (x) { return mine.indexOf(x.key) < 0; }).map(function (x) { return '“' + x.title + '”'; });
+      document.getElementById('july-only').textContent = only.length ? only.join(' and ') + ' are July strategy the re-reads didn’t redo: they exist for July only (Methodology tab).' : '';
+    }
     if (!s) { box.innerHTML = '<p class="admin-empty">No sheet imported yet.</p>'; return; }
-    var rows = s.rows.filter(function (r) { return r.some(function (c) { return c.ko; }); });
-    box.innerHTML = '<h2>' + esc(s.title) + '</h2><p class="muted small" style="margin-bottom:12px">From ' + esc(s.source) + '</p>' +
+    var rows = s.rows.filter(function (r) { return r.some(filled); });
+    box.innerHTML = '<h2>' + esc(s.title) + ' <span class="muted small">' + (analysis === 'november' ? 'November 2026' : 'July 2026') + '</span></h2><p class="muted small" style="margin-bottom:12px">From ' + esc(s.source) + '</p>' +
       '<div class="admin-scroll"><table class="admin-table ref-table"><tbody>' + rows.map(function (r) { return '<tr>' + r.map(cell).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
-    history.replaceState(null, '', location.pathname + '?sheet=' + encodeURIComponent(s.key));
+    history.replaceState(null, '', location.pathname + '?' + (analysis === 'november' ? 'analysis=november&' : '') + 'sheet=' + encodeURIComponent(s.key));
+  }
+  function show(which) {
+    var key = sheets[current] ? sheets[current].key : wantSheet;
+    analysis = which;
+    box.innerHTML = '<p class="admin-empty">Loading…</p>';
+    var load = cache[which] ? Promise.resolve(cache[which]) : Admin.get('program-reference', which === 'november' ? { analysis: 'november' } : {}).then(function (r) { return (cache[which] = r.sheets); });
+    // November names the sheets that are July only: it needs July's list too.
+    var july = which === 'november' && !cache.july ? Admin.get('program-reference').then(function (r) { cache.july = r.sheets; }) : Promise.resolve();
+    return Promise.all([load, july]).then(function (res) {
+      sheets = res[0];
+      current = Math.max(0, sheets.findIndex(function (x) { return x.key === key; }));
+      draw();
+    }).catch(function (err) { box.innerHTML = '<p class="is-error">' + esc(err.message) + '</p>'; });
   }
   document.getElementById('tabs').addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-i]');
     if (b) { current = Number(b.dataset.i); draw(); }
   });
-  Admin.get('program-reference').then(function (r) {
-    sheets = r.sheets;
-    var want = new URLSearchParams(location.search).get('sheet');
-    current = Math.max(0, sheets.findIndex(function (s) { return s.key === want; }));
-    draw();
-  }).catch(function (err) { box.innerHTML = '<p class="is-error">' + esc(err.message) + '</p>'; });
+  document.querySelector('.ref-switch').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-analysis]');
+    if (b && b.dataset.analysis !== analysis) show(b.dataset.analysis);
+  });
+  show(analysis);
 })();
 </script>
 </body>

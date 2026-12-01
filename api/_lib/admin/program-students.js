@@ -17,13 +17,15 @@
  *   program-snippet-add         a new snippet: a passage selected in a Korean text (found again on the server)
  *   program-snippet-save        star / sensitive / "good for" categories / note (why it was picked) / remove with a reason / restore
  *                               (never its words; a removed snippet is kept, with its reason, never deleted)
- *   program-reference           the analysis sheets (personas, methodology…), Korean cells with their English
+ *   program-reference           the analysis sheets (personas, methodology…), Korean cells with their English: July 2026's
+ *                               as imported, or (analysis=november) the same sheets counted from the November reads
  *   program-reviews-import      a review form's CSV export → reviews (api/_lib/students/reviews.js)
  */
 const db = require('../db.js');
 const { userError, text, int } = require('./util.js');
 const forms = require('../students/forms.js');
 const reviews = require('../students/reviews.js');
+const november = require('../students/november.js');
 
 const PERSONAS = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
 const KINDS = ['sales_call_form', 'sales_call', 'onboarding', 'testimonial', 'video_testimonial', 'review'];
@@ -317,10 +319,25 @@ const actions = {
     return { snippet: row, target: `snippet ${sid}`, log: { snippet: sid, ...changed } };
   },
 
+  // analysis 'july' (default): the July 2026 spreadsheet's sheets as imported. 'november': the same sheets counted from
+  // the two November 2026 reads (api/_lib/students/november.js), NSMB only.
   async 'program-reference'(input) {
     const prog = programOrDefault(input.program);
+    if (input.analysis === 'november') {
+      if (prog !== 'nsmb') throw userError('the November analysis covers NSMB only');
+      const [students, analyses, snippets, labels] = await Promise.all([
+        db.query(`SELECT id, sheet_row, cohort, name, name_en, persona FROM program_students WHERE program = 'nsmb'`),
+        db.query(`SELECT a.student_id, a.round, a.persona, a.persona_alt, a.confidence, a.trigger_text, a.outcomes, a.generational, a.rating, a.scores, a.rating_why, a.flags
+                    FROM student_analyses a JOIN program_students p ON p.id = a.student_id WHERE p.program = 'nsmb'`),
+        db.query(`SELECT t.student_id, sn.origin, sn.quote, sn.quote_en, sn.use_cats, sn.starred, sn.hidden, sn.sensitive
+                    FROM student_snippets sn JOIN student_texts t ON t.id = sn.text_id AND t.superseded_by IS NULL JOIN program_students p ON p.id = t.student_id
+                   WHERE p.program = 'nsmb' ORDER BY sn.id`),
+        personaLabels('nsmb'),
+      ]);
+      return { analysis: 'november', sheets: november.buildSheets({ students, analyses, snippets, labels }) };
+    }
     const sheets = await db.query(`SELECT key, title, rows, source, updated_at FROM student_reference WHERE program = $1 ORDER BY position, id`, [prog]);
-    return { sheets };
+    return { analysis: 'july', sheets };
   },
 };
 

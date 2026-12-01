@@ -458,6 +458,12 @@ onboarding questionnaires and testimonials, starting with NSMB. Admin section `/
   picked), shown and edited on every card and asked for when saving a selection. "Remove…" asks why: `hidden` = removed,
   with `removed_reason` and `removed_at`; never deleted, restorable, listed with reasons under Snippets → Removed
   (`removed=only`). Read the removed ones and the notes before picking snippets in a new analysis round.
+- **Personas & method: July and November** (Alex, 2026-12-01): `/admin/students/reference` switches between the July
+  2026 spreadsheet's sheets (`student_reference`, as imported) and the November 2026 analysis (`?analysis=november`): the
+  same tabs (Personas, Distribution, Testimonial ratings, Methodology) counted on every load from the two November reads
+  by `api/_lib/students/november.js` (pure, `tests/students/november.test.js`), with July and Alex's decisions alongside.
+  Quotes there are November snippets only (removed ones left out), Korean with English. Merged personas and the Instagram
+  plan are July only (the re-reads didn't redo the strategy); never fill November gaps with invented numbers.
 - **Always Korean with English** (Alex, 2026-12-01): wherever students' words or quotes are shown (snippets, texts,
   Personas & method sheets), show the Korean original next to the English; translations can be off.
 
