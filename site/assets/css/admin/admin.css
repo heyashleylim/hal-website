@@ -1,44 +1,70 @@
 /* Admin (site/admin/): white content area with a left navigation (dark teal icon rail + collapsible section menu),
-   built on brand.css tokens. The navigation markup is drawn by assets/js/admin/admin.js. */
-/* --muted is darker than brand.css's #777 here: the admin puts small grey text on tinted panels (--bg-alt, --bg-butter,
-   --bad-bg), where #777 falls below 4.5:1 contrast. #666 passes on all of them. */
+   built on brand.css tokens. The navigation markup is drawn by assets/js/admin/admin.js.
+   One rule per selector: change a value where the selector is, don't add an override further down. */
+
+/* ---------- page, tokens, focus ---------- */
+/* --muted is darker than brand.css's #777 here: the admin puts small grey text on tinted panels, and #777 falls below
+   4.5:1 contrast there (on --bg-alt, --bg-butter, --bad-bg). #666 passes on all of them. */
 .admin{--bad-bg:#FBE7E2;--bad-fg:#A4321A;--muted:#666666;--rail:64px;--subnav:240px;--rail-bg:var(--deep);min-height:100vh;background:var(--surface)}
 .admin a:focus-visible,.admin button:focus-visible,.admin input:focus-visible,.admin select:focus-visible,.admin textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.admin-main{max-width:var(--w-wide);margin:0 auto;padding:32px 32px 64px}
-.admin-main h1{font:700 26px/1.3 var(--font-head);margin-bottom:20px}
-.admin-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:24px;margin-bottom:20px}
-.admin-card h2{font:700 18px/1.4 var(--font-head);margin-bottom:12px}
-.checklist{list-style:none;display:grid;gap:10px;font-size:15px;line-height:1.6;word-break:keep-all}
+.admin [hidden]{display:none!important}
+.admin code{font-size:.92em;background:var(--bg-alt);padding:1px 5px;border-radius:4px}
+code.wrap{word-break:break-all;white-space:normal}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.is-error{color:var(--bad-fg);font-weight:600}
+ul.plain{list-style:none;margin:0;padding:0}
+
+/* ---------- layout ---------- */
+.admin-main{margin:0 0 0 var(--rail);padding:48px clamp(20px,4vw,48px) 96px}
+.admin.has-subnav:not(.subnav-collapsed) .admin-main{margin-left:calc(var(--rail) + var(--subnav))}
+.admin-main>*{max-width:1600px}
+.admin-main h1{font:700 26px/1.3 var(--font-head);margin-bottom:32px}
+.admin-head{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:32px}
+.admin-head h1{margin:0}
+.admin-h1-show{font:600 16px/1.3 var(--font-body);color:var(--muted);margin-left:8px}
+.admin-h3{font:700 15px/1.4 var(--font-body);margin:40px 0 16px}
+.admin-section-title{font:700 22px/1.3 var(--font-head);margin:48px 0 20px}
+.admin-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:32px;margin-bottom:32px}
+.admin-panel{margin:16px 0 32px;padding:32px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+.admin-card h2,.admin-panel h2{font:700 20px/1.4 var(--font-head);margin-bottom:16px}
+.admin-card--danger{border-color:var(--bad-fg)}
+.admin-card--danger h2{color:var(--bad-fg)}
+.admin-card.is-warn{background:var(--bad-bg);border-color:transparent;font-size:14px;line-height:1.7}
+.admin-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin:20px 0}
+.cols-2{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:8px}
+@media (max-width:860px){.cols-2{grid-template-columns:1fr}}
+.admin-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.admin-empty{padding:24px 0;color:var(--muted)}
+.explain{font-size:15px;line-height:1.7;max-width:760px}
+.explain li{margin:6px 0 6px 20px}
+
+/* ---------- home ---------- */
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;margin-bottom:32px}
+.home-card{display:flex;flex-direction:column;gap:14px;padding:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);text-decoration:none;color:var(--ink)}
+a.home-card:hover{border-color:var(--ink)}
+.home-card h2{font:700 20px/1.3 var(--font-head)}
+.home-card--soon{background:var(--bg);border-style:dashed;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:0}
+.stats div{padding:14px 16px;border-radius:var(--r-sm);background:var(--bg-alt)}
+.stats dt{font:600 12px/1.4 var(--font-body);color:var(--muted)}
+.stats dd{margin:2px 0 0;font:700 20px/1.3 var(--font-head);color:var(--ink)}
+.checklist{list-style:none;display:grid;gap:14px;font-size:15px;line-height:1.6;word-break:keep-all}
 .checklist li{display:flex;gap:10px;align-items:baseline}
 .checklist li>span:last-child{min-width:0;overflow-wrap:anywhere}
+
+/* ---------- status pills and badges ---------- */
 .status{flex:none;display:inline-block;min-width:44px;padding:2px 8px;border-radius:var(--r-pill);font:700 12px/1.6 var(--font-body);text-align:center}
 .status--ok{background:var(--proof-bg);color:var(--proof-fg)}
 .status--bad{background:var(--bad-bg);color:var(--bad-fg)}
-.admin code{font-size:.92em;background:var(--bg-alt);padding:1px 5px;border-radius:4px}
-.muted{color:var(--muted)}
-.admin-h3{font:700 15px/1.4 var(--font-body);margin:24px 0 10px}
-.admin-table{width:100%;border-collapse:collapse;font-size:14px}
-.admin-table th,.admin-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-soft)}
-.admin-table th{color:var(--ink-2);font-weight:600}
-.admin-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px;margin-top:12px;padding:16px;border:1px solid var(--line-soft);border-radius:var(--r-sm)}
-.admin-form>p,.admin-form__wide,.admin-form__result{grid-column:1/-1}
-.admin-form label{display:flex;flex-direction:column;gap:6px;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
-.admin-form input{font:400 15px/1.4 var(--font-body);min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
-.admin-form .btn{justify-self:start;padding:12px 24px}
-.admin-form__result{font-size:14px;line-height:1.6;word-break:break-all}
-.admin-form__result a{color:var(--accent)}
-/* Phase 3: shared admin components */
-.admin-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-.admin-head h1{margin:0}
-.admin-scroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch} /* relative: keeps .sr-only labels inside the scroll box */
-.admin-table .badges{min-width:220px}
-.admin-table .badges .badge{white-space:normal;margin:0 4px 4px 0}
-.admin-table td{vertical-align:middle}
-.admin-table .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.status--info{background:var(--bg-butter);color:var(--ink)}
 .badge{display:inline-block;padding:2px 10px;border-radius:var(--r-pill);font:700 12px/1.6 var(--font-body);white-space:nowrap;background:var(--bg-alt);color:var(--ink-2)}
 .badge--ok{background:var(--proof-bg);color:var(--proof-fg)}
 .badge--warn{background:var(--bad-bg);color:var(--bad-fg)}
 .badge--info{background:var(--bg-butter);color:var(--ink)}
+.chips .badge{margin:0 4px 4px 0}
+
+/* ---------- buttons ---------- */
 .btn-sm,.btn-ghost,.btn-danger{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:var(--r-sm);font:600 14px/1 var(--font-body);cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn-sm{border:0;background:var(--accent);color:var(--surface)}
 .btn-sm:hover{background:var(--accent-hover)}
@@ -47,86 +73,86 @@
 .btn-danger{border:1px solid var(--bad-fg);background:var(--surface);color:var(--bad-fg)}
 .btn-danger:hover{background:var(--bad-bg)}
 .btn-sm[disabled],.btn-ghost[disabled],.btn-danger[disabled]{opacity:.5;cursor:not-allowed}
-.admin-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.linkish{border:0;background:none;padding:0;color:var(--accent);font:600 14px/1.4 var(--font-body);cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- tables ---------- */
+.admin-scroll{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch} /* relative: keeps .sr-only labels inside the scroll box */
+.admin-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5}
+.admin-table th,.admin-table td{text-align:left;padding:14px;border-bottom:1px solid var(--line-soft)}
+.admin-table th{color:var(--ink-2);font-weight:600;padding-top:10px;padding-bottom:10px}
+.admin-table td{vertical-align:top}
+.admin-table .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.admin-table .badges{min-width:220px}
+.admin-table .badges .badge{white-space:normal;margin:0 4px 4px 0}
+.admin-table td .admin-actions{flex-wrap:nowrap}
+.admin-table .linkish{white-space:nowrap}
+.admin-table input[type=date]{min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:var(--r-sm);font:400 13px/1.4 var(--font-body)}
+
+/* ---------- forms ---------- */
+.admin-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px 24px;margin-top:20px;padding:24px;border:1px solid var(--line-soft);border-radius:var(--r-sm)}
+.admin-form>p,.admin-form__wide,.admin-form__result{grid-column:1/-1}
+.admin-form label{display:flex;flex-direction:column;gap:6px;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
+.admin-form input{font:400 15px/1.4 var(--font-body);min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
 .admin-form select,.admin-form textarea{font:400 15px/1.5 var(--font-body);min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
 .admin-form textarea{min-height:110px;resize:vertical}
 .admin-form .hint{font-weight:400;color:var(--muted);font-size:12px}
-.admin-form__actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.admin-panel{margin:12px 0 4px;padding:20px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
-.admin-panel h2{margin-bottom:4px}
+.admin-form .btn{justify-self:start;padding:12px 24px}
+.admin-form__actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.admin-form__result{font-size:14px;line-height:1.6;word-break:break-all}
+.admin-form__result a{color:var(--accent)}
 .progress{grid-column:1/-1;height:8px;border-radius:var(--r-pill);background:var(--bg-alt);overflow:hidden}
 .progress>span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s ease}
-.is-error{color:var(--bad-fg);font-weight:600}
-.admin-empty{padding:16px 0;color:var(--muted)}
-.admin-art{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
-.admin-art img{width:160px;height:160px;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--line-soft);background:var(--bg-alt)}
 .inline-edit{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .inline-edit input{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);font:400 14px/1.4 var(--font-body)}
-audio.admin-player{width:100%;max-width:420px;margin-top:8px}
-@media (prefers-reduced-motion:reduce){.progress>span{transition:none}}
-.admin-art .admin-form{flex:1;min-width:260px;margin-top:0}
-.admin [hidden]{display:none!important}
-.admin-panel h2,.admin-card h2{font:700 20px/1.4 var(--font-head)}
-/* Phase 4: students and activity */
-.admin-main--wide{max-width:1240px}
-.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
-.filters label{display:flex;flex-direction:column;gap:4px;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
-.filters input,.filters select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:400 14px/1.4 var(--font-body)}
-.filters input[type=search]{min-width:220px}
-.bulk{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px 12px;margin-bottom:12px;border-radius:var(--r-sm);background:var(--bg-butter)}
-.bulk select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
-.linkish{border:0;background:none;padding:0;color:var(--accent);font:600 14px/1.4 var(--font-body);cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
-.small{font-size:12px}
-.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 20px;margin:12px 0 18px}
-.facts div{min-width:0}
-.facts dt{font:600 12px/1.4 var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.facts dd{margin:2px 0 0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.link-row{margin-bottom:16px}
-.link-row label{display:block;font:600 13px/1.4 var(--font-body);color:var(--ink-2);margin-bottom:6px}
+.link-row{margin-bottom:32px}
+.link-row label{display:block;font:600 13px/1.4 var(--font-body);color:var(--ink-2);margin-bottom:10px}
 .link-row input{flex:1;min-width:0}
 .link-row .inline-edit{flex-wrap:nowrap}
-.cols-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-@media (max-width:860px){.cols-2{grid-template-columns:1fr}}
-.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.5;max-height:340px;overflow:auto}
-.timeline .num{color:var(--ink-2);margin-right:4px}
-.log-details{font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--ink-2);word-break:break-all}
-.admin-section-title{font:700 22px/1.3 var(--font-head);margin:28px 0 12px}
-.admin-h1-show{font:600 16px/1.3 var(--font-body);color:var(--muted);margin-left:8px}
-.chips .badge{margin:0 4px 4px 0}
-.enrol-add{margin:12px 0 4px}
-.enrol-add label{font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
-.enrol-add select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
-.admin-table input[type=date]{min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:var(--r-sm);font:400 13px/1.4 var(--font-body)}
-.check-ac{display:inline-flex;align-items:flex-start;gap:8px;font:600 13px/1.5 var(--font-body);color:var(--ink);cursor:pointer;flex-wrap:wrap}
-.check-ac input{margin-top:3px;width:16px;height:16px}
-.check-ac .hint{font-weight:400;color:var(--muted)}
 .hook-row{flex-wrap:nowrap;margin:6px 0 10px}
 .hook-row input{flex:1;min-width:0;font:12px/1.4 ui-monospace,Menlo,monospace}
-.check-ac{margin:4px 0 10px}
-.check-ac .hint{flex-basis:100%;padding-left:24px;margin-top:-4px}
-.admin-form label.check-ac{flex-direction:row;flex-wrap:wrap;font:600 13px/1.5 var(--font-body);color:var(--ink)}
-.status--info{background:var(--bg-butter);color:var(--ink)}
-.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:20px}
-.home-card{display:flex;flex-direction:column;gap:10px;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);text-decoration:none;color:var(--ink)}
-a.home-card:hover{border-color:var(--ink)}
-.home-card h2{font:700 20px/1.3 var(--font-head)}
-.home-card--soon{background:var(--bg-alt);border-style:dashed;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:0}
-.stats div{padding:10px 12px;border-radius:var(--r-sm);background:var(--bg-alt)}
-.stats dt{font:600 12px/1.4 var(--font-body);color:var(--muted)}
-.stats dd{margin:2px 0 0;font:700 20px/1.3 var(--font-head);color:var(--ink)}
+.date-default{display:block;margin-top:4px}
+.check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 16px;margin-top:6px}
+/* A checkbox in its own column, its label and explanation aligned beside it ("Tell ActiveCampaign" and the like) */
+.check-ac,.admin-form label.check-ac{display:inline-grid;grid-template-columns:16px auto;column-gap:8px;row-gap:2px;align-items:start;margin:8px 0 12px;font:600 13px/1.5 var(--font-body);color:var(--ink);cursor:pointer}
+.check-ac input,.inline-edit .check-ac input{margin:3px 0 0;width:16px;height:16px;min-height:0;padding:0;flex:none}
+.check-ac .hint{grid-column:2;font-weight:400;font-size:12px;line-height:1.5;color:var(--muted)}
+.enrol-add{margin:24px 0 8px;gap:10px}
+.enrol-add label{font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
+.enrol-add select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+.enrol-add .check-ac{flex-basis:100%;margin-top:6px}
+
+/* ---------- filters and bulk actions above a list ---------- */
+.filters{display:flex;gap:16px 20px;flex-wrap:wrap;align-items:flex-end;margin-bottom:24px}
+.filters label{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
+.filters input,.filters select{max-width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:400 14px/1.4 var(--font-body)}
+.filters input[type=search]{min-width:220px}
+.bulk{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:14px 16px;margin-bottom:20px;border-radius:var(--r-sm);background:var(--bg-butter)}
+.bulk select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+.bulk label{display:flex;align-items:center;gap:8px;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
+.bulk__note{flex:1;min-width:220px}
+.bulk__note input{flex:1;min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:400 14px/1.4 var(--font-body);color:var(--ink)}
+
+/* ---------- details: facts, timelines, logs, cover art, audio ---------- */
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px 32px;margin:24px 0 32px}
+.facts div{min-width:0}
+.facts dt{font:600 12px/1.4 var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.facts dd{margin:6px 0 0;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.6;max-height:340px;overflow:auto}
+.timeline .num{color:var(--ink-2);margin-right:4px}
+.log-details{font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--ink-2);word-break:break-all}
+.delete-counts{margin:12px 0 0;font-weight:600}
+.admin-art{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.admin-art img{width:160px;height:160px;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--line-soft);background:var(--bg-alt)}
+.admin-art .admin-form{flex:1;min-width:260px;margin-top:0}
+audio.admin-player{width:100%;max-width:420px;margin-top:8px}
 
 /* ---------- left navigation ---------- */
 .admin-bar{position:fixed;inset:0 auto 0 0;z-index:20;display:flex}
-.admin .admin-main{margin-left:var(--rail);margin-right:0;max-width:none;padding-left:clamp(20px,4vw,48px);padding-right:clamp(20px,4vw,48px)}
-.admin.has-subnav:not(.subnav-collapsed) .admin-main{margin-left:calc(var(--rail) + var(--subnav))}
-.admin-main>*{max-width:1600px}
-.admin-main--wide>*{max-width:1600px}
 .rail{width:var(--rail);height:100vh;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0;background:var(--rail-bg)}
 .rail__spacer{flex:1}
 .rail__item{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.72);cursor:pointer;text-decoration:none;transition:background-color .15s ease,color .15s ease}
-.rail__item:hover{background:rgba(255,255,255,.1);color:#fff}
-.rail__item[aria-current="page"]{background:var(--accent);color:#fff}
+.rail__item:hover{background:rgba(255,255,255,.1);color:var(--surface)}
+.rail__item[aria-current="page"]{background:var(--accent);color:var(--surface)}
 .rail__toggle{margin-bottom:8px}
 .rail__item:focus-visible{outline:3px solid var(--accent-hover);outline-offset:2px}
 /* label bubble on hover/focus, like ActiveCampaign's */
@@ -145,81 +171,49 @@ a.home-card:hover{border-color:var(--ink)}
 .subnav a:focus-visible{outline:3px solid var(--accent);outline-offset:-2px}
 .show-switch{display:flex;flex-direction:column;gap:4px;font:600 12px/1.3 var(--font-body);color:var(--muted)}
 .show-switch select{width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:600 14px/1.3 var(--font-body);color:var(--ink)}
-.admin-card,.admin-panel{background:var(--surface)}
-.home-card--soon{background:var(--bg)}
-@media (max-width:720px){
-  .admin{--rail:56px}
-  .rail__item::after{display:none}
-  .admin.has-subnav:not(.subnav-collapsed) .admin-main{margin-left:var(--rail)}
-  .subnav{position:absolute;left:var(--rail);top:0;box-shadow:4px 0 24px rgba(0,0,0,.15)}
-}
-@media (prefers-reduced-motion:reduce){.rail__item,.rail__item::after{transition:none}}
-.filters label{min-width:0;max-width:100%}
-.filters input,.filters select{max-width:100%}
 
 /* tooltips (data-tip on every button; drawn by admin.js) */
 .tip{position:fixed;z-index:50;max-width:280px;padding:8px 12px;border-radius:8px;background:var(--ink);color:var(--surface);font:500 13px/1.5 var(--font-body);word-break:keep-all;overflow-wrap:break-word;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none}
 .tip::after{content:"";position:absolute;left:var(--arrow,50%);top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink)}
 .tip--below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:var(--ink)}
-/* "Tell ActiveCampaign": checkbox in its own column, label and explanation aligned beside it */
-.check-ac,.admin-form label.check-ac{display:inline-grid;grid-template-columns:16px auto;column-gap:8px;row-gap:2px;align-items:start;margin:4px 0 10px}
-.check-ac input,.inline-edit .check-ac input{margin:3px 0 0;width:16px;height:16px;min-height:0;padding:0;flex:none}
-.check-ac .hint{grid-column:2;flex-basis:auto;padding-left:0;margin-top:0;font-size:12px;line-height:1.5}
-.enrol-add .check-ac{flex-basis:100%;margin-top:6px}
-.date-default{display:block;margin-top:4px}
-.admin-table td{vertical-align:top}
-.admin-table td .admin-actions{flex-wrap:nowrap}
 
-/* ---------- breathing room: same widths, more space between and inside blocks ---------- */
-.admin .admin-main{padding-top:48px;padding-bottom:96px}
-.admin-main h1,.admin-head{margin-bottom:32px}
-.admin-head h1{margin-bottom:0} /* the row has the margin: a margin on the h1 too pushes the buttons beside it off centre */
-.admin-head{gap:20px}
-.admin-card,.admin-panel{padding:32px;margin-bottom:32px}
-@media (max-width:720px){.admin-card,.admin-panel{padding:20px}}
-.admin-panel{margin-top:16px}
-.admin-card h2,.admin-panel h2{margin-bottom:16px}
-.admin-h3{margin:40px 0 16px}
-.admin-section-title{margin:48px 0 20px}
-.admin-table{font-size:14px;line-height:1.5}
-.admin-table th,.admin-table td{padding:14px 14px}
-.admin-table th{padding-top:10px;padding-bottom:10px}
-.admin-actions{gap:10px}
-.admin-form{gap:20px 24px;padding:24px;margin-top:20px}
-.admin-form__actions{gap:12px;margin-top:4px}
-.facts{gap:24px 32px;margin:24px 0 32px}
-.facts dd{margin-top:6px;line-height:1.6}
-.link-row{margin-bottom:32px}
-.link-row label{margin-bottom:10px}
-.enrol-add{margin:24px 0 8px;gap:10px}
-.cols-2{gap:48px;margin-top:8px}
-.timeline{gap:12px;line-height:1.6}
-.filters{gap:16px 20px;margin-bottom:24px}
-.bulk{gap:12px;padding:14px 16px;margin-bottom:20px}
-.checklist{gap:14px}
-.home-grid{gap:24px;margin-bottom:32px}
-.home-card{padding:28px;gap:14px}
-.stats{gap:12px}
-.stats div{padding:14px 16px}
-.check-ac,.admin-form label.check-ac{margin:8px 0 12px}
-.admin-empty{padding:24px 0}
-.admin-card--danger{border-color:var(--bad-fg)}
-.admin-card--danger h2{color:var(--bad-fg)}
-.delete-counts{margin:12px 0 0;font-weight:600}
+/* Phones: narrower rail, the section menu becomes a drawer over the page, tighter cards */
+@media (max-width:720px){
+  .admin{--rail:56px}
+  .rail__item::after{display:none}
+  .admin.has-subnav:not(.subnav-collapsed) .admin-main{margin-left:var(--rail)}
+  .subnav{position:absolute;left:var(--rail);top:0;box-shadow:4px 0 24px rgba(0,0,0,.15)}
+  .admin-card,.admin-panel{padding:20px}
+}
+@media (prefers-reduced-motion:reduce){.progress>span,.rail__item,.rail__item::after{transition:none}}
 
-/* Emails section (/admin/emails): list rows that open the reader, score badges, the reader dialog */
+/* ---------- Emails (/admin/emails): list rows that open the reader, score badges, the reader dialog ---------- */
 .email-row{cursor:pointer}
 .email-row:hover td{background:var(--bg-alt)}
+.email-row.is-selected td{background:var(--bg-blush)}
 .email-name{display:block;font-weight:600;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+button.email-name{color:var(--ink);text-decoration:none;font-size:14px;line-height:1.5}
+button.email-name:hover,a.email-name:hover{color:var(--accent);text-decoration:underline}
 .email-subject{display:block;color:var(--ink-2);font-size:13px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.email-subject--ko{color:var(--muted);font-size:12px}
 .email-cell{min-width:220px;max-width:460px}
 .emails-table th,.emails-table td{padding-left:10px;padding-right:10px}
 .emails-table th{white-space:nowrap}
-button.email-name{color:var(--ink);text-decoration:none;font-size:14px;line-height:1.5}
-button.email-name:hover,a.email-name:hover{color:var(--accent);text-decoration:underline}
+.emails-table .pick{width:36px;padding-right:0}
+.emails-table .pick input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
 .vs{display:block;color:var(--muted);font-size:12px;white-space:nowrap}
 .score{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .score .num{font-weight:700}
+.mark-cell{width:210px;min-width:190px;cursor:default}
+.mark-resend,.mark-note{display:block;width:100%;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font:400 13px/1.5 var(--font-body)}
+.mark-resend{min-height:36px;padding:4px 8px;font-weight:600}
+.mark-resend.is-yes{background:var(--proof-bg);color:var(--proof-fg);border-color:transparent}
+.mark-resend.is-maybe,.mark-resend.is-done{background:var(--bg-butter);border-color:transparent}
+.mark-resend.is-no{background:var(--bg-alt);color:var(--ink-2);border-color:transparent}
+.mark-note{margin-top:6px;padding:6px 8px;min-height:34px;resize:none;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.mark-note:placeholder-shown:not(:focus){border-color:transparent;background:transparent}
+.email-row:hover .mark-note:placeholder-shown{border-color:var(--line)}
+.mark-out{display:block;min-height:0;color:var(--muted)}
 .reader{width:min(1180px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--ink);overflow:hidden}
 .reader[open]{display:flex;flex-direction:column}
 .reader::backdrop{background:rgba(20,30,30,.45)}
@@ -235,14 +229,11 @@ button.email-name:hover,a.email-name:hover{color:var(--accent);text-decoration:u
 .reader__subject{font:700 17px/1.6 var(--font-body);margin:0;word-break:keep-all;overflow-wrap:anywhere}
 .reader__pre{margin-top:4px;font-size:14px}
 .reader__text{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font:400 15px/1.8 var(--font-body);padding:20px 22px;border:1px solid var(--line-soft);border-radius:var(--r-sm);margin-top:14px}
-.reader__html{width:100%;height:70vh;border:1px solid var(--line-soft);border-radius:var(--r-sm);margin-top:16px;background:#fff}
+.reader__html{width:100%;height:70vh;border:1px solid var(--line-soft);border-radius:var(--r-sm);margin-top:16px;background:#fff} /* emails are designed on white */
 .reader__tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
-.explain{font-size:15px;line-height:1.7;max-width:760px}
-.explain li{margin:6px 0 6px 20px}
 .import-problems{margin:12px 0 0 20px;font-size:14px;line-height:1.6;color:var(--bad-fg)}
 @media (max-width:720px){.reader__body{padding:20px 16px 32px}.reader__bar{padding:12px 16px}.reader__text{padding:16px}}
-
-/* Emails: English next to Korean in the reader; marks, notes and multi-select in the table */
+/* English next to Korean in the reader */
 .bi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
 .bi--single{grid-template-columns:minmax(0,680px)}
 .bi__col{min-width:0}
@@ -250,31 +241,12 @@ button.email-name:hover,a.email-name:hover{color:var(--accent);text-decoration:u
 .bi__label .muted{font-weight:500;letter-spacing:0;text-transform:none}
 .bi__col:first-child:not(:last-child) .bi__label{border-bottom-color:var(--accent)}
 @media (max-width:900px){.bi{grid-template-columns:minmax(0,1fr);gap:32px}}
-.email-subject--ko{color:var(--muted);font-size:12px}
-.emails-table .pick{width:36px;padding-right:0}
-.emails-table .pick input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
-.email-row.is-selected td{background:var(--bg-blush)}
-.mark-cell{width:210px;min-width:190px;cursor:default}
-.mark-resend,.mark-note{display:block;width:100%;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font:400 13px/1.5 var(--font-body)}
-.mark-resend{min-height:36px;padding:4px 8px;font-weight:600}
-.mark-resend.is-yes{background:var(--proof-bg);color:var(--proof-fg);border-color:transparent}
-.mark-resend.is-maybe,.mark-resend.is-done{background:var(--bg-butter);border-color:transparent}
-.mark-resend.is-no{background:var(--bg-alt);color:var(--ink-2);border-color:transparent}
-.mark-note{margin-top:6px;padding:6px 8px;min-height:34px;resize:none;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
-.mark-note:placeholder-shown:not(:focus){border-color:transparent;background:transparent}
-.email-row:hover .mark-note:placeholder-shown{border-color:var(--line)}
-.mark-out{display:block;min-height:0;color:var(--muted)}
-.bulk label{display:flex;align-items:center;gap:8px;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
-.bulk__note{flex:1;min-width:220px}
-.bulk__note input{flex:1;min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:400 14px/1.4 var(--font-body);color:var(--ink)}
 
-/* Products → Add-ons: the other products as tick boxes */
+/* ---------- Shop products: add-ons as tick boxes, repeating blocks (pricing options, what's included) ---------- */
 .addon-pick{border:0;margin:0;padding:0;min-width:0}
 .addon-pick legend{padding:0;margin-bottom:10px;font-weight:600}
 .addon-pick legend .hint{display:block;font-weight:400}
 .addon-pick #addon-list{display:grid;gap:2px}
-
-/* Repeating blocks in a form (shop products: pricing options, what's included) */
 .rows-edit{display:grid;gap:10px;margin-bottom:10px}
 .rows-edit:empty{display:none}
 .row-edit{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg-alt)}
@@ -282,9 +254,8 @@ button.email-name:hover,a.email-name:hover{color:var(--accent);text-decoration:u
 .row-edit__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px}
 .row-edit__grid--one{grid-template-columns:1fr}
 .row-edit__wide{grid-column:1/-1}
-.row-edit [hidden],.admin-form [hidden]{display:none!important}
 
-/* Students section (/admin/students): personas, ratings, the student page, snippet cards, reference sheets */
+/* ---------- Students (/admin/students): personas, ratings, the student page, snippet cards, reference sheets ---------- */
 .persona-tag{display:inline-block;min-width:30px;padding:1px 8px;border-radius:var(--r-pill);background:var(--bg-butter);color:var(--ink);font:700 12px/1.6 var(--font-body);text-align:center}
 .stars{color:var(--accent);letter-spacing:1px;white-space:nowrap}
 .stars__off{color:var(--line)}
@@ -294,7 +265,8 @@ button.email-name:hover,a.email-name:hover{color:var(--accent);text-decoration:u
 .st-decide{background:var(--bad-bg);color:var(--bad-fg)}
 .st-kinds{font-size:12px;color:var(--muted)}
 .st-section{margin-top:32px}
-.st-section h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.st-section>h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font:700 22px/1.4 var(--font-head);margin:0 0 14px}
+.st-section>h2 .small{font-family:var(--font-body);font-weight:400}
 .st-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
 .st-round{padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:14px;line-height:1.7}
 .st-round h3{font:700 15px/1.4 var(--font-body);margin:0 0 10px}
@@ -304,7 +276,6 @@ button.email-name:hover,a.email-name:hover{color:var(--accent);text-decoration:u
 .st-differs{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .st-ko::selection,.st-ko *::selection{background:var(--bg-butter)}
 .st-pick{position:sticky;bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:var(--r-sm);background:var(--ink);color:var(--surface);font-size:14px}
-.st-pick[hidden]{display:none}
 .st-pick .btn-ghost{background:var(--surface)}
 .st-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 20px}
 .st-tab{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);font-size:14px;color:var(--ink);text-decoration:none;background:var(--surface)}
@@ -360,25 +331,17 @@ button.email-name:hover,a.email-name:hover{color:var(--accent);text-decoration:u
 .ref-switch button:disabled{cursor:not-allowed;opacity:.55}
 .ref-switch+.ref-switch{margin-top:-6px}
 @media (max-width:720px){.st-round dl{grid-template-columns:1fr}.snip-grid{grid-template-columns:1fr}}
-.admin-card.is-warn{background:var(--bad-bg);border-color:transparent;font-size:14px;line-height:1.7}
-ul.plain{list-style:none;margin:0;padding:0}
-.st-section>h2{font:700 22px/1.4 var(--font-head);margin:0 0 14px}
-.st-section>h2 .small{font-family:var(--font-body);font-weight:400}
-.admin-table .linkish{white-space:nowrap}
 
-/* Shop → Coupons */
-.check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 16px;margin-top:6px}
-.admin-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin:20px 0}
-code.wrap{word-break:break-all;white-space:normal}
-/* Shop reports: exchange-rate forms inside tables */
+/* ---------- Shop reports: exchange-rate forms inside tables ---------- */
 .fx-form{flex-wrap:wrap;gap:6px}
 .fx-form input{min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:400 13px/1.4 var(--font-body)}
 .fx-form input[name=rate]{width:96px}
 .fx-form input[name=source]{width:180px}
+.fx-line summary{cursor:pointer}
 .fx-line[open] .fx-form{margin-top:8px}
 .report .admin-table td:first-child{white-space:nowrap}
-.fx-line summary{cursor:pointer}
-/* Shop: printable order / customer statement (/admin/shop/print) */
+
+/* ---------- Shop: printable order / customer statement (/admin/shop/print) ---------- */
 .doc__head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:8px}
 .doc__head h1{margin:0}
 .doc__seller{margin:0;font-size:12px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
