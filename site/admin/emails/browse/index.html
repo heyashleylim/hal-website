@@ -220,7 +220,6 @@
   });
 
   // ---- the reader
-  function fact(label, value) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'; }
   // Blank lines doubled by the export are shown as one.
   function tidy(text) { return String(text || '').replace(/\n[ \t ]*(\n[ \t ]*)+/g, '\n\n').trim(); }
 
@@ -245,12 +244,12 @@
         '<p class="reader__meta">' + Admin.kst(e.sent_at) + ' · ' + E.source(e) +
           (e.kind === 'automation' && e.last_sent_at ? ' · last sent ' + Admin.kst(e.last_sent_at, false) : '') + '</p>' +
         '<dl class="facts">' +
-          fact('Sent to', e.sent.toLocaleString('en-US')) +
-          fact('Opened', e.opened.toLocaleString('en-US') + ' · ' + E.pct(e.open_rate)) +
-          fact('Clicked', e.clicked.toLocaleString('en-US') + ' · ' + E.pct(e.click_rate)) +
-          fact('Clicks per open', E.pct(ctor)) +
-          fact('Unsubscribed', e.unsubscribed + (e.sent ? ' · ' + E.pct(e.unsubscribed / e.sent, 2) : '')) +
-          (e.source === 'ac' ? fact('Bounced', e.bounced) : '') +
+          Admin.fact('Sent to', e.sent.toLocaleString('en-US')) +
+          Admin.fact('Opened', e.opened.toLocaleString('en-US') + ' · ' + E.pct(e.open_rate)) +
+          Admin.fact('Clicked', e.clicked.toLocaleString('en-US') + ' · ' + E.pct(e.click_rate)) +
+          Admin.fact('Clicks per open', E.pct(ctor)) +
+          Admin.fact('Unsubscribed', e.unsubscribed + (e.sent ? ' · ' + E.pct(e.unsubscribed / e.sent, 2) : '')) +
+          (e.source === 'ac' ? Admin.fact('Bounced', e.bounced) : '') +
         '</dl>' +
         '<p class="reader__why">' + E.why(e) + '</p>' +
         '<form class="reader__mark" id="mark">' +

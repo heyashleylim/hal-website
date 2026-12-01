@@ -59,7 +59,6 @@
 <script>
 (function () {
   var S = StudentRecords, esc = Admin.esc;
-  function stat(label, value) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'; }
   var pick = document.getElementById('program'), want = new URLSearchParams(location.search).get('program') || '';
   pick.addEventListener('change', function () { location.search = pick.value ? '?program=' + encodeURIComponent(pick.value) : ''; });
   Promise.all([Admin.get('program-students-overview', want ? { program: want } : {}), Admin.get('program-students', want ? { program: want } : {})]).then(function (res) {
@@ -71,10 +70,10 @@
     if (want) document.getElementById('decide-link').href = '/admin/students/list?decide=1&program=' + encodeURIComponent(want);
     var multi = list.filter(function (s) { return (s.also || []).length; }).length;
     document.getElementById('numbers').innerHTML =
-      stat('Students', o.total) + stat('With a testimonial or review', o.testimonials) + stat('To decide', o.decide) +
-      (!want ? stat('In several programs', '<a href="/admin/students/list?decide=multi">' + multi + '</a>') : '') +
-      stat('Snippets', o.snippets.n) + stat('Starred snippets', o.snippets.starred) +
-      (o.untranslated || o.snippets.untranslated ? stat('Waiting for English', o.untranslated + o.snippets.untranslated) : '');
+      Admin.fact('Students', o.total) + Admin.fact('With a testimonial or review', o.testimonials) + Admin.fact('To decide', o.decide) +
+      (!want ? Admin.fact('In several programs', '<a href="/admin/students/list?decide=multi">' + multi + '</a>') : '') +
+      Admin.fact('Snippets', o.snippets.n) + Admin.fact('Starred snippets', o.snippets.starred) +
+      (o.untranslated || o.snippets.untranslated ? Admin.fact('Waiting for English', o.untranslated + o.snippets.untranslated) : '');
     document.getElementById('note').innerHTML = !o.total ? 'No student imported yet.' :
       (o.untranslated || o.snippets.untranslated ? 'Some texts have no English yet: ask Claude to “translate the new student texts”.' : 'Every text and snippet has its English translation.');
 

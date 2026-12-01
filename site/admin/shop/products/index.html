@@ -155,8 +155,6 @@
   }
 
   function find(id) { return products.find(function (p) { return String(p.id) === String(id); }); }
-  function dollars(cents) { return cents == null ? '' : (cents % 100 ? (cents / 100).toFixed(2) : String(cents / 100)); }
-  function local(iso) { if (!iso) return ''; var k = Admin.kstParts(iso); return k.date + 'T' + k.time; }
 
   // "New add-on": the product being edited comes back after the add-on is saved, with it ticked.
   var dirty = false, returnTo = null;
@@ -186,14 +184,14 @@
     Admin.say(out, '');
     var c = (p && p.content) || {};
     var values = p ? {
-      id: p.id, name: p.name, slug: p.slug, status: p.status, sale_starts_at: local(p.sale_starts_at), sale_ends_at: local(p.sale_ends_at),
-      price_krw: p.price_krw == null ? '' : p.price_krw, price_usd: dollars(p.price_usd), usd_vat: p.usd_vat,
+      id: p.id, name: p.name, slug: p.slug, status: p.status, sale_starts_at: Admin.kstInput(p.sale_starts_at), sale_ends_at: Admin.kstInput(p.sale_ends_at),
+      price_krw: p.price_krw == null ? '' : p.price_krw, price_usd: Admin.dollars(p.price_usd), usd_vat: p.usd_vat,
       instalment_first: p.instalment_first == null ? '' : p.instalment_first, instalment_monthly: p.instalment_monthly == null ? '' : p.instalment_monthly,
       instalment_count: p.instalment_count == null ? '' : p.instalment_count,
       purchase_tag: p.purchase_tag, extra_tags: (p.extra_tags || []).join(', '), legacy_ids: (p.legacy_ids || []).join(', '),
-      compare_krw: p.compare_krw == null ? '' : p.compare_krw, compare_usd: dollars(p.compare_usd),
+      compare_krw: p.compare_krw == null ? '' : p.compare_krw, compare_usd: Admin.dollars(p.compare_usd),
       reward_kind: p.reward_kind || '', reward_percent: p.reward_percent == null ? '' : p.reward_percent,
-      reward_krw: p.reward_krw == null ? '' : p.reward_krw, reward_usd: dollars(p.reward_usd),
+      reward_krw: p.reward_krw == null ? '' : p.reward_krw, reward_usd: Admin.dollars(p.reward_usd),
       addon_details: c.addon_details || '', addon_note: c.addon_note || '',
       summary: c.summary || '', included_title: c.included_title || '', image: c.image || '', thanks: c.thanks || '', page: c.page || '', guarantee: c.guarantee || '',
       testimonials: (c.testimonials || []).map(function (r) { return r.text + (r.name ? '\n— ' + r.name : ''); }).join('\n\n'),
@@ -253,9 +251,9 @@
     row.innerHTML = rowHead('Option') + '<div class="row-edit__grid">' +
       field('Name', 'label', o.label, 'Korean, shown to buyers, e.g. VIP', ' maxlength="60"') +
       field('KRW price (₩)', 'price_krw', o.price_krw, '', ' inputmode="numeric" placeholder="2690000"') +
-      field('USD price ($)', 'price_usd', dollars(o.price_usd), 'every option, or none', ' inputmode="decimal" placeholder="2299"') +
+      field('USD price ($)', 'price_usd', Admin.dollars(o.price_usd), 'every option, or none', ' inputmode="decimal" placeholder="2299"') +
       field('Regular KRW price (₩)', 'compare_krw', o.compare_krw, 'optional, crossed out', ' inputmode="numeric"') +
-      field('Regular USD price ($)', 'compare_usd', dollars(o.compare_usd), 'optional, crossed out', ' inputmode="decimal"') +
+      field('Regular USD price ($)', 'compare_usd', Admin.dollars(o.compare_usd), 'optional, crossed out', ' inputmode="decimal"') +
       field('ActiveCampaign tag', 'tag', o.tag, 'optional, added with the purchase tag', ' maxlength="100" autocapitalize="none" spellcheck="false"') +
       '<div class="row-edit__wide">' + field('Note', 'note', o.note, 'optional, one line under the name (Korean)', ' maxlength="200"') + '</div></div>';
     row.querySelector('.row-edit__head b').setAttribute('data-name', 'Option');

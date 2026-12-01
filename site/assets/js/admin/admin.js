@@ -205,6 +205,23 @@ window.Admin = (function () {
     return sign + '₩' + abs.toLocaleString('en-US');
   }
 
+  // Cents → the number typed in a dollar field: 2299 → "22.99", 2300 → "23"; empty when unset.
+  function dollars(cents) {
+    return cents == null ? '' : (cents % 100 ? (cents / 100).toFixed(2) : String(cents / 100));
+  }
+
+  // An instant → the value of a datetime-local input in Seoul time ("2026-12-01T09:00"); empty when unset.
+  function kstInput(value) {
+    if (!value) return '';
+    var k = kstParts(value);
+    return k.date + 'T' + k.time;
+  }
+
+  // One label/value pair of a <dl class="facts"> or <dl class="stats">. The value is HTML: escape it first.
+  function fact(label, value) {
+    return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>';
+  }
+
   function size(bytes) {
     if (bytes == null) return '–';
     return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
@@ -242,7 +259,7 @@ window.Admin = (function () {
   }
 
   var api = {
-    esc: esc, money: money, kst: kst, kstParts: kstParts, episodeLabel: episodeLabel, lastDay: lastDay, size: size, duration: duration, audioDuration: audioDuration, imageSize: imageSize,
+    esc: esc, money: money, dollars: dollars, fact: fact, kst: kst, kstParts: kstParts, kstInput: kstInput, episodeLabel: episodeLabel, lastDay: lastDay, size: size, duration: duration, audioDuration: audioDuration, imageSize: imageSize,
     get: function (action, params) {
       var q = new URLSearchParams(Object.assign({ action: action, show: currentShow() }, params || {}));
       return fetch('/api/admin?' + q, { credentials: 'same-origin' }).then(handle);

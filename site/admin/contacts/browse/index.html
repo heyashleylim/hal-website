@@ -96,7 +96,6 @@
     }).catch(function (err) { list.innerHTML = '<p class="is-error">' + esc(err.message) + '</p>'; });
   }
 
-  function fact(label, value) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'; }
   var STATUS = { paid: 'Paid', refunded: 'Refunded', partially_refunded: 'Partly refunded', refund_requested: 'Refund asked', awaiting_payment: 'Waiting for payment', created: 'Started', expired: 'Expired', cancelled: 'Cancelled' };
 
   function open(id) {
@@ -110,10 +109,10 @@
         '<p class="reader__meta">' + esc(c.email) + (c.phone ? ' · ' + esc(c.phone) : '') +
           (c.gone_from_ac_at ? ' · <span class="badge badge--warn">No longer in ActiveCampaign since ' + Admin.kst(c.gone_from_ac_at, false) + '</span>' : '') + '</p>' +
         '<dl class="facts">' +
-          fact('Added to ActiveCampaign', c.ac_created_at ? Admin.kst(c.ac_created_at) : '–') +
-          fact('Last changed in AC', c.ac_updated_at ? Admin.kst(c.ac_updated_at) : '–') +
-          fact('Tags and fields read', c.details_at ? Admin.kst(c.details_at) : 'not yet (next sync)') +
-          fact('ActiveCampaign id', esc(c.ac_id)) +
+          Admin.fact('Added to ActiveCampaign', c.ac_created_at ? Admin.kst(c.ac_created_at) : '–') +
+          Admin.fact('Last changed in AC', c.ac_updated_at ? Admin.kst(c.ac_updated_at) : '–') +
+          Admin.fact('Tags and fields read', c.details_at ? Admin.kst(c.details_at) : 'not yet (next sync)') +
+          Admin.fact('ActiveCampaign id', esc(c.ac_id)) +
         '</dl>' +
         '<h3 class="admin-h3">Student record</h3>' +
         (r.students.length ? '<ul>' + r.students.map(function (s) {
@@ -131,7 +130,7 @@
         }).join('') + '</ul>' : '<p class="muted">Not in the student area.</p>') +
         '<h3 class="admin-h3">Tags</h3>' + tags(c.tags) +
         '<h3 class="admin-h3">Lists</h3>' + (c.lists && c.lists.length ? '<ul>' + c.lists.map(function (l) { return '<li>' + esc(l.name) + ' <span class="muted">· ' + esc(l.status) + '</span></li>'; }).join('') + '</ul>' : '<p class="muted">–</p>') +
-        '<h3 class="admin-h3">Fields</h3>' + (fields.length ? '<dl class="facts">' + fields.sort().map(function (k) { return fact(esc(k), esc(c.fields[k])); }).join('') + '</dl>' : '<p class="muted">–</p>');
+        '<h3 class="admin-h3">Fields</h3>' + (fields.length ? '<dl class="facts">' + fields.sort().map(function (k) { return Admin.fact(esc(k), esc(c.fields[k])); }).join('') + '</dl>' : '<p class="muted">–</p>');
       body.scrollTop = 0;
     }).catch(function (err) { body.innerHTML = '<p class="is-error">' + esc(err.message) + '</p>'; });
   }

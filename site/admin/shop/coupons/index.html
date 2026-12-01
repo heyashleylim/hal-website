@@ -101,8 +101,6 @@
   var STATE = { unused: 'badge--info', active: 'badge--ok', used: 'badge--ok', 'used up': '', expired: '', disabled: 'badge--warn', 'not started': 'badge--info' };
 
   function esc(s) { return Admin.esc(s == null ? '' : String(s)); }
-  function dollars(c) { return c == null ? '' : (c % 100 ? (c / 100).toFixed(2) : String(c / 100)); }
-  function local(iso) { if (!iso) return ''; var k = Admin.kstParts(iso); return k.date + 'T' + k.time; }
   function productName(id) { var p = products.find(function (x) { return x.id === id; }); return p ? p.name : '#' + id; }
   function when(k) {
     var a = k.starts_at ? Admin.kst(k.starts_at) : '', b = k.ends_at ? Admin.kst(k.ends_at) : '';
@@ -160,10 +158,10 @@
     form.elements.kind.value = v.kind;
     form.elements.percent.value = v.percent || '';
     form.elements.amount_krw.value = v.amount_krw || '';
-    form.elements.amount_usd.value = dollars(v.amount_usd);
+    form.elements.amount_usd.value = Admin.dollars(v.amount_usd);
     form.elements.per_person.value = v.per_person || 1;
-    form.elements.starts_at.value = local(v.starts_at);
-    form.elements.ends_at.value = local(v.ends_at);
+    form.elements.starts_at.value = Admin.kstInput(v.starts_at);
+    form.elements.ends_at.value = Admin.kstInput(v.ends_at);
     form.elements.valid_days.value = v.valid_days || '';
     form.elements.status.value = v.status;
     form.elements.note.value = v.note || '';

@@ -37,13 +37,12 @@
 <script src="/assets/js/admin/admin.js"></script>
 <script>
 (function () {
-  function stat(label, value) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'; }
   var n = function (x) { return Number(x || 0).toLocaleString('en-US'); };
   Admin.get('contacts-overview').then(function (r) {
     var c = r.counts;
     document.getElementById('numbers').innerHTML =
-      stat('In ActiveCampaign', n(c.in_ac)) + stat('New in 30 days', n(c.new_30d)) + stat('No longer in AC', n(c.gone)) +
-      stat('Linked to a student', n(c.students_linked)) + (c.details_pending ? stat('Tags not read yet', n(c.details_pending)) : '');
+      Admin.fact('In ActiveCampaign', n(c.in_ac)) + Admin.fact('New in 30 days', n(c.new_30d)) + Admin.fact('No longer in AC', n(c.gone)) +
+      Admin.fact('Linked to a student', n(c.students_linked)) + (c.details_pending ? Admin.fact('Tags not read yet', n(c.details_pending)) : '');
     var f = document.getElementById('freshness');
     f.innerHTML = !r.connected ? 'ActiveCampaign is not connected here, so contacts are not copied.' :
       r.last_run && r.last_run.ok === false ? '<span class="is-error">The last sync failed: ' + Admin.esc(r.last_run.error || '') + '</span> (<a href="/admin/contacts/sync">details</a>)' :

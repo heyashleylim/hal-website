@@ -89,8 +89,6 @@
   var form = document.getElementById('program'), out = form.querySelector('.admin-form__result'), result = document.getElementById('result');
   var BADGE = { pending: 'badge--info', approved: 'badge--ok', cancelled: '', active: 'badge--ok', paused: 'badge--warn', banned: 'badge--warn' };
   function esc(s) { return Admin.esc(s == null ? '' : String(s)); }
-  function dollars(c) { return c == null ? '' : (c % 100 ? (c / 100).toFixed(2) : String(c / 100)); }
-  function local(iso) { if (!iso) return ''; var k = Admin.kstParts(iso); return k.date + 'T' + k.time; }
   function day(iso) { return iso ? Admin.kstParts(iso).date : ''; }
   function badge(s) { return '<span class="badge ' + (BADGE[s] || '') + '">' + esc(s) + '</span>'; }
   function kind() {
@@ -110,9 +108,9 @@
     var v = p || { kind: 'percent', per_person: 1, status: 'active', product_ids: [], name: 'Referral program' };
     ['name', 'kind', 'percent', 'per_person', 'status', 'note'].forEach(function (k) { form.elements[k].value = v[k] == null ? '' : v[k]; });
     form.elements.amount_krw.value = v.amount_krw == null ? '' : v.amount_krw;
-    form.elements.amount_usd.value = dollars(v.amount_usd);
-    form.elements.starts_at.value = local(v.starts_at);
-    form.elements.ends_at.value = local(v.ends_at);
+    form.elements.amount_usd.value = Admin.dollars(v.amount_usd);
+    form.elements.starts_at.value = Admin.kstInput(v.starts_at);
+    form.elements.ends_at.value = Admin.kstInput(v.ends_at);
     kind();
     var sellable = data.products.filter(function (x) { return !x.addon_only; });
     document.getElementById('products').innerHTML = sellable.map(function (x) {

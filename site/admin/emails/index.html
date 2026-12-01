@@ -48,7 +48,6 @@
 <script>
 (function () {
   var E = AdminEmails;
-  function stat(label, value) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'; }
 
   Admin.get('emails-overview').then(function (r) {
     var o = r.overview;
@@ -56,8 +55,8 @@
       document.querySelectorAll('[data-rule="' + k + '"]').forEach(function (n) { n.textContent = r.rules[k]; });
     });
     document.getElementById('numbers').innerHTML =
-      stat('Emails', o.total) + stat('From the spreadsheet', o.imported) + stat('From ActiveCampaign', o.ac) +
-      stat('Outliers', o.top) + stat('Above usual', o.above) + stat('Marked to send again', o.marked) + stat('Sent again', o.resent);
+      Admin.fact('Emails', o.total) + Admin.fact('From the spreadsheet', o.imported) + Admin.fact('From ActiveCampaign', o.ac) +
+      Admin.fact('Outliers', o.top) + Admin.fact('Above usual', o.above) + Admin.fact('Marked to send again', o.marked) + Admin.fact('Sent again', o.resent);
     var fresh = document.getElementById('freshness');
     if (!o.total) {
       fresh.innerHTML = 'No email here yet. Go to <a href="/admin/emails/sync">Import &amp; sync</a> to import the spreadsheet and copy the emails from ActiveCampaign.';

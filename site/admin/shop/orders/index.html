@@ -224,7 +224,6 @@
   var detail = document.getElementById('detail'), body = document.getElementById('detail-body');
   document.getElementById('close-detail').addEventListener('click', function () { detail.hidden = true; });
 
-  function fact(label, value) { return '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'; }
   function table(head, rows, empty) {
     return rows.length ? '<div class="admin-scroll"><table class="admin-table"><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<p class="admin-empty">' + empty + '</p>';
   }
@@ -301,9 +300,9 @@
     var cur = o.currency, t = o.plan_terms || {}, st = o.plan_status;
     var running = st === 'active' || st === 'overdue' || st === 'paused';
     var facts = '<dl class="facts">' +
-      fact('Plan', t.count ? Admin.money(t.first, cur) + ' at checkout, then ' + Admin.money(t.monthly, cur) + ' × ' + t.count + ' on day ' + t.day + ' of each month' : '–') +
-      fact('Plan status', badge(st, PLAN[st])) +
-      fact('CiderPay agreement', (o.rp_agreed ? 'Received' + (o.rp_card ? ' (card …' + Admin.esc(o.rp_card) + ')' : '') : '<span class="is-error">No agreement notice yet</span>') +
+      Admin.fact('Plan', t.count ? Admin.money(t.first, cur) + ' at checkout, then ' + Admin.money(t.monthly, cur) + ' × ' + t.count + ' on day ' + t.day + ' of each month' : '–') +
+      Admin.fact('Plan status', badge(st, PLAN[st])) +
+      Admin.fact('CiderPay agreement', (o.rp_agreed ? 'Received' + (o.rp_card ? ' (card …' + Admin.esc(o.rp_card) + ')' : '') : '<span class="is-error">No agreement notice yet</span>') +
         (o.rp_closed_at ? '<br><span class="small muted">Ended at CiderPay ' + Admin.kst(o.rp_closed_at) + '</span>' : '')) +
       '</dl>';
     var rows = table(['#', 'Due', 'Amount', 'Status', ''], r.instalments.map(function (i) {
@@ -446,9 +445,9 @@
     Admin.post('shop-manual-quote', d).then(function (r) {
       if (seq !== quoteSeq) return;
       var q = r.quote, cur = q.currency;
-      nQuote.innerHTML = '<dl class="facts">' + q.items.map(function (i) { return fact((i.kind === 'addon' ? 'Add-on: ' : '') + Admin.esc(i.name), Admin.money(i.amount, cur)); }).join('') +
-        (q.discount ? fact('Special price', Admin.money(-q.discount, cur) + ' <span class="small muted">off the product</span>') : '') +
-        fact('<strong>Total</strong>', '<strong>' + Admin.money(q.total, cur) + '</strong> <span class="small muted">VAT ' + Admin.money(q.vat, cur) + ' included</span>') + '</dl>';
+      nQuote.innerHTML = '<dl class="facts">' + q.items.map(function (i) { return Admin.fact((i.kind === 'addon' ? 'Add-on: ' : '') + Admin.esc(i.name), Admin.money(i.amount, cur)); }).join('') +
+        (q.discount ? Admin.fact('Special price', Admin.money(-q.discount, cur) + ' <span class="small muted">off the product</span>') : '') +
+        Admin.fact('<strong>Total</strong>', '<strong>' + Admin.money(q.total, cur) + '</strong> <span class="small muted">VAT ' + Admin.money(q.vat, cur) + ' included</span>') + '</dl>';
     }).catch(function (err) { if (seq === quoteSeq) nQuote.innerHTML = '<p class="is-error">' + Admin.esc(err.message) + '</p>'; });
   }
   function showHow() {
@@ -528,18 +527,18 @@
       var address = [o.postcode, o.address1, o.address2, o.country].filter(Boolean).join(' ');
       body.innerHTML =
         '<dl class="facts">' +
-          fact('Status', status(o)) + fact('Created', Admin.kst(o.created_at)) + fact('Paid', o.paid_at ? Admin.kst(o.paid_at) : '–') +
-          fact('Customer', Admin.esc(o.customer_name) + '<br>' + Admin.esc(o.email) + (o.phone ? '<br>' + Admin.esc(String(o.phone).replace(/^\+82(1\d)(\d{3,4})(\d{4})$/, '0$1-$2-$3')) : '')) +
-          fact('Address', Admin.esc(address) || '–') +
-          fact('Product', Admin.esc(o.product_name) + (o.price_option && o.price_option.label ? ' · ' + Admin.esc(o.price_option.label) + (o.price_option.tag ? ' <span class="small muted">(tag <code>' + Admin.esc(o.price_option.tag) + '</code>)</span>' : '') : '') + (o.plan === 'instalment' ? ' (instalments)' : '')) +
-          (r.items.length > 1 ? fact('Items', r.items.map(function (i) {
+          Admin.fact('Status', status(o)) + Admin.fact('Created', Admin.kst(o.created_at)) + Admin.fact('Paid', o.paid_at ? Admin.kst(o.paid_at) : '–') +
+          Admin.fact('Customer', Admin.esc(o.customer_name) + '<br>' + Admin.esc(o.email) + (o.phone ? '<br>' + Admin.esc(String(o.phone).replace(/^\+82(1\d)(\d{3,4})(\d{4})$/, '0$1-$2-$3')) : '')) +
+          Admin.fact('Address', Admin.esc(address) || '–') +
+          Admin.fact('Product', Admin.esc(o.product_name) + (o.price_option && o.price_option.label ? ' · ' + Admin.esc(o.price_option.label) + (o.price_option.tag ? ' <span class="small muted">(tag <code>' + Admin.esc(o.price_option.tag) + '</code>)</span>' : '') : '') + (o.plan === 'instalment' ? ' (instalments)' : '')) +
+          (r.items.length > 1 ? Admin.fact('Items', r.items.map(function (i) {
             return (i.kind === 'addon' ? 'Add-on: ' : '') + Admin.esc(i.name) + ' · ' + Admin.money(i.amount, cur) + (i.vat_rule === 'zero' ? ' <span class="small muted">(no VAT)</span>' : '');
           }).join('<br>')) : '') +
-          fact(o.paid_at ? 'Paid with' : 'Pays with', paidWith(o, r)) +
-          fact('Price', Admin.money(o.subtotal, cur) + (o.discount ? ' − ' + Admin.money(o.discount, cur) + ' discount' : '')) +
-          (o.coupon_code ? fact('Coupon', '<code>' + Admin.esc(o.coupon_code) + '</code>' + (o.coupon_campaign ? ' · <a href="/admin/shop/coupons">' + Admin.esc(o.coupon_campaign.name) + '</a>' : '')) : '') +
-          fact('Total', Admin.money(o.total, cur)) + fact('Received', Admin.money(o.paid_total, cur)) + fact('Refunded', Admin.money(o.refunded_total, cur)) +
-          (o.legacy_id ? fact('WooCommerce order', '#' + o.legacy_id) : '') + (o.note ? fact('Note', Admin.esc(o.note)) : '') +
+          Admin.fact(o.paid_at ? 'Paid with' : 'Pays with', paidWith(o, r)) +
+          Admin.fact('Price', Admin.money(o.subtotal, cur) + (o.discount ? ' − ' + Admin.money(o.discount, cur) + ' discount' : '')) +
+          (o.coupon_code ? Admin.fact('Coupon', '<code>' + Admin.esc(o.coupon_code) + '</code>' + (o.coupon_campaign ? ' · <a href="/admin/shop/coupons">' + Admin.esc(o.coupon_campaign.name) + '</a>' : '')) : '') +
+          Admin.fact('Total', Admin.money(o.total, cur)) + Admin.fact('Received', Admin.money(o.paid_total, cur)) + Admin.fact('Refunded', Admin.money(o.refunded_total, cur)) +
+          (o.legacy_id ? Admin.fact('WooCommerce order', '#' + o.legacy_id) : '') + (o.note ? Admin.fact('Note', Admin.esc(o.note)) : '') +
         '</dl>' +
         unpaidBlock(o, r) +
         planBlock(o, r) +
