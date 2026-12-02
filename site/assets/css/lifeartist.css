@@ -84,8 +84,10 @@
 .la-incl__list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .la-incl__list li{position:relative;padding-left:26px;font-size:16px;line-height:1.6}
 .la-incl__list li::before{content:"";position:absolute;left:2px;top:calc(.8em - 5px);width:9px;height:9px;border:2px solid var(--la-rose);transform:rotate(45deg)}
-.la-plans{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%;max-width:880px;margin:12px auto 0}
-.la-plan{background:var(--la-surface);border:1px solid var(--la-line);border-radius:30px;padding:40px 36px;text-align:center;display:flex;flex-direction:column;align-items:center}
+/* The two cards share three rows (head, button, note) through subgrid, so both buttons sit at the same height. */
+.la-plans{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;column-gap:24px;row-gap:0;width:100%;max-width:880px;margin:12px auto 0}
+.la-plan{grid-row:span 3;display:grid;grid-template-rows:subgrid;justify-items:center;align-content:start;background:var(--la-surface);border:1px solid var(--la-line);border-radius:30px;padding:40px 36px;text-align:center}
+.la-plan__head{display:flex;flex-direction:column;align-items:center}
 .la-plan__badge{display:inline-block;padding:5px 16px;border-radius:999px;background:var(--la-accent);color:#fff;font:700 15px/1.4 var(--la-body)}
 .la-plan .la-plan__name{margin-top:18px;font:600 20px/1.4 var(--la-body)}
 .la-plan .la-plan__was{margin-top:12px;font:400 18px/1.4 var(--la-head);color:#AAAAAA;text-decoration:line-through}
@@ -129,7 +131,9 @@
   .la-part{padding:28px 20px}
   .la-part__title{font-size:19px}
   .la-prose p{font-size:16px}
-  .la-pair,.la-plans{grid-template-columns:1fr}
+  .la-pair{grid-template-columns:1fr}
+  .la-plans{grid-template-columns:1fr;grid-template-rows:none;row-gap:20px}
+  .la-plan{grid-row:auto;display:flex;flex-direction:column;align-items:center}
   .la-quote{padding:24px 20px}
   .la-price__sub{font-size:18px;margin-top:-12px}
   .la-price__intro{font-size:15px}

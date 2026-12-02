@@ -1,9 +1,9 @@
 <!-- /lifeartist price section (Notion "LA Sales Page", <Price section>, 2026-12-02; layout from its draft image).
      Replaces the live plan picker ("replace_section" in overrides.json). Styles: site/assets/css/lifeartist.css.
      Early bird: sale.js shows the countdown and, at the deadline, drops the data-sale="hide" parts and switches the
-     one-payment price to ₩2,220,000; sale_end.py makes it permanent in the HTML (.github/workflows/sale-end.yml).
+     one-payment price to ₩2,190,000; sale_end.py makes it permanent in the HTML (.github/workflows/sale-end.yml).
      {{pif_link}} / {{instalment_link}}: the payment links, in overrides.json; while empty, the buttons open an email to
-     hello@ashleylim.com and the "secure payment" line stays hidden. Prices: the live page's (₩2,220,000 regular). -->
+     hello@ashleylim.com and the "secure payment" line stays hidden. Prices: Ashley's (₩2,190,000 regular, Alex 2026-12-02). -->
 <section class="la-sec la-sec--soft la-price" id="price-section" aria-labelledby="la-price-title">
   <div class="la-in la-in--wide">
     <h2 class="la-title" id="la-price-title">결제 플랜 선택하기</h2>
@@ -25,19 +25,23 @@
     </div>
     <div class="la-plans" id="plans">
       <div class="la-plan">
-        <p class="la-plan__badge" data-sale="hide">53만 원 할인</p>
+        <div class="la-plan__head">
+        <p class="la-plan__badge" data-sale="hide">50만 원 할인</p>
         <p class="la-plan__name">일시불</p>
-        <p class="la-plan__was" data-sale="hide"><span class="sr-only">정가 </span>₩2,220,000</p>
-        <p class="la-plan__price" data-sale="price" data-sale-after="₩2,220,000">₩1,690,000</p>
+        <p class="la-plan__was" data-sale="hide"><span class="sr-only">정가 </span>₩2,190,000</p>
+        <p class="la-plan__price" data-sale="price" data-sale-after="₩2,190,000">₩1,690,000</p>
+        </div>
         <a class="la-btn" href="{{pif_link|mailto:hello@ashleylim.com}}">일시불로 신청하기 →</a>
         <p class="la-plan__note" data-needs="pif_link">🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
       </div>
       <div class="la-plan">
-        <p class="la-plan__badge" data-sale="hide">45만 원 할인</p>
+        <div class="la-plan__head">
+        <p class="la-plan__badge" data-sale="hide">42만 원 할인</p>
         <p class="la-plan__name">3회 분할 결제</p>
-        <p class="la-plan__was" data-sale="hide"><span class="sr-only">정가 </span>₩2,220,000</p>
+        <p class="la-plan__was" data-sale="hide"><span class="sr-only">정가 </span>₩2,190,000</p>
         <p class="la-plan__price">₩590,000 <small>× 3회</small></p>
         <p class="la-plan__total">총 ₩1,770,000</p>
+        </div>
         <a class="la-btn" href="{{instalment_link|mailto:hello@ashleylim.com}}">3회 분할 결제로 신청하기 →</a>
         <p class="la-plan__note">첫 결제는 바로 진행되며, 이후 다음 달 같은 날짜에 자동 결제돼요.</p>
       </div>
