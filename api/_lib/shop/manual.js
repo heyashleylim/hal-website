@@ -65,7 +65,7 @@ async function addonsOf(product, ids) {
   const offered = new Set((product.addon_ids || []).map(Number));
   if (wanted.some((id) => !offered.has(id))) throw new ManualError('an add-on is not one this product offers');
   const rows = await db.query('SELECT * FROM shop_products WHERE id = ANY($1::int[])', [wanted]);
-  return (product.addon_ids || []).map(Number).filter((id) => wanted.includes(id)).map((id) => rows.find((r) => r.id === id)).filter(Boolean);
+  return (product.addon_ids || []).map(Number).filter((id) => wanted.includes(id)).map((id) => rows.find((r) => r.id === id)).filter(Boolean).map((r) => pricing.atTime(r));
 }
 
 /*
@@ -114,7 +114,8 @@ function receivedAt(day, now = new Date()) {
 async function create(input, { by = 'admin', providers = ['ciderpay', 'paypal'], now = new Date() } = {}) {
   const how = String(input.how || '');
   if (!HOW.includes(how)) throw new ManualError('choose how the order is paid: payment link, already paid, or free');
-  const product = await db.one('SELECT * FROM shop_products WHERE id = $1', [Number(input.product) || 0]);
+  // At today's price: the promotion's while one runs (pricing.atTime).
+  const product = pricing.atTime(await db.one('SELECT * FROM shop_products WHERE id = $1', [Number(input.product) || 0]), now);
   if (!product) throw new ManualError('product not found');
   if (product.status === 'draft') throw new ManualError('this product is a draft: open or close it first');
   if (product.addon_only) throw new ManualError('this product is only sold as an add-on');

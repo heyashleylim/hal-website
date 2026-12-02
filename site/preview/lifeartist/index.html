@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/assets/css/footer.css">
 <link rel="stylesheet" href="/assets/css/faq.css">
 <link rel="stylesheet" href="/assets/css/sale.css">
-<script src="/assets/js/sale.js" defer></script>
+<script src="/assets/js/shop-price.js" defer></script>
 <link rel="stylesheet" href="/assets/css/lifeartist.css">
 <script src="/assets/js/anchors.js" defer></script>
 
@@ -163,20 +163,20 @@
       </blockquote>
     </div>
   </div>
-</section><section class="la-sec la-sec--cream la-price" id="price-section" aria-labelledby="la-price-title">
+</section><section class="la-sec la-sec--cream la-price" id="price-section" aria-labelledby="la-price-title" data-shop-product="lifeartist">
   <div class="la-in la-in--wide">
     <p class="la-jump"><a href="#plans">↓ 결제 플랜 선택하기</a></p>
     <h2 class="la-title" id="la-price-title">결제 플랜 선택하기</h2>
     <p class="la-price__sub">내성만방 수강생만을 위한 사전 오픈</p>
     <p class="la-price__intro">라이프 아티스트 2기는 2027년 6월 초에 시작해요.<br>지금은 내성만방 수강생에게만 먼저 열리는, 가장 큰 혜택이에요.</p>
     <div class="la-pc" id="plans">
-      <p class="la-pc__badge" data-sale="hide">50만 원 할인</p>
+      <p class="la-pc__badge" data-shop-show="promo"><span data-shop="saving" data-shop-format="man">50만 원</span> 할인</p>
       <p class="la-pc__name">일시불</p>
-      <p class="la-pc__was" data-sale="hide"><span class="sr-only">정가 </span>₩2,190,000</p>
-      <p class="la-pc__price" data-sale="price" data-sale-after="₩2,190,000">₩1,690,000</p>
-      <div class="la-pc__until" data-sale="hide">
-        <p>12월 6일(일)까지</p>
-        <div class="sale-cd" data-sale="countdown" data-sale-deadline="2026-12-06T23:59:59+09:00" role="timer" aria-label="얼리버드 남은 시간" hidden><div class="sale-cd__t"><span class="sale-cd__u"><b data-u="d">00</b><small>일</small></span><span class="sale-cd__u"><b data-u="h">00</b><small>시간</small></span><span class="sale-cd__u"><b data-u="m">00</b><small>분</small></span><span class="sale-cd__u"><b data-u="s">00</b><small>초</small></span></div></div>
+      <p class="la-pc__was" data-shop-show="promo"><span class="sr-only">정가 </span><span data-shop="compare">₩2,190,000</span></p>
+      <p class="la-pc__price" data-shop="price">₩1,690,000</p>
+      <div class="la-pc__until" data-shop-show="promo">
+        <p><span data-shop="ends">12월 6일(일)</span>까지</p>
+        <div class="sale-cd" data-shop="countdown" role="timer" aria-label="얼리버드 남은 시간" hidden><div class="sale-cd__t"><span class="sale-cd__u"><b data-u="d">00</b><small>일</small></span><span class="sale-cd__u"><b data-u="h">00</b><small>시간</small></span><span class="sale-cd__u"><b data-u="m">00</b><small>분</small></span><span class="sale-cd__u"><b data-u="s">00</b><small>초</small></span></div></div>
       </div>
       <p class="la-pc__list-title">라이프 아티스트 구성</p>
       <ul class="la-pc__list">
@@ -190,15 +190,16 @@
         <p><strong>📌 2기 시작: 2027년 6월 초</strong></p>
         <p>✅ 신청 후 이메일을 꼭 확인해 주세요!</p>
       </div>
-      <a class="la-btn" href="mailto:hello@ashleylim.com">일시불로 신청하기 →</a>
+      <a class="la-btn" href="mailto:hello@ashleylim.com" data-shop-href="full">일시불로 신청하기 →</a>
       
+      <p class="la-pc__secure" data-shop-show="open" hidden>🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
       <p class="la-pc__or">또는</p>
-      <p class="la-pc__badge la-pc__badge--alt" data-sale="hide">42만 원 할인</p>
-      <p class="la-pc__alt-name">3회 분할 결제</p>
-      <p class="la-pc__alt-was" data-sale="hide"><span class="sr-only">정가 </span>₩2,190,000</p>
-      <p class="la-pc__alt-price">₩590,000 <small>× 3회</small></p>
-      <p class="la-pc__alt-note">총 ₩1,770,000<br>첫 결제는 바로 진행되며, 이후 다음 달 같은 날짜에 자동 결제돼요.</p>
-      <a class="la-btn la-btn--line" href="mailto:hello@ashleylim.com">3회 분할 결제로 신청하기 →</a>
+      <p class="la-pc__badge la-pc__badge--alt" data-shop-show="promo"><span data-shop="plan-saving" data-shop-format="man">42만 원</span> 할인</p>
+      <p class="la-pc__alt-name"><span data-shop="plan-payments">3</span>회 분할 결제</p>
+      <p class="la-pc__alt-was" data-shop-show="promo"><span class="sr-only">정가 </span><span data-shop="plan-compare">₩2,190,000</span></p>
+      <p class="la-pc__alt-price"><span data-shop="plan-monthly">₩590,000</span> <small>× <span data-shop="plan-payments">3</span>회</small></p>
+      <p class="la-pc__alt-note">총 <span data-shop="plan-total">₩1,770,000</span><br>첫 결제는 바로 진행되며, 이후 다음 달 같은 날짜에 자동 결제돼요.</p>
+      <a class="la-btn la-btn--line" href="mailto:hello@ashleylim.com" data-shop-href="instalment"><span data-shop="plan-payments">3</span>회 분할 결제로 신청하기 →</a>
       <div class="la-pc__notice">
         <p><strong>🤍 2기 시작 전까지는, 언제든 전액 환불이 가능해요.</strong><br>부담 없이, 지금 가장 좋은 조건으로 먼저 합류해두세요.</p>
         <p>자세한 환불정책은 <a href="#faq">FAQ</a>에서 확인하실 수 있어요.</p>

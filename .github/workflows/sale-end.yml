@@ -2,9 +2,10 @@
 # The page already switches in the browser at the deadline (site/assets/js/sale.js); this makes the regular version
 # permanent for visitors without JavaScript and for search engines. The push to main triggers a Vercel deploy.
 #
-# Current sale: /lifeartist early bird (tools/rebuild/partials/lifeartist-pricing.html), ends 2026-12-06 23:59:59 KST
-# = 14:59:59 UTC. GitHub's scheduler can run late or skip a run, so it tries three times after the deadline; the script
-# does nothing on a page whose sale has already ended or hasn't reached its deadline (the /eft one ended 2026-10-16).
+# No sale in the HTML right now (the /eft one ended 2026-10-16). The /lifeartist early bird is a promotion on its Shop
+# product instead (Alex, 2026-12-02): /assets/js/shop-price.js switches the page at the end set in the admin, so it is
+# not in this list. GitHub's scheduler can run late or skip a run, so it tries three times after a deadline; the script
+# does nothing on a page whose sale has already ended or hasn't reached its deadline.
 # For a new sale: set its deadline on the page (overrides.json "sale", or the partial), regenerate the page, add the
 # page to the list below and change the cron line (UTC).
 name: End timed sale
@@ -20,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Remove the sale from the HTML (only once the deadline has passed)
-        run: python3 tools/rebuild/sale_end.py site/eft/index.html site/preview/eft/index.html site/lifeartist/index.html site/preview/lifeartist/index.html
+        run: python3 tools/rebuild/sale_end.py site/eft/index.html site/preview/eft/index.html
       - name: Commit and push
         run: |
           if git diff --quiet; then echo "Nothing to change."; exit 0; fi

@@ -1633,6 +1633,56 @@ async function main() {
     }
     await admin('shop-settings-save', { checkout_texts: {}, notifications: { paid: true, refund: true, instalment_failed: true }, instalments: { enabled: false } });
 
+    group('Promotions');
+    {
+      // Seoul time as typed in the admin, `days` from now.
+      const seoulInput = (days) => new Date(Date.now() + days * 86400000 + 9 * 3600000).toISOString().slice(0, 16);
+      const promoInput = { name: '라이프 아티스트 테스트', slug: 'e2e-promo', status: 'open', price_krw: '2190000', instalment_first: '590000', instalment_monthly: '590000', instalment_count: '2',
+        purchase_tag: 'purchased_e2e_promo', ask_address: false, content: {},
+        promo_starts_at: seoulInput(-1), promo_ends_at: seoulInput(1), promo: { label: '얼리버드', price_krw: '1690000', instalment_first: '550000', instalment_monthly: '550000' } };
+      const promoP = (await admin('shop-product-save', promoInput)).product;
+      eq('saved with its promotion, running now', [promoP && promoP.promotion.state, promoP && promoP.promo.price_krw], ['active', 1690000]);
+      eq('the admin list prices it at the promotion (in full, the plan)', promoP.options.filter((x) => x.currency === 'KRW').map((x) => x.total), [1690000, 1650000]);
+      const pq = await (await fetch(`${base}/api/admin?action=shop-quote&slug=e2e-promo&currency=KRW`)).json();
+      eq('price check: the promotion price', pq.quote && pq.quote.total, 1690000);
+      await admin('shop-settings-save', { checkout_texts: {}, notifications: { paid: true, refund: true, instalment_failed: true }, instalments: { enabled: true } });
+      html = await (await get('/checkout/e2e-promo')).text();
+      check('checkout: the promotion’s name, the regular price crossed out, the promotion price on the button', html.includes('<span class="co-promo__label">얼리버드</span>') && html.includes('₩2,190,000</s>') && html.includes('₩1,690,000 결제하기'));
+      check('checkout: the plan at its promotion amounts, its regular total crossed out', html.includes('₩550,000') && html.includes('₩1,770,000</s>'));
+      r = await get('/api/shop?action=product&slug=e2e-promo');
+      const pub = await r.json();
+      eq('public prices: now, regular, promotion', [r.status, pub.current.krw.price, pub.current.krw.compare, pub.regular.krw.price, pub.current.plan.total, pub.promotion.state], [200, 1690000, 2190000, 2190000, 1650000, 'active']);
+      check('public prices: cached briefly by the CDN', /s-maxage=30/.test(r.headers.get('cache-control') || ''));
+      eq('public prices: the checkout links, the plan while plans are sold', [pub.checkout.full, pub.checkout.instalment], ['/checkout/e2e-promo', '/checkout/e2e-promo?plan=instalment']);
+      eq('public prices: a draft or unknown product is 404', [(await get('/api/shop?action=product&slug=e2e-draft')).status, (await get('/api/shop?action=product&slug=nope')).status], [404, 404]);
+      const promoBuyer = (n, over = {}) => ({ slug: 'e2e-promo', currency: 'KRW', plan: 'full', name: '김지연', email: `promo${n}@example.com`, phone: '010-1234-5678', ...over });
+      r = await postJson('/api/shop?action=order', promoBuyer(1, { total: 1000 }), from());
+      o = await orderOf('promo1@example.com');
+      eq('an order during the promotion: the promotion price', [r.status, o.total, o.due_today, fake.cider.get(o.provider_request).body.price], [200, 1690000, 1690000, 1690000]);
+      r = await postJson('/api/shop?action=order', promoBuyer(2, { plan: 'instalment' }), from());
+      const planOrder = await orderOf('promo2@example.com');
+      eq('an instalment order during the promotion: the promotion amounts', [r.status, planOrder.total, planOrder.due_today, planOrder.plan_terms.monthly, planOrder.plan_terms.count], [200, 1650000, 550000, 550000, 2]);
+      // The promotion ends (moved into the past).
+      await admin('shop-product-save', { ...promoInput, id: promoP.id, promo_starts_at: seoulInput(-3), promo_ends_at: seoulInput(-2) });
+      html = await (await get('/checkout/e2e-promo')).text();
+      check('after the promotion: the regular price, nothing crossed out', html.includes('₩2,190,000 결제하기') && !html.includes('co-promo') && !html.includes('</s>'));
+      const pub2 = await (await get('/api/shop?action=product&slug=e2e-promo')).json();
+      eq('public prices after: regular, no promotion', [pub2.current.krw.price, pub2.current.krw.compare, pub2.promotion, pub2.regular], [2190000, null, null, null]);
+      eq('the order taken during the promotion keeps its amounts', (await one('SELECT total, plan_terms FROM shop_orders WHERE id = $1', [planOrder.id])).plan_terms.monthly, 550000);
+      n = await fake.notifyCiderpay(o.provider_request);
+      o = await orderOf('promo1@example.com');
+      eq('paid after the promotion ended: at the price it was ordered at', [JSON.parse(n.body).outcome, o.status, o.paid_total], ['paid', 'paid', 1690000]);
+      r = await postJson('/api/shop?action=order', promoBuyer(3), from());
+      eq('a new order after the promotion: the regular price', (await orderOf('promo3@example.com')).total, 2190000);
+      // A promotion that hasn't started: announced by its start only.
+      await admin('shop-product-save', { ...promoInput, id: promoP.id, promo_starts_at: seoulInput(2), promo_ends_at: seoulInput(3) });
+      const pub3 = await (await get('/api/shop?action=product&slug=e2e-promo')).json();
+      check('a promotion not started: its start, never its prices', pub3.promotion.state === 'scheduled' && !JSON.stringify(pub3).includes('1690000') && pub3.current.krw.price === 2190000);
+      res = await admin('shop-product-save', { ...promoInput, slug: 'e2e-promo-bad', promo_starts_at: seoulInput(1), promo_ends_at: '' });
+      check('a promotion without an end is refused', /start and an end/.test(res.error || ''), JSON.stringify(res));
+    }
+    await admin('shop-settings-save', { checkout_texts: {}, notifications: { paid: true, refund: true, instalment_failed: true }, instalments: { enabled: false } });
+
     group('Ledger integrity');
     const sums = await one(`SELECT (SELECT COALESCE(sum(amount), 0)::int FROM shop_ledger WHERE currency = 'KRW') AS ledger, (SELECT COALESCE(sum(CASE WHEN kind = 'refund' THEN -amount ELSE amount END), 0)::int FROM shop_payments WHERE currency = 'KRW') AS payments, (SELECT COALESCE(sum(paid_total - refunded_total), 0)::int FROM shop_orders WHERE currency = 'KRW') AS orders`);
     eq('KRW: ledger = payments = orders’ paid totals', [sums.ledger === sums.payments, sums.payments === sums.orders], [true, true]);

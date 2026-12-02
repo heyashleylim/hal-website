@@ -16,6 +16,9 @@
  *                 (the thank-you page asks until the provider's confirmation has arrived)
  *   POST after    { o, tracked } from the thank-you page: remembers that the purchase event reached GTM,
  *                 and sends the order's ActiveCampaign updates if any are still waiting.
+ *   GET  product  ?slug=<product> → its prices for the sales pages linked to it (public-price.js, read by
+ *                 /assets/js/shop-price.js): now, the crossed-out ones, the plan, a running promotion. Cached 30 s by
+ *                 Vercel's CDN. A draft or add-on-only product answers 404.
  */
 const orders = require('./_lib/shop/orders.js');
 const flow = require('./_lib/shop/flow.js');
@@ -27,6 +30,8 @@ const page = require('./_lib/shop/page.js');
 const coupons = require('./_lib/shop/coupons.js');
 const manual = require('./_lib/shop/manual.js');
 const instalments = require('./_lib/shop/instalments.js');
+const publicPrice = require('./_lib/shop/public-price.js');
+const db = require('./_lib/db.js');
 const { readBody, sendJson, sendHtml, redirect, sameOrigin } = require('./_lib/shop/http.js');
 const { CheckoutError } = orders;
 
@@ -180,10 +185,27 @@ async function after(req, res) {
   return sendJson(res, 200, { ok: true, pending: sent && sent.left != null ? sent.left : null });
 }
 
+async function productPrices(req, res, url) {
+  const slug = String(url.searchParams.get('slug') || '');
+  const row = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) ? await db.one('SELECT * FROM shop_products WHERE slug = $1', [slug]) : null;
+  if (!row || row.status === 'draft' || row.addon_only) return sendJson(res, 404, { error: 'not found' });
+  const body = publicPrice.build(row, { instalments: (await settings.read()).instalments.enabled === true });
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  // Short CDN cache: an admin change shows within 30 seconds; the page switches at a promotion's end by itself.
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=30');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  return res.end(JSON.stringify(body));
+}
+
 module.exports = async function handler(req, res) {
   const url = new URL(req.url, 'http://local');
   const action = url.searchParams.get('action') || '';
   try {
+    if (action === 'product') {
+      if (req.method !== 'GET') return sendJson(res, 405, { error: 'GET required' });
+      return await productPrices(req, res, url);
+    }
     if (action === 'status') {
       if (req.method !== 'GET') return sendJson(res, 405, { error: 'GET required' });
       return await status(req, res, url);

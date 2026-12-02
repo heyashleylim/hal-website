@@ -76,6 +76,80 @@ function saleState(product, now = new Date()) {
   return { open: true, reason: null };
 }
 
+/*
+ * Promotions (Alex, 2026-12-02): between promo_starts_at and promo_ends_at a product sells at its promotion prices
+ * (shop_products.promo: { label, price_krw, price_usd, instalment_first, instalment_monthly, options: { key: { price_krw,
+ * price_usd } } }; an empty price keeps the regular one). Before and after, the product is unchanged.
+ *
+ * promotionState(product, now) → { state: 'none' | 'scheduled' | 'active' | 'ended', label, starts_at, ends_at }
+ * (ISO strings, or null when there is no promotion).
+ */
+const promoOf = (product) => (product && product.promo && typeof product.promo === 'object' && !Array.isArray(product.promo) ? product.promo : {});
+const isoOf = (t) => (t == null || t === '' ? null : new Date(t).toISOString());
+
+function promoHasPrices(promo) {
+  if (['price_krw', 'price_usd', 'instalment_first', 'instalment_monthly'].some((k) => promo[k] != null)) return true;
+  const opts = promo.options && typeof promo.options === 'object' ? Object.values(promo.options) : [];
+  return opts.some((o) => o && (o.price_krw != null || o.price_usd != null));
+}
+
+function promotionState(product, now = new Date()) {
+  const promo = promoOf(product);
+  const starts = isoOf(product && product.promo_starts_at), ends = isoOf(product && product.promo_ends_at);
+  if (!starts || !ends || !promoHasPrices(promo)) return { state: 'none', label: '', starts_at: null, ends_at: null };
+  const t = now.getTime();
+  const state = t < Date.parse(starts) ? 'scheduled' : t >= Date.parse(ends) ? 'ended' : 'active';
+  return { state, label: String(promo.label || ''), starts_at: starts, ends_at: ends };
+}
+
+// One price under the promotion: { price, compare }. The crossed-out price is the product's own regular price
+// (compare_*) when it is higher than its price, else its price. A promotion price that isn't lower changes nothing.
+function promoted(regularPrice, regularCompare, promoPrice) {
+  if (regularPrice == null || promoPrice == null || !(promoPrice < regularPrice)) return { price: regularPrice, compare: regularCompare == null ? null : regularCompare };
+  return { price: promoPrice, compare: regularCompare != null && regularCompare > regularPrice ? regularCompare : regularPrice };
+}
+
+/*
+ * The product as it is sold at `now`: a copy with `promotion` (promotionState) and `regular` (its own prices:
+ * { price_krw, price_usd, compare_krw, compare_usd, plan, options }), and, while the promotion is active, its prices
+ * replaced by the promotion's (pay in full, each pricing option, the instalment amounts; the regular price becomes
+ * the crossed-out one). Every checkout, order and page price reads products through this (orders.productBySlug).
+ * Orders keep their own amounts, so an instalment plan sold during a promotion keeps its amounts afterwards.
+ */
+function atTime(product, now = new Date()) {
+  if (!product) return product;
+  const promotion = promotionState(product, now);
+  const regular = {
+    price_krw: product.price_krw == null ? null : product.price_krw, price_usd: product.price_usd == null ? null : product.price_usd,
+    compare_krw: product.compare_krw == null ? null : product.compare_krw, compare_usd: product.compare_usd == null ? null : product.compare_usd,
+    plan: instalmentPlan(product), options: priceOptions(product),
+  };
+  const out = { ...product, promotion, regular };
+  if (promotion.state !== 'active') return out;
+  const promo = promoOf(product);
+  for (const cur of ['krw', 'usd']) {
+    const x = promoted(product[`price_${cur}`], product[`compare_${cur}`], promo[`price_${cur}`]);
+    out[`price_${cur}`] = x.price;
+    out[`compare_${cur}`] = x.compare;
+  }
+  if (regular.plan) {
+    if (promo.instalment_first != null) out.instalment_first = promo.instalment_first;
+    if (promo.instalment_monthly != null) out.instalment_monthly = promo.instalment_monthly;
+  }
+  if (regular.options.length) {
+    const byKey = promo.options && typeof promo.options === 'object' ? promo.options : {};
+    out.price_options = regular.options.map((o) => {
+      const p = byKey[o.key] || {};
+      const k = promoted(o.price_krw, o.compare_krw, p.price_krw), u = promoted(o.price_usd, o.compare_usd, p.price_usd);
+      return { ...o, price_krw: k.price, compare_krw: k.compare, price_usd: u.price, compare_usd: u.compare };
+    });
+    // The product's own prices are the first option's (lists and checks read them).
+    out.price_krw = out.price_options[0].price_krw;
+    out.price_usd = out.price_options[0].price_usd;
+  }
+  return out;
+}
+
 // The product's pricing options (기본 / VIP…): [] when it is sold at its own price. Each one is
 // { key, label, note, price_krw, price_usd, compare_krw, compare_usd, tag } (checked by the admin).
 function priceOptions(product) {
@@ -263,4 +337,4 @@ function formatMoney(amount, currency) {
   return `${sign}₩${abs.toLocaleString('en-US')}`;
 }
 
-module.exports = { CURRENCIES, VAT_RATE, PricingError, vatSplit, vatRule, vatGroups, instalmentPlan, discountedPlan, saleState, priceOptions, optionOf, options, quote, addonChoices, priceIn, compareIn, billingDay, schedule, formatMoney };
+module.exports = { CURRENCIES, VAT_RATE, PricingError, vatSplit, vatRule, vatGroups, instalmentPlan, discountedPlan, saleState, promotionState, atTime, priceOptions, optionOf, options, quote, addonChoices, priceIn, compareIn, billingDay, schedule, formatMoney };

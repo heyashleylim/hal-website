@@ -1128,6 +1128,9 @@ def page(body, css, preview, nhidden):
                 if 'data-lv-carousel' in body else '') +
                ('<script src="/assets/js/lv-masonry.js" defer></script>\n' if 'data-lv-masonry' in body else '') +
                ('<link rel="stylesheet" href="/assets/css/sale.css">\n<script src="/assets/js/sale.js" defer></script>\n' if 'data-sale=' in body else '') +
+               # A price section linked to a Shop product (shop-price.js; its countdown uses sale.css).
+               ('<link rel="stylesheet" href="/assets/css/sale.css">\n' if 'data-shop="countdown"' in body and 'data-sale=' not in body else '') +
+               ('<script src="/assets/js/shop-price.js" defer></script>\n' if 'data-shop-product=' in body else '') +
                ('<link rel="stylesheet" href="/assets/css/lifeartist.css">\n' if 'class="la-' in body else '') +
                ('<script src="/assets/js/anchors.js" defer></script>\n' if 'href="#' in body else ''), fl,
                meta['path'].replace('/p/', '/'), base, pcss, css, banner, body, tabs_js))

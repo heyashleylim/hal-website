@@ -38,9 +38,10 @@ function offers(product, providers = ['ciderpay', 'paypal'], { instalments = fal
     .map((o) => ({ ...pricing.quote(product, o), provider: providerFor(o.currency) }));
 }
 
-async function productBySlug(slug) {
+// The product as sold right now: with its promotion's prices while one runs (pricing.atTime).
+async function productBySlug(slug, now = new Date()) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(String(slug || ''))) return null;
-  return db.one('SELECT * FROM shop_products WHERE slug = $1', [slug]);
+  return pricing.atTime(await db.one('SELECT * FROM shop_products WHERE slug = $1', [slug]), now);
 }
 
 // The add-ons `product`'s checkout offers in `currency` right now (pricing.addonChoices), read from the database.
@@ -48,7 +49,7 @@ async function addonChoices(product, currency, now = new Date()) {
   const ids = [...new Set(product.addon_ids || [])];
   if (!ids.length) return [];
   const rows = await db.query('SELECT * FROM shop_products WHERE id = ANY($1::int[])', [ids]);
-  return pricing.addonChoices(product, rows, currency, now);
+  return pricing.addonChoices(product, rows.map((r) => pricing.atTime(r, now)), currency, now);
 }
 
 // The add-on ids a checkout form asked for: fields named addon_<id> that are ticked (at most 10).

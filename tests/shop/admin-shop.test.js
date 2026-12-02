@@ -120,3 +120,28 @@ test('order statuses in the admin match the database', () => {
   const inDb = /status\s+text NOT NULL DEFAULT 'created' CHECK \(status IN\s*\(([^)]+)\)/.exec(sql)[1].match(/'[a-z_]+'/g).map((s) => s.slice(1, -1));
   assert.deepEqual(orders.STATUSES, inDb);
 });
+
+test('promotion: dates and prices → stored columns; none when empty', () => {
+  const none = products.productInput(nsmb);
+  assert.deepEqual([none.promo_starts_at, none.promo_ends_at, none.promo], [null, null, {}]);
+  const p = products.productInput({ ...nsmb, promo_starts_at: '2026-12-02T00:00', promo_ends_at: '2026-12-06T23:59',
+    promo: { label: '얼리버드', price_krw: '2190000', price_usd: '', instalment_first: '800000', instalment_monthly: '800000' } });
+  assert.equal(p.promo_starts_at, '2026-12-01T15:00:00.000Z');
+  assert.equal(p.promo_ends_at, '2026-12-06T14:59:00.000Z');
+  assert.deepEqual(p.promo, { label: '얼리버드', price_krw: 2190000, instalment_first: 800000, instalment_monthly: 800000 });
+});
+
+test('promotion: refused when incomplete or impossible', () => {
+  const at = { promo_starts_at: '2026-12-02T00:00', promo_ends_at: '2026-12-06T23:59' };
+  assert.throws(() => products.productInput({ ...nsmb, promo_starts_at: '2026-12-02T00:00', promo: { price_krw: '2190000' } }), /start and an end/);
+  assert.throws(() => products.productInput({ ...nsmb, ...at, promo: {} }), /no price/);
+  assert.throws(() => products.productInput({ ...nsmb, promo_starts_at: '2026-12-06T00:00', promo_ends_at: '2026-12-02T00:00', promo: { price_krw: '2190000' } }), /end after/);
+  assert.throws(() => products.productInput({ ...nsmb, price_usd: '', ...at, promo: { price_usd: '1999' } }), /no USD price/);
+  assert.throws(() => products.productInput({ ...nsmb, instalment_first: '', instalment_monthly: '', instalment_count: '', ...at, promo: { instalment_first: '500000' } }), /no instalment plan/);
+});
+
+test('promotion with pricing options: read from each option row, kept by key', () => {
+  const p = products.productInput({ ...nsmb, instalment_first: '', instalment_monthly: '', instalment_count: '', promo_starts_at: '2026-12-02T00:00', promo_ends_at: '2026-12-06T23:59',
+    price_options: [{ key: 'basic', label: '기본', price_krw: '2690000', price_usd: '2299', promo_price_krw: '2190000' }, { key: 'vip', label: 'VIP', price_krw: '3500000', price_usd: '2999' }] });
+  assert.deepEqual(p.promo, { options: { basic: { price_krw: 2190000, price_usd: null } } });
+});

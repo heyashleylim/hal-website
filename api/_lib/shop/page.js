@@ -168,6 +168,14 @@ function priceIn(amounts, compares, current, labels) {
   }).join('');
 }
 
+// '12월 6일(일) 23:59' in Seoul time: the last minute of a promotion (it ends at 00:00 the next day → 23:59).
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+function seoulWhen(iso) {
+  const d = new Date(new Date(iso).getTime() - 1000 + 9 * 3600 * 1000);
+  const hh = String(d.getUTCHours()).padStart(2, '0'), mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${WEEKDAYS[d.getUTCDay()]}) ${hh}:${mm}`;
+}
+
 // What's included: entries are { title, text } (a short title and its paragraph); older products have plain lines.
 function includedOf(c) {
   return (Array.isArray(c.included) ? c.included : [])
@@ -371,6 +379,9 @@ function checkoutPage({ product, offers, currency, addons = {}, values = {}, err
   const discount = offNow != null ? offNow : 0;
   const now = pricing.quote(product, { currency, plan: offer.plan, option: optionKey || null, addons: chosen.map((x) => x.product), discount });
   const payLabel = copy.pay(money(now.dueToday));
+  // A promotion running now (pricing.atTime): its name and end under the title, the regular prices crossed out.
+  const promoOn = Boolean(product.promotion && product.promotion.state === 'active');
+  const compares = Object.fromEntries(currencies.map((cur) => [cur, pricing.compareIn(product, cur)]));
   const vatText = (vat) => (vat > 0 ? copy.summary.vat(money(vat)) : '');
 
   const me = `<div class="co-fields">
@@ -432,10 +443,10 @@ function checkoutPage({ product, offers, currency, addons = {}, values = {}, err
     planBox = `<fieldset class="co-plans" data-cur="KRW"${currency === 'KRW' ? '' : ' hidden'}>
         <legend class="co-plans__title">${esc(pc.title)}</legend>
         <div class="co-choices">
-        ${choice({ name: 'plan', value: 'full', id: 'co-plan-full', checked: !planMode, title: esc(pc.full), price: `<strong data-plan-full>${esc(pricing.formatMoney(fullPrice.total - fullOff, 'KRW'))}</strong>` })}
+        ${choice({ name: 'plan', value: 'full', id: 'co-plan-full', checked: !planMode, title: esc(pc.full), price: `${compares.KRW != null && compares.KRW > fullPrice.total ? `<s><span class="sr-only">${esc(copy.promo.regular)} </span>${esc(pricing.formatMoney(compares.KRW, 'KRW'))}</s> ` : ''}<strong data-plan-full>${esc(pricing.formatMoney(fullPrice.total - fullOff, 'KRW'))}</strong>` })}
         ${choice({ name: 'plan', value: 'instalment', id: 'co-plan-instalment', checked: planMode, title: esc(pc.instalment),
     price: `<strong data-plan-first>${esc(pc.todayPrice(pricing.formatMoney(t.first, 'KRW')))}</strong>`,
-    note: `<span data-plan-note>${esc(pc.choiceNote(billDay, pricing.formatMoney(t.monthly, 'KRW'), t.count, pricing.formatMoney(planNow.total, 'KRW')))}</span>` })}
+    note: `<span data-plan-note>${esc(pc.choiceNote(billDay, pricing.formatMoney(t.monthly, 'KRW'), t.count, pricing.formatMoney(planNow.total, 'KRW')))}</span>${promoOn && product.regular && product.regular.plan && product.regular.plan.total > instalmentOffer.total ? ` <s class="co-choice__was"><span class="sr-only">${esc(copy.promo.regular)} </span>${esc(pricing.formatMoney(product.regular.plan.total, 'KRW'))}</s>` : ''}` })}
         </div>
         <p class="co-plan-note" data-plan-only${planMode ? '' : ' hidden'}>${esc(pc.note)}</p>
       </fieldset>`;
@@ -465,7 +476,10 @@ function checkoutPage({ product, offers, currency, addons = {}, values = {}, err
     couponTexts: { applied: copy.coupon.applied('{code}'), line: copy.coupon.line('{code}'), notHere: copy.coupon.notHere, apply: copy.coupon.apply, applying: copy.coupon.applying },
   };
 
-  const summaryRows = `<div class="co-order__row"><dt data-main-name>${esc(now.items[0].name)}</dt><dd data-main-amount>${esc(money(now.items[0].amount + now.discount))}</dd></div>
+  const mainWas = !opts.length && currencies.some((cur) => compares[cur] != null && compares[cur] > pricing.priceIn(product, cur))
+    ? `<s class="co-order__was" data-full-only${planMode ? ' hidden' : ''}>${currencies.filter((cur) => compares[cur] != null && compares[cur] > pricing.priceIn(product, cur))
+      .map((cur) => `<span data-cur="${cur}"${cur === currency ? '' : ' hidden'}><span class="sr-only">${esc(copy.promo.regular)} </span>${esc(pricing.formatMoney(compares[cur], cur))}</span>`).join('')}</s> ` : '';
+  const summaryRows = `<div class="co-order__row"><dt data-main-name>${esc(now.items[0].name)}</dt><dd>${mainWas}<span data-main-amount>${esc(money(now.items[0].amount + now.discount))}</span></dd></div>
           <div class="co-order__row co-order__row--discount" data-discount-row${now.discount ? '' : ' hidden'}><dt data-discount-name>${esc(applied ? copy.coupon.line(applied.code) : '')}</dt><dd data-discount>${esc(now.discount ? money(-now.discount) : '')}</dd></div>
           ${addonList.map((x) => `<div class="co-order__row co-order__row--addon" data-line="${esc(x.product.id)}"${chosen.includes(x) ? '' : ' hidden'}>
             <dt>${esc(x.product.name)}<button class="co-order__remove" type="button" data-remove="${esc(x.product.id)}" hidden aria-label="${esc(copy.addons.removeLabel(x.product.name))}">${CROSS}<span aria-hidden="true">${esc(copy.addons.remove)}</span></button></dt>
@@ -481,6 +495,7 @@ function checkoutPage({ product, offers, currency, addons = {}, values = {}, err
   <header class="co-head">
     <h1 class="co-title">${esc(product.name)}</h1>
     ${c.summary ? `<p class="co-sub">${esc(c.summary)}</p>` : ''}
+    ${promoOn ? `<p class="co-promo"><span class="co-promo__label">${esc(product.promotion.label || copy.promo.label)}</span> <span>${esc(copy.promo.until(seoulWhen(product.promotion.ends_at)))}</span></p>` : ''}
   </header>
   <form class="co-form" id="co-form" method="post" action="/api/shop?action=order" novalidate data-currency="${esc(currency)}">
       <p class="co-problem" id="co-problem" role="alert"${problem ? '' : ' hidden'}>${esc(problem ? copy.problems[problem] || copy.problems.server : '')}</p>

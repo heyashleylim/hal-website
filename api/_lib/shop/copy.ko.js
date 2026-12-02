@@ -53,6 +53,9 @@ const copy = {
   // Pricing options (기본 / VIP…): names, prices and notes come from the product in the admin.
   options: { regular: '정가', price: '판매가' },
 
+  // A promotion running on the product (its name comes from the admin; this is the fallback and the end date).
+  promo: { label: '특가', until: (when) => `${when}까지`, regular: '정가', price: '특가' },
+
   // Default consent line: the wording already published on the WooCommerce checkout (2026-11-10).
   consent: '구매를 진행하면 <a href="/terms-and-conditions" target="_blank" rel="noopener">이용 약관</a> 및 <a href="/privacy-policy" target="_blank" rel="noopener">개인정보 보호정책</a>에 동의하는 것입니다',
 

@@ -386,6 +386,8 @@
     if (addonsBox) addonsBox.hidden = Boolean(P);
     if (P) ADDONS.forEach(function (a) { var b = addonBox(a.id); if (b) b.checked = false; });
     Array.prototype.forEach.call(form.querySelectorAll('[data-plan-row], [data-plan-only]'), function (x) { x.hidden = !P; });
+    // The regular price crossed out next to the product (a promotion) is for paying in full only.
+    Array.prototype.forEach.call(form.querySelectorAll('[data-full-only]'), function (x) { x.hidden = Boolean(P); });
     if (input('shown_plan')) input('shown_plan').value = plan;
     var m = main(), chosen = chosenAddons(), off = discountNow() || 0;
     if (P) m.amount = data.instalments.total;

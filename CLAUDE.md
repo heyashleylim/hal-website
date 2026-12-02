@@ -23,7 +23,7 @@ hal-website/
 ├── api/shop*.js           ← checkout: shop-page.js (pages), shop.js (order API), shop-callback.js (CiderPay / PayPal notices)
 ├── api/_lib/shop/         ← shop rules (pricing, ledger, orders, flow, pay/ciderpay, pay/paypal, sync, copy.ko…); admin actions in api/_lib/admin/shop-*.js (docs/commerce-plan.md)
 ├── api/_lib/emails/       ← Emails section: score.js (performance score, pure), ac-sync.js (copies AC's emails and stats), translate.js (saved English translations); admin actions in api/_lib/admin/emails.js
-├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans, 024 address per product), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), snippet removal (022), strategy (023), applied with `npm run db:migrate`
+├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans, 024 address per product, 025 promotions), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), snippet removal (022), strategy (023), applied with `npm run db:migrate`
 ├── tests/                 ← `npm test` (node:test, no extra packages)
 ├── package.json           ← API function dependencies only
 ├── middleware.js          ← login pages for /preview/* (PREVIEW_USER / PREVIEW_PASSWORD) and /admin/* (ADMIN_USER / ADMIN_PASSWORD)
@@ -288,6 +288,21 @@ links still go to WordPress until go-live (phase 5).
   (`option_unavailable` otherwise). The order keeps `{ key, label, tag }` in `shop_orders.price_option`, its main item
   is named "product · option", and the option's tag is added in AC with the product's. Not with instalment plans yet:
   they join the same picker in phase 3.
+- **Promotions** (Alex, 2026-12-02; migration 025, plan section 20): per product `promo_starts_at`, `promo_ends_at`
+  and `promo` (`{ label, price_krw, price_usd, instalment_first, instalment_monthly, options: { key: { price_krw,
+  price_usd } } }`, an empty price keeps the regular one). In between, `pricing.atTime(product, now)` gives the product
+  as sold (promotion prices, the regular price as the crossed-out `compare_*`); `orders.productBySlug`, add-ons, manual
+  orders and the admin's price check read products through it. Orders keep their amounts (a plan sold during a
+  promotion keeps them). Not the same as `sale_starts_at/ends_at` (when the product can be bought at all). Admin:
+  Products → "Promotion" (an end at 00:00 = the day before was the last day).
+- **Sales pages linked to a product**: `GET /api/shop?action=product&slug=…` (`api/_lib/shop/public-price.js`, pure;
+  CDN 30 s; draft/add-on-only 404; a promotion not started shows its start only, never its prices) is read by
+  `site/assets/js/shop-price.js`: a section with `data-shop-product="<slug>"` and `data-shop="price|compare|saving|
+  plan-first|plan-monthly|plan-payments|plan-total|plan-compare|plan-saving|ends|countdown"`, `data-shop-show="promo|
+  no-promo|open|plan"`, `data-shop-href="full|instalment"` (markup documented at the top of the script). The HTML keeps
+  the prices it was written with (no JS, or the request fails); the script switches at the promotion's end by itself.
+  gen.py adds the script when a page has `data-shop-product=`. /lifeartist's price section is linked to `lifeartist`
+  (product created by `tools/shop/lifeartist-product.js [--preview]`, as a Draft).
 - **Reports** (phase 4, plan section 15): `/admin/shop/reports`, read from `shop_ledger` only. Rules in
   `api/_lib/shop/reports.js` (pure, tested), actions `shop-report`, `shop-report-csv`, `shop-fx-set` in
   `api/_lib/admin/shop-reports.js`. Periods are Seoul dates. USD exchange rates are typed in the admin per Seoul day
@@ -497,7 +512,7 @@ Sales pages keep cohort-specific values in one place: the `data-state` and `data
 
 **Timed sales on generated pages (e.g. /eft):** `"sale"` in `tools/rebuild/overrides.json` sets the deadline (KST), the texts that disappear at the deadline, the price that changes and where the countdown goes. `site/assets/js/sale.js` shows the countdown and switches the page in the browser at the deadline (test with `?sale-now=2026-10-17T00:00:00%2B09:00`); `.github/workflows/sale-end.yml` then runs `tools/rebuild/sale_end.py` just after it and pushes the regular version, so the HTML itself changes too. The WooCommerce price is scheduled in WordPress (product → Sale price → Schedule), with the same end date and the WordPress timezone set to Seoul. For a new sale: update `"sale"`, regenerate the page, and change the cron line in the workflow (UTC).
 
-**Price section on /lifeartist (Ashley, 2026-12-02, Notion "LA Sales Page"):** `replace_section` in `overrides.json` → `tools/rebuild/partials/lifeartist-pricing.html` (styles in `assets/css/lifeartist.css`): "내성만방 수강생만을 위한 사전 오픈", the included list, two plan cards (일시불: regular ₩2,190,000 crossed out, ₩1,690,000 until 2026-12-06 23:59:59 KST; 3회 분할: ₩590,000 × 3, 총 ₩1,770,000), the refund box, three graduate quotes and a "라이프 아티스트 합류하기" button back to the cards. At the deadline sale.js (and the `sale-end.yml` cron, in the HTML) drops the countdown, both discount badges and the crossed-out prices and sets 일시불 to ₩2,190,000. The payment links go in `values` (`pif_link`, `instalment_link`); while empty, the buttons open an email to hello@ashleylim.com (and the "secure payment" line is hidden). Regenerate after changing them (`python3 tools/rebuild/gen.py lifeartist2026`).
+**Price section on /lifeartist (Ashley, 2026-12-02, Notion "LA Sales Page"):** `replace_section` in `overrides.json` → `tools/rebuild/partials/lifeartist-pricing.html` (styles in `assets/css/lifeartist.css`): "내성만방 수강생만을 위한 사전 오픈", the included list, two plan cards (일시불: regular ₩2,190,000 crossed out, ₩1,690,000 until 2026-12-06 23:59:59 KST; 3회 분할: ₩590,000 × 3, 총 ₩1,770,000), the refund box, three graduate quotes and a "라이프 아티스트 합류하기" button back to the cards. **Since 2026-12-02 its prices, countdown and early-bird end come from the Shop product `lifeartist` (shop-price.js, see Shop → Promotions), not sale.js / sale-end.yml**: change them in the admin. The numbers in the HTML are the no-JavaScript fallback. The payment links in `values` (`pif_link`, `instalment_link`) are used as written (e.g. WooCommerce); while the product is open on the new checkout, shop-price.js points the buttons to it instead (the plan only while the shop sells plans). While both are empty and the product isn't open, the buttons open an email to hello@ashleylim.com. Regenerate after changing them (`python3 tools/rebuild/gen.py lifeartist2026`).
 
 **New cohort checklist:** deadline, prices, payment links, refund-request date (guarantee section and FAQ), live-session count/day, waitlist form endpoint, `og:` image, footer year.
 

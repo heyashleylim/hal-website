@@ -141,6 +141,50 @@ function priceOptionsInput(value) {
   return out;
 }
 
+/*
+ * The promotion (Alex, 2026-12-02): a start and an end (Seoul time, both or neither) and the prices that apply
+ * in between; an empty price keeps the regular one. `p` = the product's checked columns (prices, plan, options).
+ * → { promo_starts_at, promo_ends_at, promo }. Pure: tested in tests/shop/admin-shop.test.js.
+ */
+function promoInput(input, p) {
+  const raw = input.promo && typeof input.promo === 'object' ? input.promo : {};
+  const promo_starts_at = seoulTime(input.promo_starts_at, 'Promotion start');
+  const promo_ends_at = seoulTime(input.promo_ends_at, 'Promotion end');
+  const promo = { label: text(raw.label, { max: 40, label: 'Promotion name' }) };
+  const options = p.price_options || [];
+  if (!options.length) {
+    promo.price_krw = won(raw.price_krw, 'Promotion KRW price');
+    promo.price_usd = cents(raw.price_usd, 'Promotion USD price');
+    if (promo.price_krw != null && p.price_krw == null) throw userError('Promotion KRW price: the product has no KRW price');
+    if (promo.price_usd != null && p.price_usd == null) throw userError('Promotion USD price: the product has no USD price');
+  } else {
+    // By option key, or (the admin form) as promo_price_krw / promo_price_usd on each option row, in order: a new
+    // option only gets its key when saved.
+    const by = raw.options && typeof raw.options === 'object' ? raw.options : {};
+    const rows = Array.isArray(input.price_options) ? input.price_options.filter((x) => x && typeof x === 'object') : [];
+    promo.options = {};
+    for (const [i, o] of options.entries()) {
+      const row = rows[i] || {};
+      const x = by[o.key] || { price_krw: row.promo_price_krw, price_usd: row.promo_price_usd };
+      const krw = won(x.price_krw, `Promotion price of “${o.label}” (KRW)`), usd = cents(x.price_usd, `Promotion price of “${o.label}” (USD)`);
+      if (krw != null && o.price_krw == null) throw userError(`Promotion price of “${o.label}”: the option has no KRW price`);
+      if (usd != null && o.price_usd == null) throw userError(`Promotion price of “${o.label}”: the option has no USD price`);
+      if (krw != null || usd != null) promo.options[o.key] = { price_krw: krw, price_usd: usd };
+    }
+  }
+  promo.instalment_first = won(raw.instalment_first, 'Promotion first payment');
+  promo.instalment_monthly = won(raw.instalment_monthly, 'Promotion monthly payment');
+  if ((promo.instalment_first != null || promo.instalment_monthly != null) && p.instalment_count == null) throw userError('Promotion instalments: the product has no instalment plan');
+  for (const k of Object.keys(promo)) if (promo[k] == null || (k === 'options' && !Object.keys(promo.options).length)) delete promo[k];
+  if (!promo.label) delete promo.label;
+  const priced = ['price_krw', 'price_usd', 'instalment_first', 'instalment_monthly', 'options'].some((k) => promo[k] != null);
+  if (!priced && !promo_starts_at && !promo_ends_at) return { promo_starts_at: null, promo_ends_at: null, promo: {} };
+  if (!promo_starts_at || !promo_ends_at) throw userError('The promotion needs a start and an end (or leave its dates and prices empty for none)');
+  if (promo_starts_at >= promo_ends_at) throw userError('The promotion must end after it starts');
+  if (!priced) throw userError('The promotion has dates but no price: give at least one promotion price, or clear its dates');
+  return { promo_starts_at, promo_ends_at, promo };
+}
+
 // Checks what the product form sends and returns the columns to store. Pure: tested in tests/shop/admin-shop.test.js.
 function productInput(input) {
   const name = text(input.name, { max: 120, required: true, label: 'Name' });
@@ -217,7 +261,8 @@ function productInput(input) {
     reward_usd = cents(input.reward_usd, 'Referral reward (USD)');
     if (reward_krw == null && reward_usd == null) throw userError('Give the referral reward in won, in dollars, or both (or choose no reward)');
   }
-  return { name, slug, status, sale_starts_at, sale_ends_at, price_krw, price_usd, instalment_first, instalment_monthly, instalment_count, usd_vat, purchase_tag, extra_tags, legacy_ids, content, addon_ids, addon_only, ask_address, compare_krw, compare_usd, price_options, reward_kind, reward_percent, reward_krw, reward_usd };
+  const promotion = promoInput(input, { price_krw, price_usd, instalment_count, price_options });
+  return { name, slug, status, sale_starts_at, sale_ends_at, price_krw, price_usd, instalment_first, instalment_monthly, instalment_count, usd_vat, purchase_tag, extra_tags, legacy_ids, content, addon_ids, addon_only, ask_address, compare_krw, compare_usd, price_options, reward_kind, reward_percent, reward_krw, reward_usd, ...promotion };
 }
 
 // Every way the product can be bought, priced: [{ currency, plan, option, total, dueToday, vat, payments, label }]
@@ -242,6 +287,16 @@ function warnings(product, all = []) {
     if (o.compare_krw != null && o.price_krw != null && o.compare_krw <= o.price_krw) out.push(`Option “${o.label}”: the regular KRW price is not higher than its price, so it is not shown.`);
     if (o.compare_usd != null && o.price_usd != null && o.compare_usd <= o.price_usd) out.push(`Option “${o.label}”: the regular USD price is not higher than its price, so it is not shown.`);
   }
+  // The promotion (pricing.atTime): a price that isn't lower is ignored; a plan dearer than paying in full.
+  const promo = product.promo && typeof product.promo === 'object' ? product.promo : {};
+  const pstate = pricing.promotionState(product).state;
+  if (pstate !== 'none' && pstate !== 'ended') {
+    if (promo.price_krw != null && product.price_krw != null && promo.price_krw >= product.price_krw) out.push('The promotion KRW price is not lower than the price, so it is ignored.');
+    if (promo.price_usd != null && product.price_usd != null && promo.price_usd >= product.price_usd) out.push('The promotion USD price is not lower than the price, so it is ignored.');
+    const during = pricing.atTime(product, new Date(product.promo_starts_at));
+    const plan = pricing.instalmentPlan(during);
+    if (plan && during.price_krw != null && plan.total < during.price_krw) out.push('During the promotion, the instalment plan adds up to less than paying in full.');
+  }
   // Add-ons that the checkout would leave out right now (pass the other products as `all`).
   for (const id of product.addon_ids || []) {
     const a = all.find((x) => x.id === id);
@@ -254,13 +309,14 @@ function warnings(product, all = []) {
   return out;
 }
 
+// `options` are priced as the checkout prices them right now (with the promotion while it runs).
 function shape(row, now, all = []) {
-  return { ...row, sale: pricing.saleState(row, now), options: priced(row), warnings: warnings(row, all) };
+  return { ...row, sale: pricing.saleState(row, now), promotion: pricing.promotionState(row, now), options: priced(pricing.atTime(row, now)), warnings: warnings(row, all) };
 }
 
-const COLUMNS = ['name', 'slug', 'status', 'sale_starts_at', 'sale_ends_at', 'price_krw', 'price_usd', 'instalment_first', 'instalment_monthly', 'instalment_count', 'usd_vat', 'purchase_tag', 'extra_tags', 'legacy_ids', 'content', 'addon_ids', 'addon_only', 'ask_address', 'compare_krw', 'compare_usd', 'price_options', 'reward_kind', 'reward_percent', 'reward_krw', 'reward_usd'];
-const CAST = { extra_tags: '::text[]', legacy_ids: '::int[]', addon_ids: '::int[]', addon_only: '::boolean', ask_address: '::boolean', content: '::jsonb', price_options: '::jsonb', sale_starts_at: '::timestamptz', sale_ends_at: '::timestamptz' };
-const JSON_COLUMNS = new Set(['content', 'price_options']);
+const COLUMNS = ['name', 'slug', 'status', 'sale_starts_at', 'sale_ends_at', 'price_krw', 'price_usd', 'instalment_first', 'instalment_monthly', 'instalment_count', 'usd_vat', 'purchase_tag', 'extra_tags', 'legacy_ids', 'content', 'addon_ids', 'addon_only', 'ask_address', 'compare_krw', 'compare_usd', 'price_options', 'reward_kind', 'reward_percent', 'reward_krw', 'reward_usd', 'promo_starts_at', 'promo_ends_at', 'promo'];
+const CAST = { promo: '::jsonb', promo_starts_at: '::timestamptz', promo_ends_at: '::timestamptz', extra_tags: '::text[]', legacy_ids: '::int[]', addon_ids: '::int[]', addon_only: '::boolean', ask_address: '::boolean', content: '::jsonb', price_options: '::jsonb', sale_starts_at: '::timestamptz', sale_ends_at: '::timestamptz' };
+const JSON_COLUMNS = new Set(['content', 'price_options', 'promo']);
 
 async function getProduct(id) {
   const row = await db.one('SELECT * FROM shop_products WHERE id = $1', [id]);
@@ -334,13 +390,15 @@ const actions = {
   // The price of one purchase, exactly as the checkout will compute it, with the dates of an instalment plan started today.
   async 'shop-quote'(input) {
     const slug = text(input.slug, { max: 60, required: true, label: 'product' });
-    const product = await db.one('SELECT * FROM shop_products WHERE slug = $1', [slug]);
+    // Priced as the checkout prices it now: with the promotion while it runs.
+    const product = pricing.atTime(await db.one('SELECT * FROM shop_products WHERE slug = $1', [slug]));
     if (!product) throw userError('product not found', 404);
     const q = pricing.quote(product, { currency: String(input.currency || 'KRW').toUpperCase(), plan: String(input.plan || 'full'), option: input.option ? String(input.option) : null });
     const dates = pricing.schedule(ledger.seoul(new Date()).date, q.payments.length);
     return {
       product: { slug: product.slug, name: product.name },
       sale: pricing.saleState(product),
+      promotion: product.promotion,
       quote: {
         ...q,
         payments: q.payments.map((pay, i) => ({ ...pay, due: dates[i], label: pricing.formatMoney(pay.amount, q.currency) })),
@@ -389,4 +447,4 @@ const actions = {
 
 const writes = ['shop-product-save', 'shop-product-delete', 'shop-settings-save'];
 
-module.exports = { section: 'shop', actions, writes, productInput, priceOptionsInput, included, settingsInput, cents, seoulTime, warnings, testimonials };
+module.exports = { section: 'shop', actions, writes, productInput, promoInput, priceOptionsInput, included, settingsInput, cents, seoulTime, warnings, testimonials };

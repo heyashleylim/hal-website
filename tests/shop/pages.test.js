@@ -76,7 +76,7 @@ test('checkout page: the product, the price and a form that works without JavaSc
   assert.deepEqual(data.options, [{ key: '', label: '', KRW: 2690000, USD: 229900 }]);
   assert.deepEqual(data.vatRule, { KRW: 'taxable', USD: 'taxable' });
   // The order's lines that checkout.js keeps up to date when the method changes.
-  assert.ok(html.includes('<dd data-main-amount>₩2,690,000</dd>') && html.includes('<strong data-total>₩2,690,000</strong>'));
+  assert.ok(html.includes('<span data-main-amount>₩2,690,000</span>') && html.includes('<strong data-total>₩2,690,000</strong>'));
 });
 
 test('beside the form: what you get, the guarantee and reviews, only when the product has them', () => {
@@ -311,4 +311,20 @@ test('checkout page without the address: no 주소 step, the steps numbered 1, 2
   const opts = { ...product, ask_address: false, price_options: [
     { key: 'a', label: '기본', price_krw: 2690000, price_usd: 229900 }, { key: 'b', label: 'VIP', price_krw: 3690000, price_usd: 299900 }] };
   assert.deepEqual(steps(page.checkoutPage({ product: opts, offers: orders.offers(opts), currency: 'KRW' })), [`1 ${copy.sections.me}`, `2 ${copy.sections.option}`, `3 ${copy.sections.method}`]);
+});
+
+test('checkout page during a promotion: its name and end, the regular price crossed out, the order at the promotion price', () => {
+  const pricing = require('../../api/_lib/shop/pricing.js');
+  const promoted = pricing.atTime({ ...product, promo_starts_at: '2026-12-01T00:00:00+09:00', promo_ends_at: '2026-12-07T00:00:00+09:00', promo: { label: '얼리버드 특가', price_krw: 2190000 } }, new Date('2026-12-03T00:00:00+09:00'));
+  const html = page.checkoutPage({ product: promoted, offers: orders.offers(promoted, undefined, { instalments: true }), currency: 'KRW' });
+  assert.match(html, /<span class="co-promo__label">얼리버드 특가<\/span> <span>12월 6일\(일\) 23:59까지<\/span>/);
+  assert.ok(html.includes('<span data-main-amount>₩2,190,000</span>'));
+  assert.match(html, /<s class="co-order__was" data-full-only><span data-cur="KRW"><span class="sr-only">정가 <\/span>₩2,690,000<\/span>/);
+  // 일시불 shows the regular price crossed out; the plan is unchanged.
+  assert.match(html, /<s><span class="sr-only">정가 <\/span>₩2,690,000<\/s> <strong data-plan-full>₩2,190,000<\/strong>/);
+  // After it ends: no promotion anywhere.
+  const after = pricing.atTime({ ...product, promo_starts_at: '2026-12-01T00:00:00+09:00', promo_ends_at: '2026-12-02T00:00:00+09:00', promo: { price_krw: 2190000 } });
+  const html2 = page.checkoutPage({ product: after, offers: orders.offers(after), currency: 'KRW' });
+  assert.ok(!html2.includes('co-promo') && !html2.includes('co-order__was'));
+  assert.ok(html2.includes('<span data-main-amount>₩2,690,000</span>'));
 });

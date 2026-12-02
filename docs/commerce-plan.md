@@ -1104,3 +1104,32 @@ tag is removed (they bought).
 Not done: `ORDER_PAID_TOTAL` is written at the purchase; for an instalment plan, `INSTALMENT_REMAINING` follows the
 payments. `referral_reward_paid` waits for payouts (O2).
 
+---
+
+## 20. Promotions and sales pages linked to a product (2026-12-02)
+
+Alex: "for a given product, a promotion with a start and an end date: at the start the page shows the new price and the
+crossed-out price; at the end it goes back. And a page's pricing section reads the product, so it follows the admin."
+
+- **Data** (migration 025): `promo_starts_at`, `promo_ends_at` (both or neither) and `promo` on `shop_products`. Admin:
+  Products → Promotion (name, start, end, a price per currency, the instalment amounts; per option for products with
+  pricing options). An empty promotion price keeps the regular one; the instalment count never changes.
+- **Rule** (`pricing.atTime`, tests in `tests/shop/promotions.test.js`): while it runs, the product sells at the
+  promotion prices and the regular price becomes the crossed-out one (or the product's own regular price when higher).
+  Everything that prices a sale reads products through it: the checkout and its order (`orders.productBySlug`),
+  add-ons, orders made by hand, the admin price check and list. An order keeps its amounts: one taken a minute before
+  the end and paid after is paid at the promotion price (like a coupon), and a plan sold during it keeps its monthly
+  amount. A coupon applies on top of the promotion price.
+- **Checkout**: the promotion's name and last minute under the title, the regular price crossed out next to the
+  product in the order and next to 일시불, and the regular plan total crossed out next to 분할 결제 when the plan is lower.
+- **Pages** (`public-price.js`, `shop-price.js`): see CLAUDE.md. A page switches at the end by itself (it knows the
+  regular prices while a promotion runs); at a start it asks again (cached 30 s), since a promotion's prices are never
+  published before it starts.
+- **/lifeartist** reads the product `lifeartist` (created by `tools/shop/lifeartist-product.js`, a Draft): ₩2,190,000,
+  promotion "얼리버드" ₩1,690,000 from 2026-12-02 00:00 to 2026-12-07 00:00 KST, plan ₩590,000 + 2 × ₩590,000, no
+  address asked, texts and reviews from the page. Its sale is no longer in `sale-end.yml`.
+- **To check before opening it**: the purchase tag (`purchased_lifeartist_2027`, guessed from cohort 1's
+  `purchased_lifeartist_2026`); after the early bird the plan (₩1,770,000) costs less than paying in full (₩2,190,000),
+  as on the page today; the page's refund promise (full refund until the first session) is longer than the shop's
+  14-day plan rule.
+
