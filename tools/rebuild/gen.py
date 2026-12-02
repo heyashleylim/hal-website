@@ -246,10 +246,19 @@ def apply_overrides():
       if any(isinstance(c, dict) and c['t'] != 'p' for c in box['c']):
           sys.exit('overrides.json: rewrite_text block around %s holds more than paragraphs' % rule['in'])
       raw = re.sub(r'<!--.*?-->\s*', '', open(os.path.join(HERE, 'partials', rule['partial']), encoding='utf-8').read(), flags=re.S)
-      paras = [re.sub(r'\s*\n\s*', '', m) for m in re.findall(r'<p>(.*?)</p>', raw, flags=re.S)]
-      if not paras: sys.exit('overrides.json: %s has no <p>' % rule['partial'])
-      out = []
-      for k, inner in enumerate(paras):
+      # Top-level blocks in order: a <p> takes a live paragraph's place; anything else (e.g. an <h2> title) is
+      # written as given.
+      blocks = [(m.group(1), re.sub(r'\s*\n\s*', '', m.group(3) if m.group(1) == 'p' else m.group(0)))
+                for m in re.finditer(r'<(p|h[1-6]|div|ul)(\s[^>]*)?>(.*?)</\1>', raw, flags=re.S)]
+      if not any(t == 'p' for t, _ in blocks): sys.exit('overrides.json: %s has no <p>' % rule['partial'])
+      out = []; k = -1
+      for t, inner in blocks:
+          if t != 'p':
+              rid = max(nodes) + 1
+              r = {'i': rid, 't': t, 'a': {}, 'c': [], 's': {}, 'raw': inner}
+              nodes[rid] = r; parent[rid] = box['i']; out.append(r)
+              continue
+          k += 1
           if k < len(ps): p = ps[k]
           else:
               src = ps[-1]; p = dict(src, i=max(nodes) + 1); nodes[p['i']] = p; parent[p['i']] = box['i']
@@ -1119,8 +1128,7 @@ def page(body, css, preview, nhidden):
                 if 'data-lv-carousel' in body else '') +
                ('<script src="/assets/js/lv-masonry.js" defer></script>\n' if 'data-lv-masonry' in body else '') +
                ('<link rel="stylesheet" href="/assets/css/sale.css">\n<script src="/assets/js/sale.js" defer></script>\n' if 'data-sale=' in body else '') +
-               ('<link rel="stylesheet" href="/assets/css/price-card.css">\n' if 'class="price-card' in body else '') +
-               ('<link rel="stylesheet" href="/assets/css/after-nsmb.css">\n' if 'class="after-nsmb' in body else '') +
+               ('<link rel="stylesheet" href="/assets/css/lifeartist.css">\n' if 'class="la-' in body else '') +
                ('<script src="/assets/js/anchors.js" defer></script>\n' if 'href="#' in body else ''), fl,
                meta['path'].replace('/p/', '/'), base, pcss, css, banner, body, tabs_js))
 

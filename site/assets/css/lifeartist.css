@@ -1,0 +1,143 @@
+/* /lifeartist sections written by hand (tools/rebuild/partials/lifeartist-*.html, Notion "LA Sales Page"):
+   "내성만방 이후", the identity title, "12주 동안, 이렇게 함께해요", results + reviews, "흔들려도", the price section and
+   the FAQ frame. Self-contained like footer.css: generated pages don't load brand.css, so its tokens are repeated here
+   (values from docs/DESIGN.md). Review cards follow the /nsmb testimonial cards (.t-card). */
+:root{
+  --la-accent:#DB4A2B; --la-accent-hover:#F16344; --la-rose:#C37568; --la-ink:#222222; --la-ink-2:#555555; --la-muted:#777777;
+  --la-line:#D7D7D7; --la-line-soft:#E5E5E5; --la-bg:#FFFDF7; --la-surface:#FFFFFF; --la-soft:#F4F2EE; --la-blush:#F9F2F2;
+  --la-star:#E8A030; --la-proof-bg:#EDF7EE; --la-proof-fg:#3A7A4A;
+  --la-head:"GmarketSans","Pretendard","Noto Sans KR",sans-serif; --la-body:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif
+}
+
+/* ---------- Section frame ---------- */
+.la-sec{padding:100px 20px;font-family:var(--la-body);color:var(--la-ink);word-break:keep-all;overflow-wrap:break-word}
+.la-sec *{box-sizing:border-box}
+.la-sec p{margin:0}
+.la-sec--cream{background:var(--la-bg)}
+.la-sec--soft{background:var(--la-soft)}
+.la-sec--blush{background:var(--la-blush)}
+.la-sec--white{background:var(--la-surface)}
+.la-in{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+.la-in--wide{max-width:1120px}
+.la-title{margin:0;font:500 32px/1.45 var(--la-head);text-align:center;color:var(--la-ink)}
+.la-subtitle{margin:16px 0 -16px;font:500 24px/1.45 var(--la-head);text-align:center;color:var(--la-ink)}
+.la-rule{display:block;width:40px;height:2px;margin:-24px auto 0;background:var(--la-rose)}
+.la-hl{font-style:normal;font-synthesis:none;color:var(--la-accent)}
+.la-sec .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- "내성만방 이후": diamond list, bridge, grey box ---------- */
+.la-list{list-style:none;margin:0;padding:0}
+.la-list li{position:relative;padding:18px 0 18px 36px;font-size:17px;line-height:1.6}
+.la-list li+li{border-top:1px solid var(--la-line)}
+.la-list li::before{content:"";position:absolute;left:4px;top:calc(18px + .8em - 6px);width:11px;height:11px;border:2px solid var(--la-rose);transform:rotate(45deg)}
+.la-bridge{text-align:center;font:500 20px/1.8 var(--la-body)}
+.la-bridge .la-hl{font-weight:700}
+.la-box{background:var(--la-soft);border-radius:30px;padding:44px 40px;text-align:center}
+.la-box__lead{font-size:18px;line-height:1.6;font-weight:500}
+.la-sec .la-box__note{margin-top:6px;font-size:15px;color:var(--la-muted)}
+.la-box__quote{margin:28px 0 0;padding:0}
+.la-box__quote p{font-size:17px;line-height:1.8}
+.la-box__quote footer{margin-top:12px;font-size:15px;color:var(--la-muted)}
+.la-sec .la-box__end{margin-top:32px;font:500 22px/1.6 var(--la-body)}
+.la-box__end .la-hl{font-weight:700}
+
+/* ---------- Review cards (/nsmb .t-card look) ---------- */
+.la-cards{display:flex;flex-direction:column;gap:20px}
+.la-card{background:var(--la-surface);border:1px solid var(--la-line);border-radius:30px;padding:32px;display:flex;flex-direction:column;gap:18px}
+.la-stars{color:var(--la-star);font-size:16px;line-height:1.4;letter-spacing:0;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple Symbols","Segoe UI Symbol",sans-serif}
+.la-tag{align-self:flex-start;background:var(--la-proof-bg);color:var(--la-proof-fg);font:700 14px/1.6 var(--la-body);padding:4px 14px;border-radius:30px}
+.la-card__body{font-size:16px;line-height:1.7}
+.la-card__then{padding-left:14px;border-left:2px solid var(--la-line);font-size:15px;line-height:1.7;color:var(--la-ink-2)}
+.la-by{color:var(--la-muted);font-size:15px}
+
+/* ---------- Identity title (inside the generated identity block) ---------- */
+.la-id-title{margin:0 0 28px;font:500 32px/1.45 var(--la-head);color:var(--la-ink)}
+
+/* ---------- "12주 동안, 이렇게 함께해요" ---------- */
+.la-stack{display:flex;flex-direction:column;gap:20px}
+.la-part{background:var(--la-surface);border-radius:30px;padding:40px;display:flex;flex-direction:column;gap:16px}
+.la-part__title{margin:0 0 4px;font:600 22px/1.45 var(--la-body);color:var(--la-ink)}
+.la-part p{font-size:16px;line-height:1.7}
+.la-part__quote{margin:8px 0 0;padding:16px 20px;background:var(--la-bg);border-left:3px solid var(--la-rose);border-radius:0 15px 15px 0}
+.la-part .la-part__quote p{font-size:15px;line-height:1.7;color:var(--la-ink-2)}
+
+/* ---------- Results text and quotes ---------- */
+.la-prose{display:flex;flex-direction:column;gap:24px;text-align:center}
+.la-prose p{font-size:17px;line-height:1.8}
+.la-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.la-quote{margin:0;padding:28px;background:var(--la-surface);border-radius:20px;display:flex;flex-direction:column;gap:14px}
+.la-quote p{font-size:16px;line-height:1.75}
+.la-quote footer{margin-top:auto;font-size:14px;color:var(--la-muted)}
+.la-jump{text-align:center}
+.la-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--la-ink-2);font-size:15px;text-decoration:none}
+.la-jump a:hover,.la-jump a:focus-visible{color:var(--la-accent)}
+.la-sec a:focus-visible{outline:3px solid var(--la-accent);outline-offset:3px;border-radius:6px}
+
+/* ---------- Price section ---------- */
+.la-price .la-in{gap:28px}
+.la-price__sub{margin-top:-16px;text-align:center;font:500 20px/1.5 var(--la-body);color:var(--la-accent)}
+.la-price__intro{text-align:center;font-size:17px;line-height:1.8;color:var(--la-ink-2)}
+.la-price__until{display:flex;flex-direction:column;align-items:center;gap:4px}
+.la-price__until > p{font:600 17px/1.5 var(--la-body);color:var(--la-accent)}
+.la-incl{width:100%;max-width:640px;margin:0 auto;padding:32px 36px;background:var(--la-bg);border-radius:20px}
+.la-incl__title{font:600 18px/1.5 var(--la-body);margin-bottom:14px}
+.la-incl__list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.la-incl__list li{position:relative;padding-left:26px;font-size:16px;line-height:1.6}
+.la-incl__list li::before{content:"";position:absolute;left:2px;top:calc(.8em - 5px);width:9px;height:9px;border:2px solid var(--la-rose);transform:rotate(45deg)}
+.la-plans{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%;max-width:880px;margin:12px auto 0}
+.la-plan{background:var(--la-surface);border:1px solid var(--la-line);border-radius:30px;padding:40px 36px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.la-plan__badge{display:inline-block;padding:5px 16px;border-radius:999px;background:var(--la-accent);color:#fff;font:700 15px/1.4 var(--la-body)}
+.la-plan .la-plan__name{margin-top:18px;font:600 20px/1.4 var(--la-body)}
+.la-plan .la-plan__was{margin-top:12px;font:400 18px/1.4 var(--la-head);color:#AAAAAA;text-decoration:line-through}
+.la-plan__price{font:500 44px/1.3 var(--la-head);color:var(--la-ink)}
+.la-plan__price small{font-size:20px;margin-left:4px}
+.la-plan__total{font-size:15px;color:var(--la-muted)}
+.la-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;margin-top:28px;padding:14px 24px;border-radius:15px;
+  background:var(--la-accent);color:#fff;font:700 18px/1.4 var(--la-body);text-decoration:none;transition:background-color .2s}
+.la-btn:hover,.la-btn:focus-visible{background:var(--la-accent-hover);color:#fff}
+.la-plan .la-plan__note{margin-top:14px;font-size:14px;line-height:1.6;color:var(--la-muted)}
+.la-refund{width:100%;max-width:880px;margin:0 auto;padding:28px;background:var(--la-bg);border:1px solid #EAD9D6;border-radius:20px;text-align:center}
+.la-refund p{font-size:17px;line-height:1.7;color:var(--la-ink-2)}
+.la-refund strong{color:var(--la-ink);font-weight:600}
+.la-price__notes{text-align:center;font-size:15px;line-height:1.8;color:var(--la-muted)}
+.la-price__notes a{color:var(--la-ink-2)}
+.la-voices{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:24px}
+.la-cta{text-align:center}
+.la-btn--cta{display:inline-flex;width:auto;min-width:300px;margin-top:0;border-radius:30px;font-size:20px}
+
+/* ---------- FAQ frame (accordion itself: faq.css) ---------- */
+.la-faq .la-in{gap:24px}
+.la-faq .faq{border-top:1px solid var(--la-line)}
+
+@media (max-width:1024px){
+  .la-voices{grid-template-columns:1fr}
+}
+@media (max-width:767px){
+  .la-sec{padding:64px 20px}
+  .la-in{gap:36px}
+  .la-title,.la-id-title{font-size:24px}
+  .la-subtitle{font-size:20px}
+  .la-rule{margin-top:-16px}
+  .la-list li{font-size:16px;padding:16px 0 16px 32px}
+  .la-list li::before{top:calc(16px + .8em - 6px)}
+  .la-card{padding:24px 20px}
+  .la-bridge{font-size:17px}
+  .la-box{padding:32px 20px}
+  .la-box__lead{font-size:16px}
+  .la-box__quote p{font-size:15px}
+  .la-sec .la-box__end{font-size:18px}
+  .la-part{padding:28px 20px}
+  .la-part__title{font-size:19px}
+  .la-prose p{font-size:16px}
+  .la-pair,.la-plans{grid-template-columns:1fr}
+  .la-quote{padding:24px 20px}
+  .la-price__sub{font-size:18px;margin-top:-12px}
+  .la-price__intro{font-size:15px}
+  .la-incl{padding:24px 20px}
+  .la-plan{padding:32px 20px}
+  .la-plan__price{font-size:36px}
+  .la-btn{font-size:17px;min-height:56px}
+  .la-btn--cta{min-width:0;width:100%}
+  .la-refund{padding:22px 18px}
+  .la-refund p{font-size:15px}
+}

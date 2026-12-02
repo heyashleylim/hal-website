@@ -31,13 +31,15 @@
     "keep_words": true,
     "path": "lifeartist",
     "tab_hover": {"border-color": "rgb(160, 160, 160)"},
-    "bottom_space": [{"after": "FAQ", "px": [100, 80, 60]}],
     "replace_text": [{"from": "\"라이프 아티스트\" 신청하기", "to": "라이프 아티스트 합류하기"}],
     "insert_section": [{"before": "착한 여자아이", "partial": "lifeartist-after-nsmb.html"}],
     "rewrite_text": [{"in": "12주 심화 프로그램입니다", "partial": "lifeartist-hero.html"},
       {"in": "착한 여자아이", "partial": "lifeartist-identity.html"}],
-    "replace_section": [{"anchor": "결제 플랜 선택하기:", "partial": "lifeartist-pricing.html",
-      "values": {"pif_link": "", "instalment_link": ""}}]
+    "replace_section": [{"anchor": "총 6번의 격주 라이브 세션", "partial": "lifeartist-program.html"},
+      {"anchor": "라이프 아티스트 안에서", "partial": "lifeartist-results.html"},
+      {"anchor": "결제 플랜 선택하기:", "partial": "lifeartist-pricing.html",
+      "values": {"pif_link": "", "instalment_link": ""}},
+      {"anchor": "내성만방과 어떻게 다른가요", "partial": "lifeartist-faq.html"}]
   },
   "privacy-policy": {
     "side_padding": 20,

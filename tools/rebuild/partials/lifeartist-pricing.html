@@ -1,39 +1,65 @@
-<!-- /lifeartist price box (Alex, 2026-11-25), built like the /eft one. Replaces the live page's plan picker
-     ("replace_section" in overrides.json). Styles: site/assets/css/price-card.css. Early bird: sale.js shows the
-     countdown and switches the price to ₩2,220,000 at the deadline; sale_end.py makes it permanent in the HTML
-     (.github/workflows/sale-end.yml). {{pif_link}} / {{instalment_link}}: the WooCommerce links, in overrides.json;
-     while empty, the buttons open an email to hello@ashleylim.com instead (Alex, 2026-11-25: buttons now, links later),
-     and the "secure payment" line stays hidden.
-     Copy: from the live /lifeartist page and the /eft price box, except the labels listed in the change summary. -->
-<section class="price-card-section" id="price" aria-labelledby="la-price-title">
-  <h2 class="price-card__title" id="la-price-title">결제 플랜 선택하기</h2>
-  <div class="price-card">
-    <p class="price-card__badge">BEST VALUE</p>
-    <p class="price-card__name">라이프 아티스트 · 일시불</p>
-    <p class="price-card__was" data-sale="hide"><span class="sr-only">정가 </span>₩2,220,000</p>
-    <p class="price-card__price" data-sale="price" data-sale-after="₩2,220,000">₩1,690,000</p>
-    <p class="price-card__until" data-sale="hide">12월 6일(일)까지 얼리버드 특별가</p>
-    <div class="sale-cd" data-sale="countdown" data-sale-deadline="2026-12-06T23:59:59+09:00" role="timer" aria-label="얼리버드 남은 시간" hidden><div class="sale-cd__t"><span class="sale-cd__u"><b data-u="d">00</b><small>일</small></span><span class="sale-cd__u"><b data-u="h">00</b><small>시간</small></span><span class="sale-cd__u"><b data-u="m">00</b><small>분</small></span><span class="sale-cd__u"><b data-u="s">00</b><small>초</small></span></div></div>
-    <p class="price-card__desc">내성만방에서 만난 배움과 지혜를 일상으로 가져가는 12주 심화 프로그램입니다.</p>
-    <ul class="price-card__list">
-      <li>총 6번의 격주 라이브 세션</li>
-      <li>세션 녹화본 1년간 제공</li>
-      <li>주 1회 텔레그램 보이스 Q&amp;A</li>
-      <li>1년간 열려 있는 페이스북 커뮤니티</li>
-    </ul>
-    <div class="price-card__steps">
-      <p><strong>📌 2기 시작: 2027년 6월 초</strong></p>
-      <p>✅ 신청 후 이메일을 꼭 확인해 주세요!</p>
+<!-- /lifeartist price section (Notion "LA Sales Page", <Price section>, 2026-12-02; layout from its draft image).
+     Replaces the live plan picker ("replace_section" in overrides.json). Styles: site/assets/css/lifeartist.css.
+     Early bird: sale.js shows the countdown and, at the deadline, drops the data-sale="hide" parts and switches the
+     one-payment price to ₩2,220,000; sale_end.py makes it permanent in the HTML (.github/workflows/sale-end.yml).
+     {{pif_link}} / {{instalment_link}}: the payment links, in overrides.json; while empty, the buttons open an email to
+     hello@ashleylim.com and the "secure payment" line stays hidden. Prices: the live page's (₩2,220,000 regular). -->
+<section class="la-sec la-sec--soft la-price" id="price-section" aria-labelledby="la-price-title">
+  <div class="la-in la-in--wide">
+    <h2 class="la-title" id="la-price-title">결제 플랜 선택하기</h2>
+    <p class="la-price__sub">내성만방 수강생만을 위한 사전 오픈</p>
+    <p class="la-price__intro">라이프 아티스트 2기는 2027년 6월 초에 시작해요.<br>지금은 내성만방 수강생에게만 먼저 열리는, 가장 큰 혜택이에요.</p>
+    <div class="la-price__until" data-sale="hide">
+      <p>12월 6일(일)까지</p>
+      <div class="sale-cd" data-sale="countdown" data-sale-deadline="2026-12-06T23:59:59+09:00" role="timer" aria-label="얼리버드 남은 시간" hidden><div class="sale-cd__t"><span class="sale-cd__u"><b data-u="d">00</b><small>일</small></span><span class="sale-cd__u"><b data-u="h">00</b><small>시간</small></span><span class="sale-cd__u"><b data-u="m">00</b><small>분</small></span><span class="sale-cd__u"><b data-u="s">00</b><small>초</small></span></div></div>
     </div>
-    <a class="price-card__btn" href="{{pif_link|mailto:hello@ashleylim.com}}">일시불로 신청하기 →</a>
-    <p class="price-card__secure" data-needs="pif_link">🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
-    <p class="price-card__or">또는</p>
-    <p class="price-card__alt-price">₩590,000 <small>× 3회 분할 결제</small></p>
-    <p class="price-card__alt-note">*첫 결제는 바로 진행되며, 이후 다음달 같은 날짜에 자동 결제됩니다.</p>
-    <a class="price-card__btn price-card__btn--line" href="{{instalment_link|mailto:hello@ashleylim.com}}">3회 분할 결제로 신청하기 →</a>
-    <div class="price-card__notice">
-      <p><strong>⚠️ 환불 정책 안내</strong></p>
-      <p>구매 전 <a href="/refund-policy">환불정책</a> 페이지를 꼭 확인해 주세요.</p>
+    <div class="la-incl">
+      <p class="la-incl__title">라이프 아티스트 구성</p>
+      <ul class="la-incl__list">
+        <li>총 6번의 격주 라이브 세션</li>
+        <li>세션 사이, 삶에 적용하는 실전 과제</li>
+        <li>12주간 매주 텔레그램 보이스 Q&amp;A</li>
+        <li>같은 방향을 바라보는 사람들의 커뮤니티</li>
+        <li>세션 녹화본 · 커뮤니티 기록 1년간 열람</li>
+      </ul>
     </div>
+    <div class="la-plans" id="plans">
+      <div class="la-plan">
+        <p class="la-plan__badge" data-sale="hide">53만 원 할인</p>
+        <p class="la-plan__name">일시불</p>
+        <p class="la-plan__was" data-sale="hide"><span class="sr-only">정가 </span>₩2,220,000</p>
+        <p class="la-plan__price" data-sale="price" data-sale-after="₩2,220,000">₩1,690,000</p>
+        <a class="la-btn" href="{{pif_link|mailto:hello@ashleylim.com}}">일시불로 신청하기 →</a>
+        <p class="la-plan__note" data-needs="pif_link">🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
+      </div>
+      <div class="la-plan">
+        <p class="la-plan__badge" data-sale="hide">45만 원 할인</p>
+        <p class="la-plan__name">3회 분할 결제</p>
+        <p class="la-plan__was" data-sale="hide"><span class="sr-only">정가 </span>₩2,220,000</p>
+        <p class="la-plan__price">₩590,000 <small>× 3회</small></p>
+        <p class="la-plan__total">총 ₩1,770,000</p>
+        <a class="la-btn" href="{{instalment_link|mailto:hello@ashleylim.com}}">3회 분할 결제로 신청하기 →</a>
+        <p class="la-plan__note">첫 결제는 바로 진행되며, 이후 다음 달 같은 날짜에 자동 결제돼요.</p>
+      </div>
+    </div>
+    <div class="la-refund">
+      <p><strong>🤍 2기 시작 전까지는, 언제든 전액 환불이 가능해요.</strong><br>부담 없이, 지금 가장 좋은 조건으로 먼저 합류해두세요.</p>
+    </div>
+    <p class="la-price__notes">📌 2기 시작: 2027년 6월 초 · ✅ 신청 후 이메일을 꼭 확인해 주세요!<br>자세한 환불정책은 <a href="#faq">FAQ</a>에서 확인하실 수 있어요.</p>
+    <div class="la-voices">
+      <blockquote class="la-quote">
+        <p>"내성만방이 방향성과 그 방법을 배운 곳이라면, 라이프 아티스트는 이제 이걸 가지고 내 삶의 변화를 위한 근육을 키우는 실전편이라고 생각해요. 신청하기 전 기대했던 것보다 훨씬 더 큰 내면의 변화를 느낀 사람으로서, 정말 추천해요..!"</p>
+        <footer>— 김○○ · 라이프 아티스트 1기</footer>
+      </blockquote>
+      <blockquote class="la-quote">
+        <p>"마음 한편에 '더 해보고 싶다', '여기서 멈추고 싶지 않다'는 마음이 있다면 저는 라이프 아티스트를 추천하고 싶어요… 이렇게 다양한 내용을 하나의 관점으로 통합해서 설명하고, 그것을 삶에 적용할 수 있도록 안내해줄 수 있는 분은 많지 않다고 생각해요. 무엇보다 그 지식이 머리에만 머무르지 않고 삶과 몸에 새겨질 수 있도록 도와주신다는 점이 저에게는 특별했어요."</p>
+        <footer>— 유○○ · 라이프 아티스트 1기</footer>
+      </blockquote>
+      <blockquote class="la-quote">
+        <p>"내성만방이 자신에게 맞았다고 느꼈다면, 이 길을 더 가기 위해서 라이프 아티스트도 함께하기를 꼭 추천해요. … 내성만방에서 배웠던 내용을 좀 더 딥하게 알 수 있어요. 좀 더 제대로 배우고 삶에 더 실천하고 싶다면 애슐리쌤을 믿고 들으세요!"</p>
+        <footer>— 이○○ · 라이프 아티스트 1기</footer>
+      </blockquote>
+    </div>
+    <p class="la-cta"><a class="la-btn la-btn--cta" href="#plans">라이프 아티스트 합류하기</a></p>
   </div>
 </section>
