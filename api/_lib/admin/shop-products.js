@@ -182,6 +182,8 @@ function productInput(input) {
   const addon_only = input.addon_only === true || input.addon_only === 'true' || input.addon_only === 'on';
   if (addon_only && addon_ids.length) throw userError('A product sold only as an add-on can’t offer add-ons itself');
   if (addon_only && price_options.length) throw userError('A product sold only as an add-on can’t have pricing options');
+  // Whether the checkout asks for the address (주소 step). Asked unless the form says no (older callers ask).
+  const ask_address = !(input.ask_address === false || input.ask_address === 'false' || input.ask_address === 'off');
   const compare_krw = won(input.compare_krw, 'Regular KRW price');
   const compare_usd = cents(input.compare_usd, 'Regular USD price');
   if (compare_krw != null && price_krw == null) throw userError('A regular KRW price needs a KRW price');
@@ -215,7 +217,7 @@ function productInput(input) {
     reward_usd = cents(input.reward_usd, 'Referral reward (USD)');
     if (reward_krw == null && reward_usd == null) throw userError('Give the referral reward in won, in dollars, or both (or choose no reward)');
   }
-  return { name, slug, status, sale_starts_at, sale_ends_at, price_krw, price_usd, instalment_first, instalment_monthly, instalment_count, usd_vat, purchase_tag, extra_tags, legacy_ids, content, addon_ids, addon_only, compare_krw, compare_usd, price_options, reward_kind, reward_percent, reward_krw, reward_usd };
+  return { name, slug, status, sale_starts_at, sale_ends_at, price_krw, price_usd, instalment_first, instalment_monthly, instalment_count, usd_vat, purchase_tag, extra_tags, legacy_ids, content, addon_ids, addon_only, ask_address, compare_krw, compare_usd, price_options, reward_kind, reward_percent, reward_krw, reward_usd };
 }
 
 // Every way the product can be bought, priced: [{ currency, plan, option, total, dueToday, vat, payments, label }]
@@ -256,8 +258,8 @@ function shape(row, now, all = []) {
   return { ...row, sale: pricing.saleState(row, now), options: priced(row), warnings: warnings(row, all) };
 }
 
-const COLUMNS = ['name', 'slug', 'status', 'sale_starts_at', 'sale_ends_at', 'price_krw', 'price_usd', 'instalment_first', 'instalment_monthly', 'instalment_count', 'usd_vat', 'purchase_tag', 'extra_tags', 'legacy_ids', 'content', 'addon_ids', 'addon_only', 'compare_krw', 'compare_usd', 'price_options', 'reward_kind', 'reward_percent', 'reward_krw', 'reward_usd'];
-const CAST = { extra_tags: '::text[]', legacy_ids: '::int[]', addon_ids: '::int[]', addon_only: '::boolean', content: '::jsonb', price_options: '::jsonb', sale_starts_at: '::timestamptz', sale_ends_at: '::timestamptz' };
+const COLUMNS = ['name', 'slug', 'status', 'sale_starts_at', 'sale_ends_at', 'price_krw', 'price_usd', 'instalment_first', 'instalment_monthly', 'instalment_count', 'usd_vat', 'purchase_tag', 'extra_tags', 'legacy_ids', 'content', 'addon_ids', 'addon_only', 'ask_address', 'compare_krw', 'compare_usd', 'price_options', 'reward_kind', 'reward_percent', 'reward_krw', 'reward_usd'];
+const CAST = { extra_tags: '::text[]', legacy_ids: '::int[]', addon_ids: '::int[]', addon_only: '::boolean', ask_address: '::boolean', content: '::jsonb', price_options: '::jsonb', sale_starts_at: '::timestamptz', sale_ends_at: '::timestamptz' };
 const JSON_COLUMNS = new Set(['content', 'price_options']);
 
 async function getProduct(id) {

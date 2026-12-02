@@ -23,7 +23,7 @@ hal-website/
 ├── api/shop*.js           ← checkout: shop-page.js (pages), shop.js (order API), shop-callback.js (CiderPay / PayPal notices)
 ├── api/_lib/shop/         ← shop rules (pricing, ledger, orders, flow, pay/ciderpay, pay/paypal, sync, copy.ko…); admin actions in api/_lib/admin/shop-*.js (docs/commerce-plan.md)
 ├── api/_lib/emails/       ← Emails section: score.js (performance score, pure), ac-sync.js (copies AC's emails and stats), translate.js (saved English translations); admin actions in api/_lib/admin/emails.js
-├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), snippet removal (022), strategy (023), applied with `npm run db:migrate`
+├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans, 024 address per product), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), snippet removal (022), strategy (023), applied with `npm run db:migrate`
 ├── tests/                 ← `npm test` (node:test, no extra packages)
 ├── package.json           ← API function dependencies only
 ├── middleware.js          ← login pages for /preview/* (PREVIEW_USER / PREVIEW_PASSWORD) and /admin/* (ADMIN_USER / ADMIN_PASSWORD)
@@ -277,6 +277,9 @@ links still go to WordPress until go-live (phase 5).
   PayPal = USD; only the methods with keys) → add-ons → order → button. The method sets the currency: every price is
   written in both (`[data-cur]`) and `checkout.js` shows the one picked. Without JavaScript, a form posted with another
   method than the prices shown (`shown_currency`) comes back once in that currency (`currency_changed`) before paying.
+  **Address per product** (Alex, 2026-12-02; migration 024): `shop_products.ask_address` (admin: "Ask for the address",
+  on by default). Off: the 주소 step and the Kakao search are left out, the steps renumber (1, 2… via `step(++n)`),
+  and `validate.checkoutInput(input, { address: false })` ignores any address fields and saves them empty.
 - **Pricing options** (Alex 2026-11-14): `shop_products.price_options` = none or 2–6 `{ key, label, note, price_krw,
   price_usd, compare_krw, compare_usd, tag }`; every option carries the same currencies; the product's own prices are the
   first option's (set by the admin). The form sends `option=<key>`; an order of a product with options must name one

@@ -77,6 +77,7 @@
       <label class="admin-form__wide">Add-on note <span class="hint">optional, e.g. a refund condition, shown at the end of the description</span><input name="addon_note" maxlength="300"></label>
 
       <p class="admin-h3">On the checkout page <span class="hint">Korean, shown to customers</span></p>
+      <label class="check-ac admin-form__wide" data-offer><input type="checkbox" name="ask_address" checked><span>Ask for the address</span><span class="hint">untick for a product that ships nothing: the checkout leaves out the 주소 step (steps 1, 2… instead of 1, 2, 3…)</span></label>
       <label class="admin-form__wide">Summary <span class="hint">one line under the product name (and on its add-on card)</span><input name="summary" maxlength="300"></label>
       <label class="admin-form__wide">What's included: heading <span class="hint">optional; empty = 포함 내용</span><input name="included_title" maxlength="60"></label>
       <fieldset class="admin-form__wide addon-pick">
@@ -145,7 +146,8 @@
         var offered = (p.addon_ids || []).map(find).filter(Boolean).map(function (a) { return Admin.esc(a.name); });
         var where = p.addon_only ? '<span class="badge badge--info">Add-on only</span>' : '<a href="/checkout/' + Admin.esc(p.slug) + '" target="_blank" rel="noopener"><code>/checkout/' + Admin.esc(p.slug) + '</code></a>' +
           // The checkout with 분할 결제 already chosen (offered only while Shop → Settings sells instalment plans).
-          (p.instalment_count ? '<br><a href="/checkout/' + Admin.esc(p.slug) + '?plan=instalment" target="_blank" rel="noopener"><code class="small">?plan=instalment</code></a>' : '');
+          (p.instalment_count ? '<br><a href="/checkout/' + Admin.esc(p.slug) + '?plan=instalment" target="_blank" rel="noopener"><code class="small">?plan=instalment</code></a>' : '') +
+          (p.ask_address === false ? '<br><span class="badge badge--info">No address asked</span>' : '');
         return '<tr><td>' + Admin.esc(p.name) + '<br>' + where + (offered.length ? '<br><span class="small muted">Add-ons: ' + offered.join(', ') + '</span>' : '') + warn + '</td><td>' + state + '</td>' +
           '<td class="num">' + priceCell(p, 'KRW') + '</td><td class="num">' + priceCell(p, 'USD') + '</td>' +
           '<td>' + (p.purchase_tag ? '<code>' + Admin.esc(p.purchase_tag) + '</code>' : '<span class="muted">–</span>') + '</td>' +
@@ -198,6 +200,7 @@
     } : { id: '', status: 'draft', usd_vat: 'taxable' };
     Object.keys(values).forEach(function (k) { form.elements[k].value = values[k]; });
     form.elements.addon_only.checked = Boolean(p && p.addon_only);
+    form.elements.ask_address.checked = !p || p.ask_address !== false;
     offerFields();
     addonList(p, tick);
     optionBox.innerHTML = '';
@@ -321,7 +324,7 @@
       instalment_first: f.instalment_first.value.replace(/[,\s₩]/g, ''), instalment_monthly: f.instalment_monthly.value.replace(/[,\s₩]/g, ''), instalment_count: f.instalment_count.value,
       purchase_tag: f.purchase_tag.value, extra_tags: f.extra_tags.value, legacy_ids: f.legacy_ids.value,
       addon_ids: Array.prototype.filter.call(form.querySelectorAll('input[name=addon_ids]'), function (x) { return x.checked; }).map(function (x) { return x.value; }),
-      addon_only: f.addon_only.checked, compare_krw: f.compare_krw.value.replace(/[,\s₩]/g, ''), compare_usd: f.compare_usd.value.replace(/[\s$]/g, ''),
+      addon_only: f.addon_only.checked, ask_address: f.ask_address.checked, compare_krw: f.compare_krw.value.replace(/[,\s₩]/g, ''), compare_usd: f.compare_usd.value.replace(/[\s$]/g, ''),
       reward_kind: f.reward_kind.value, reward_percent: f.reward_percent.value, reward_krw: f.reward_krw.value.replace(/[,\s₩]/g, ''), reward_usd: f.reward_usd.value.replace(/[\s$]/g, ''),
       price_options: rows(optionBox, function (row) {
         return { key: row.getAttribute('data-key') || '', label: val(row, 'label'), note: val(row, 'note'), tag: val(row, 'tag'),

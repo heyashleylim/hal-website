@@ -65,7 +65,7 @@ async function start({ product, currency, plan, input, source, ipHash }) {
   const option = String((input && input.option) || '').trim();
   const hasOptions = pricing.priceOptions(product).length > 0;
   if (hasOptions ? !pricing.priceOptions(product).some((o) => o.key === option) : option) throw new CheckoutError('option_unavailable', `pricing option "${option}" not offered on ${product.slug}`);
-  const checked = validate.checkoutInput(input);
+  const checked = validate.checkoutInput(input, { address: product.ask_address !== false });
   if (!checked.ok) throw new CheckoutError('invalid', 'form', checked.errors);
   const billing = checked.value;
   // A coupon: checked again here with the buyer's email (its owner, their earlier uses), whatever the page showed.

@@ -114,6 +114,23 @@ async function main() {
     eq('SQL in the product address: 404', (await postJson('/api/shop?action=order', buyer(3, { slug: "x' OR '1'='1" }), from())).status, 404);
     eq('none of these created an order', await count('shop_orders o JOIN shop_customers c ON c.id = o.customer_id', 'c.email = $1', ['buyer3@example.com']), 0);
 
+    group('A product that doesn’t ask for the address');
+    const noAddr = await admin('shop-product-save', { name: '온라인 클래스', slug: 'e2e-noaddr', status: 'open', price_krw: '50000', ask_address: false, purchase_tag: 'purchased_e2e_noaddr', content: {} });
+    eq('saved with the address not asked', noAddr.product && noAddr.product.ask_address, false);
+    html = await (await get('/checkout/e2e-noaddr')).text();
+    check('no 주소 step, no address fields', !html.includes('name="address1"') && !html.includes('name="country"') && !html.includes('id="co-kakao"'));
+    check('steps numbered 1, 2', html.includes('<span class="co-step__n" aria-hidden="true">2</span>결제 방법') && !html.includes('<span class="co-step__n" aria-hidden="true">3</span>'));
+    r = await postJson('/api/shop?action=order', { slug: 'e2e-noaddr', currency: 'KRW', plan: 'full', name: '김지연', email: 'noaddr@example.com', phone: '010-1234-5678' }, from());
+    body = await r.json();
+    eq('an order without any address is accepted', [r.status, typeof body.redirect], [200, 'string']);
+    o = await orderOf('noaddr@example.com');
+    eq('the order’s address is empty', [o.billing.country, o.billing.postcode, o.billing.address1, o.billing.address2], ['', '', '', '']);
+    r = await postJson('/api/shop?action=order', { slug: 'e2e-noaddr', currency: 'KRW', plan: 'full', name: '김지연', email: 'noaddr2@example.com', phone: '010-1234-5678', address1: '부산', postcode: 'abc', country: 'ZZ' }, from());
+    eq('address fields sent anyway are ignored, not checked', r.status, 200);
+    eq('…and not kept', (await one('SELECT address1, country FROM shop_customers WHERE email = $1', ['noaddr2@example.com'])), { address1: '', country: '' });
+    html = await (await get('/checkout/e2e-eft')).text();
+    check('other products still ask for it (1, 2, 3)', html.includes('name="address1"') && html.includes('<span class="co-step__n" aria-hidden="true">3</span>결제 방법'));
+
     group('Form problems');
     r = await postJson('/api/shop?action=order', buyer(4, { name: '', email: 'nope', phone: '123', postcode: '', address1: '' }), from());
     body = await r.json();

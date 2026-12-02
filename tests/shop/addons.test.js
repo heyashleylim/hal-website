@@ -204,6 +204,11 @@ test('admin: add-on settings of a product', () => {
   assert.deepEqual(products.productInput({ ...base, addon_ids: ['3', '2', '3'] }).addon_ids, [3, 2]);
   assert.deepEqual(products.productInput({ ...base, addon_ids: '3, 2' }).addon_ids, [3, 2]);
   assert.equal(products.productInput({ ...base, addon_only: 'false' }).addon_only, false);
+  // The checkout asks for the address unless the product says not to.
+  assert.equal(products.productInput(base).ask_address, true);
+  assert.equal(products.productInput({ ...base, ask_address: true }).ask_address, true);
+  assert.equal(products.productInput({ ...base, ask_address: false }).ask_address, false);
+  assert.equal(products.productInput({ ...base, ask_address: 'false' }).ask_address, false);
   assert.throws(() => products.productInput({ ...base, addon_ids: ['1', '2', '3', '4', '5', '6', '7'] }), /at most 6/);
   assert.throws(() => products.productInput({ ...base, addon_ids: ['x'] }), /add-on/);
   assert.throws(() => products.productInput({ ...base, addon_only: true, addon_ids: ['3'] }), /can’t offer add-ons/);

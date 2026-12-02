@@ -379,7 +379,7 @@ function checkoutPage({ product, offers, currency, addons = {}, values = {}, err
           ${field({ name: 'email', label: copy.fields.email, value: v('email'), error: errorText(errors, 'email'), hint: copy.fields.emailHint, type: 'email', wide: true, attrs: 'autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" required' })}
         </div>`;
 
-  // The address: its country first (Korea by default). In Korea the Kakao search fills the postcode and address;
+  // The address (only when the product asks for it, shop_products.ask_address): its country first (Korea by default). In Korea the Kakao search fills the postcode and address;
   // elsewhere the address is typed and the postcode is optional (checkout.js switches between the two).
   const country = validate.COUNTRY_SET.has(v('country').toUpperCase()) ? v('country').toUpperCase() : 'KR';
   const inKorea = country === 'KR';
@@ -491,7 +491,7 @@ function checkoutPage({ product, offers, currency, addons = {}, values = {}, err
       ${Object.entries(source).map(([k, val]) => `<input type="hidden" name="${esc(k)}" value="${esc(val)}">`).join('')}
 
       ${step(++n, copy.sections.me, me)}
-      ${step(++n, copy.sections.address, address)}
+      ${product.ask_address !== false ? step(++n, copy.sections.address, address) : ''}
       ${opts.length ? step(++n, copy.sections.option, optionsStep) : ''}
       ${step(++n, copy.sections.method, methodStep)}
 

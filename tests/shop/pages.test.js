@@ -297,3 +297,18 @@ test('Slack: the payment message, test payments marked, only real Slack addresse
   // A Slack failure never throws.
   assert.equal(await notify.send('x', { fetchImpl: async () => { throw new Error('down'); }, env }), 1);
 });
+
+test('checkout page without the address: no 주소 step, the steps numbered 1, 2 instead of 1, 2, 3', () => {
+  const steps = (html) => [...html.matchAll(/<span class="co-step__n" aria-hidden="true">(\d+)<\/span>([^<]+)<\/legend>/g)].map((m) => `${m[1]} ${m[2]}`);
+  const withAddress = page.checkoutPage({ product, offers, currency: 'KRW' });
+  assert.deepEqual(steps(withAddress), [`1 ${copy.sections.me}`, `2 ${copy.sections.address}`, `3 ${copy.sections.method}`]);
+  const html = page.checkoutPage({ product: { ...product, ask_address: false }, offers, currency: 'KRW' });
+  assert.deepEqual(steps(html), [`1 ${copy.sections.me}`, `2 ${copy.sections.method}`]);
+  for (const name of ['country', 'postcode', 'address1', 'address2']) assert.ok(!html.includes(`name="${name}"`), name);
+  assert.ok(!html.includes('id="co-kakao"') && !html.includes('id="co-search"'));
+  assert.match(html, /<input id="co-name" name="name"/);
+  // With pricing options the option step follows: 1, 2, 3.
+  const opts = { ...product, ask_address: false, price_options: [
+    { key: 'a', label: '기본', price_krw: 2690000, price_usd: 229900 }, { key: 'b', label: 'VIP', price_krw: 3690000, price_usd: 299900 }] };
+  assert.deepEqual(steps(page.checkoutPage({ product: opts, offers: orders.offers(opts), currency: 'KRW' })), [`1 ${copy.sections.me}`, `2 ${copy.sections.option}`, `3 ${copy.sections.method}`]);
+});

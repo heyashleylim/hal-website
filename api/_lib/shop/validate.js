@@ -124,8 +124,11 @@ function validEmail(value) {
  * Phone: a country from the list (Korea by default) and the number → E.164 (phoneInput).
  * Address: its country (Korea by default). In Korea a 5-digit postcode (from the Kakao search); elsewhere a
  * free-form address with an optional postcode. The payment method doesn't change these rules.
+ * opts.address === false: the product's checkout doesn't ask for the address (shop_products.ask_address); the
+ * address fields are ignored and saved empty.
  */
-function checkoutInput(input) {
+function checkoutInput(input, opts) {
+  const askAddress = !(opts && typeof opts === 'object' && opts.address === false);
   const errors = {};
   const src = input && typeof input === 'object' ? input : {};
 
@@ -140,6 +143,11 @@ function checkoutInput(input) {
   const phoneCheck = phoneInput(src.phone_cc, src.phone);
   const phone = phoneCheck.value || null;
   if (phoneCheck.error) errors.phone = phoneCheck.error;
+
+  if (!askAddress) {
+    if (Object.keys(errors).length) return { ok: false, errors };
+    return { ok: true, value: { name, email, phone, country: '', postcode: '', address1: '', address2: '' } };
+  }
 
   const address1 = clean(src.address1);
   const address2 = clean(src.address2);

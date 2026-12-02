@@ -231,3 +231,15 @@ test('phone: every country in the lists has a calling code; Korea, USA and Austr
   assert.equal(validate.displayPhone('+82111234567'), '011-123-4567');
   assert.equal(validate.displayPhone('+14155550123'), '+14155550123');
 });
+
+test('a product that doesn’t ask for the address: the address fields are ignored and saved empty', () => {
+  const r = validate.checkoutInput({ name: '김지연', email: 'j@example.com', phone: '010-1234-5678' }, { address: false });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.value, { name: '김지연', email: 'j@example.com', phone: '+821012345678', country: '', postcode: '', address1: '', address2: '' });
+  // Whatever an old page or a crafted form sends for them is dropped, never checked or kept.
+  assert.deepEqual(validate.checkoutInput({ ...krw, postcode: 'x', address1: 'y'.repeat(500), country: 'ZZ' }, { address: false }).value.address1, '');
+  // The other fields are still checked.
+  assert.deepEqual(validate.checkoutInput({}, { address: false }).errors, { name: 'name_required', email: 'email_required', phone: 'phone_required' });
+  // Asked by default.
+  assert.equal(validate.checkoutInput({ ...krw, address1: '' }, { address: true }).errors.address1, 'address1_required');
+});
