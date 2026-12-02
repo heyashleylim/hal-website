@@ -72,3 +72,6 @@ Notes
 - Images download to `site/assets/img/<slug>/` (public) or `site/preview/<slug>/img/` (only used by hidden elements).
 - `dumps/`, `imgcache/` and `proxycache/` are local working files (git-ignored).
 - If new copy uses Hangul syllables outside the font subset, re-subset `site/assets/fonts/` from `_originals/fonts/`.
+- Other `overrides.json` rules that use `partials/`: `replace_section` (a live section swapped for hand-written markup),
+  `insert_section` (new markup `before`/`after` the section around a text) and `rewrite_text` (new wording for a block of
+  paragraphs: each `<p>` of the partial replaces one live paragraph in order and keeps its styles).

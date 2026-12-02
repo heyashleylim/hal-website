@@ -1,0 +1,56 @@
+/* "내성만방 이후" section on /lifeartist (tools/rebuild/partials/lifeartist-after-nsmb.html, "insert_section" in
+   overrides.json). Self-contained like price-card.css: generated pages don't load brand.css, so its tokens are
+   repeated here (values from docs/DESIGN.md). The review card follows the /nsmb testimonial cards (.t-card). */
+.after-nsmb{
+  --an-accent:#DB4A2B; --an-rose:#C37568; --an-ink:#222222; --an-ink-2:#555555; --an-muted:#777777;
+  --an-soft:#F4F2EE; --an-line:#D7D7D7; --an-bg:#FFFDF7; --an-surface:#FFFFFF; --an-star:#E8A030;
+  --an-proof-bg:#EDF7EE; --an-proof-fg:#3A7A4A;
+  --an-head:"GmarketSans","Pretendard","Noto Sans KR",sans-serif; --an-body:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;
+  background:var(--an-bg);padding:100px 20px;font-family:var(--an-body);color:var(--an-ink);word-break:keep-all;overflow-wrap:break-word
+}
+.after-nsmb *{box-sizing:border-box}
+.after-nsmb__in{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+.after-nsmb__title{margin:0;font:500 32px/1.45 var(--an-head);text-align:center;color:var(--an-ink)}
+
+/* Diamond list with thin rules between items */
+.after-nsmb__list{list-style:none;margin:0;padding:0}
+.after-nsmb__list li{position:relative;padding:18px 0 18px 36px;font-size:17px;line-height:1.6}
+.after-nsmb__list li+li{border-top:1px solid var(--an-line)}
+.after-nsmb__list li::before{content:"";position:absolute;left:4px;top:calc(18px + .8em - 6px);width:11px;height:11px;
+  border:2px solid var(--an-rose);transform:rotate(45deg)}
+
+/* Review card: /nsmb .t-card look */
+.after-nsmb__card{background:var(--an-surface);border:1px solid var(--an-line);border-radius:30px;padding:32px;display:flex;flex-direction:column;gap:18px}
+.after-nsmb__card p{margin:0}
+.after-nsmb__stars{color:var(--an-star);font-size:16px;line-height:1.4;letter-spacing:0;font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple Symbols","Segoe UI Symbol",sans-serif}
+.after-nsmb__tag{align-self:flex-start;background:var(--an-proof-bg);color:var(--an-proof-fg);font:700 14px/1.6 var(--an-body);padding:4px 14px;border-radius:30px}
+.after-nsmb__body{font-size:16px;line-height:1.7}
+.after-nsmb__by{color:var(--an-muted);font-size:15px}
+
+/* Bridge lines */
+.after-nsmb__bridge{margin:0;text-align:center;font:500 20px/1.8 var(--an-body)}
+.after-nsmb__hl{font-style:normal;font-synthesis:none;color:var(--an-accent);font-weight:700}
+
+/* Grey box: the "language" analogy */
+.after-nsmb__box{background:var(--an-soft);border-radius:30px;padding:44px 40px;text-align:center}
+.after-nsmb__box p{margin:0}
+.after-nsmb__lead{font-size:18px;line-height:1.6;font-weight:500}
+.after-nsmb__box .after-nsmb__note{margin-top:6px;font-size:15px;color:var(--an-muted)}
+.after-nsmb__quote{margin:28px 0 0;padding:0}
+.after-nsmb__quote p{font-size:17px;line-height:1.8}
+.after-nsmb__quote footer{margin-top:12px;font-size:15px;color:var(--an-muted)}
+.after-nsmb__box .after-nsmb__end{margin-top:32px;font:500 22px/1.6 var(--an-body)}
+
+@media (max-width:767px){
+  .after-nsmb{padding:64px 20px}
+  .after-nsmb__in{gap:36px}
+  .after-nsmb__title{font-size:24px}
+  .after-nsmb__list li{font-size:16px;padding:16px 0 16px 32px}
+  .after-nsmb__list li::before{top:calc(16px + .8em - 6px)}
+  .after-nsmb__card{padding:24px 20px}
+  .after-nsmb__bridge{font-size:17px}
+  .after-nsmb__box{padding:32px 20px}
+  .after-nsmb__lead{font-size:16px}
+  .after-nsmb__quote p{font-size:15px}
+  .after-nsmb__box .after-nsmb__end{font-size:18px}
+}

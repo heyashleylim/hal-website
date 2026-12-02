@@ -219,6 +219,46 @@ def apply_overrides():
       extra = {'i': nid, 't': 'section', 'a': {}, 'c': [], 's': {}, 'raw': raw}
       k = next(k for k, c in enumerate(nodes[root]['c']) if isinstance(c, dict) and c['i'] == sec)
       nodes[root]['c'].insert(k + 1, extra); nodes[nid] = extra; parent[nid] = root
+  for rule in OVR.get('insert_section', []):
+      # A new section of hand-written markup (tools/rebuild/partials/<file>) before or after the page section around
+      # a text, e.g. the /lifeartist "내성만방 이후" section between the hero and the identity text.
+      key = 'before' if 'before' in rule else 'after'
+      hits = [i for i, n in nodes.items() if rule[key] in ''.join(c for c in n.get('c', []) if isinstance(c, str))]
+      if not hits: sys.exit('overrides.json: insert_section anchor not found on %s: %s' % (slug, rule[key]))
+      sec = top_section(hits[0]); par = parent[sec]
+      raw = re.sub(r'<!--.*?-->\s*', '', open(os.path.join(HERE, 'partials', rule['partial']), encoding='utf-8').read(), flags=re.S)
+      nid = max(nodes) + 1
+      extra = {'i': nid, 't': 'section', 'a': {}, 'c': [], 's': {}, 'raw': raw.strip()}
+      sib = nodes[par]['c']
+      k = next(k for k, c in enumerate(sib) if isinstance(c, dict) and c['i'] == sec)
+      sib.insert(k if key == 'before' else k + 1, extra); nodes[nid] = extra; parent[nid] = par
+  for rule in OVR.get('rewrite_text', []):
+      # Ashley's new wording for a block of paragraphs (e.g. the /lifeartist hero), keeping the live look: each <p> of
+      # tools/rebuild/partials/<file> takes the place of one live paragraph, in order, with that paragraph's styles
+      # (extra ones copy the last paragraph's). Inline markup (<strong>, <br>, <i>) is written as given.
+      hits = [i for i, n in nodes.items() if rule['in'] in ''.join(c for c in n.get('c', []) if isinstance(c, str))]
+      if not hits: sys.exit('overrides.json: rewrite_text anchor not found on %s: %s' % (slug, rule['in']))
+      x = hits[0]
+      while x is not None and nodes[x]['t'] != 'p': x = parent[x]
+      if x is None: sys.exit('overrides.json: no paragraph around %s' % rule['in'])
+      box = nodes[parent[x]]
+      ps = [c for c in box['c'] if isinstance(c, dict) and c['t'] == 'p']
+      if any(isinstance(c, dict) and c['t'] != 'p' for c in box['c']):
+          sys.exit('overrides.json: rewrite_text block around %s holds more than paragraphs' % rule['in'])
+      raw = re.sub(r'<!--.*?-->\s*', '', open(os.path.join(HERE, 'partials', rule['partial']), encoding='utf-8').read(), flags=re.S)
+      paras = [re.sub(r'\s*\n\s*', '', m) for m in re.findall(r'<p>(.*?)</p>', raw, flags=re.S)]
+      if not paras: sys.exit('overrides.json: %s has no <p>' % rule['partial'])
+      out = []
+      for k, inner in enumerate(paras):
+          if k < len(ps): p = ps[k]
+          else:
+              src = ps[-1]; p = dict(src, i=max(nodes) + 1); nodes[p['i']] = p; parent[p['i']] = box['i']
+              for st in (T, M, WD, ND, PAIR['t'], RANGE['t'][0], PAIR['m']):
+                  if str(src['i']) in st: st[str(p['i'])] = st[str(src['i'])]
+          rid = max(nodes) + 1
+          r = {'i': rid, 't': 'span', 'a': {}, 'c': [], 's': {}, 'raw': inner}
+          nodes[rid] = r; parent[rid] = p['i']; p['c'] = [r]; out.append(p)
+      box['c'] = out
   for rule in OVR.get('replace_section', []):
       # A whole section of the live page replaced by hand-written markup (tools/rebuild/partials/<file>), e.g. the
       # /lifeartist price box built like the /eft one. {{key}} in the partial = rule["values"][key] ({{key|fallback}}:
@@ -1080,6 +1120,7 @@ def page(body, css, preview, nhidden):
                ('<script src="/assets/js/lv-masonry.js" defer></script>\n' if 'data-lv-masonry' in body else '') +
                ('<link rel="stylesheet" href="/assets/css/sale.css">\n<script src="/assets/js/sale.js" defer></script>\n' if 'data-sale=' in body else '') +
                ('<link rel="stylesheet" href="/assets/css/price-card.css">\n' if 'class="price-card' in body else '') +
+               ('<link rel="stylesheet" href="/assets/css/after-nsmb.css">\n' if 'class="after-nsmb' in body else '') +
                ('<script src="/assets/js/anchors.js" defer></script>\n' if 'href="#' in body else ''), fl,
                meta['path'].replace('/p/', '/'), base, pcss, css, banner, body, tabs_js))
 
