@@ -11,7 +11,9 @@
 .admin{--bad-bg:#FBE7E2;--bad-fg:#A4321A;--muted:#666666;--accent-text:#C2411F;--accent-text-hover:#A8381B;--rail:64px;--subnav:240px;--rail-bg:var(--deep);min-height:100vh;background:var(--surface)}
 .admin a:focus-visible,.admin button:focus-visible,.admin input:focus-visible,.admin select:focus-visible,.admin textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .admin [hidden]{display:none!important}
-.admin code{font-size:.92em;background:var(--bg-alt);padding:1px 5px;border-radius:4px}
+.admin code{font-size:.92em;background:var(--bg-alt);padding:1px 5px;border-radius:4px;overflow-wrap:break-word}
+.admin code:not(td *){overflow-wrap:anywhere} /* a long tag name wraps on a phone; in tables break-word only, or columns shrink to one letter */
+.admin input[type=file]{max-width:100%}
 code.wrap{word-break:break-all;white-space:normal}
 .muted{color:var(--muted)}
 .small{font-size:12px}
@@ -34,21 +36,23 @@ ul.plain{list-style:none;margin:0;padding:0}
 .admin-card--danger{border-color:var(--bad-fg)}
 .admin-card--danger h2{color:var(--bad-fg)}
 .admin-card.is-warn{background:var(--bad-bg);border-color:transparent;font-size:14px;line-height:1.7}
-.admin-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin:20px 0}
+.admin-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px;margin:20px 0}
 .cols-2{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:8px}
 @media (max-width:860px){.cols-2{grid-template-columns:1fr}}
 .admin-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.admin-actions>input,.admin-actions>select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:400 14px/1.4 var(--font-body);color:var(--ink)}
+.admin-actions>input[type=search]{min-width:min(220px,100%);max-width:100%}
 .admin-empty{padding:24px 0;color:var(--muted)}
 .explain{font-size:15px;line-height:1.7;max-width:760px}
 .explain li{margin:6px 0 6px 20px}
 
 /* ---------- home ---------- */
-.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;margin-bottom:32px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:24px;margin-bottom:32px}
 .home-card{display:flex;flex-direction:column;gap:14px;padding:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);text-decoration:none;color:var(--ink)}
 a.home-card:hover{border-color:var(--ink)}
 .home-card h2{font:700 20px/1.3 var(--font-head)}
 .home-card--soon{background:var(--bg);border-style:dashed;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:12px;margin:0}
 .stats div{padding:14px 16px;border-radius:var(--r-sm);background:var(--bg-alt)}
 .stats dt{font:600 12px/1.4 var(--font-body);color:var(--muted)}
 .stats dd{margin:2px 0 0;font:700 20px/1.3 var(--font-head);color:var(--ink)}
@@ -94,9 +98,12 @@ a.home-card:hover{border-color:var(--ink)}
 .admin-table input[type=date]{min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:var(--r-sm);font:400 13px/1.4 var(--font-body)}
 
 /* ---------- forms ---------- */
-.admin-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px 24px;margin-top:20px;padding:24px;border:1px solid var(--line-soft);border-radius:var(--r-sm)}
+.admin-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:20px 24px;margin-top:20px;padding:24px;border:1px solid var(--line-soft);border-radius:var(--r-sm)}
 .admin-form>p,.admin-form__wide,.admin-form__result{grid-column:1/-1}
 .admin-form label{display:flex;flex-direction:column;gap:6px;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
+/* Fields sit on the bottom of their grid row, so a label with a hint (or a hint that wraps) never pushes its field lower
+   than the fields beside it */
+.admin-form label>:is(input:not([type=checkbox],[type=radio]),select,textarea):last-child,.row-edit__grid label>:is(input:not([type=checkbox],[type=radio]),select,textarea):last-child{margin-top:auto}
 .admin-form input{font:400 15px/1.4 var(--font-body);min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
 .admin-form select,.admin-form textarea{font:400 15px/1.5 var(--font-body);min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
 .admin-form textarea{min-height:110px;resize:vertical}
@@ -104,6 +111,9 @@ a.home-card:hover{border-color:var(--ink)}
 .admin-form .btn{justify-self:start;padding:12px 24px}
 .admin-form__actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .admin-form__result{font-size:14px;line-height:1.6;word-break:break-all}
+.admin-form fieldset{border:0;margin:0;padding:0;min-width:0}
+.admin-form legend{padding:0;margin-bottom:10px;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
+.admin-form legend .hint{display:block;margin-top:2px;font-weight:400}
 .admin-form__result a{color:var(--accent-text)}
 .progress{grid-column:1/-1;height:8px;border-radius:var(--r-pill);background:var(--bg-alt);overflow:hidden}
 .progress>span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s ease}
@@ -116,11 +126,12 @@ a.home-card:hover{border-color:var(--ink)}
 .hook-row{flex-wrap:nowrap;margin:6px 0 10px}
 .hook-row input{flex:1;min-width:0;font:12px/1.4 ui-monospace,Menlo,monospace}
 .date-default{display:block;margin-top:4px}
-.check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px 16px;margin-top:6px}
+.check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px 16px;margin-top:6px}
 /* A checkbox in its own column, its label and explanation aligned beside it ("Tell ActiveCampaign" and the like) */
 .check-ac,.admin-form label.check-ac{display:inline-grid;grid-template-columns:16px auto;column-gap:8px;row-gap:2px;align-items:start;margin:8px 0 12px;font:600 13px/1.5 var(--font-body);color:var(--ink);cursor:pointer}
-.check-ac input,.inline-edit .check-ac input{margin:3px 0 0;width:16px;height:16px;min-height:0;padding:0;flex:none}
-.check-ac .hint{grid-column:2;font-weight:400;font-size:12px;line-height:1.5;color:var(--muted)}
+.check-ac input,.inline-edit .check-ac input{font:inherit;margin:calc((1lh - 16px) / 2) 0 0;width:16px;height:16px;min-height:0;padding:0;flex:none} /* font:inherit gives it the label's line height, so 1lh centres it on the first line of text */
+.check-ac>:not(input){grid-column:2;justify-self:start} /* everything after the box stays in the text column (a <code>, a hint…) */
+.check-ac .hint{font-weight:400;font-size:12px;line-height:1.5;color:var(--muted)}
 .enrol-add{margin:24px 0 8px;gap:10px}
 .enrol-add label{font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
 .enrol-add select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
@@ -130,15 +141,15 @@ a.home-card:hover{border-color:var(--ink)}
 .filters{display:flex;gap:16px 20px;flex-wrap:wrap;align-items:flex-end;margin-bottom:24px}
 .filters label{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
 .filters input,.filters select{max-width:100%;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:400 14px/1.4 var(--font-body)}
-.filters input[type=search]{min-width:220px}
+.filters input[type=search]{min-width:min(220px,100%)}
 .bulk{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:14px 16px;margin-bottom:20px;border-radius:var(--r-sm);background:var(--bg-butter)}
 .bulk select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
 .bulk label{display:flex;align-items:center;gap:8px;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
-.bulk__note{flex:1;min-width:220px}
+.bulk__note{flex:1;min-width:min(220px,100%)}
 .bulk__note input{flex:1;min-width:0;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:400 14px/1.4 var(--font-body);color:var(--ink)}
 
 /* ---------- details: facts, timelines, logs, cover art, audio ---------- */
-.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px 32px;margin:24px 0 32px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:24px 32px;margin:24px 0 32px}
 .facts div{min-width:0}
 .facts dt{font:600 12px/1.4 var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .facts dd{margin:6px 0 0;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
@@ -148,7 +159,7 @@ a.home-card:hover{border-color:var(--ink)}
 .delete-counts{margin:12px 0 0;font-weight:600}
 .admin-art{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
 .admin-art img{width:160px;height:160px;object-fit:cover;border-radius:var(--r-sm);border:1px solid var(--line-soft);background:var(--bg-alt)}
-.admin-art .admin-form{flex:1;min-width:260px;margin-top:0}
+.admin-art .admin-form{flex:1;min-width:min(260px,100%);margin-top:0}
 audio.admin-player{width:100%;max-width:420px;margin-top:8px}
 
 /* ---------- left navigation ---------- */
@@ -189,6 +200,8 @@ audio.admin-player{width:100%;max-width:420px;margin-top:8px}
   .admin.has-subnav:not(.subnav-collapsed) .admin-main{margin-left:var(--rail)}
   .subnav{position:absolute;left:var(--rail);top:0;box-shadow:4px 0 24px rgba(0,0,0,.15)}
   .admin-card,.admin-panel{padding:20px}
+  .admin-form{padding:16px}
+  :is(.btn-sm,.btn-ghost,.btn-danger):not(td *){max-width:100%;white-space:normal;text-align:center;line-height:1.3;padding-top:8px;padding-bottom:8px} /* a long label wraps instead of overflowing (not in tables, which scroll) */
 }
 @media (prefers-reduced-motion:reduce){.progress>span,.rail__item,.rail__item::after{transition:none}}
 
@@ -230,7 +243,7 @@ button.email-name:hover,a.email-name:hover{color:var(--accent-text);text-decorat
 .reader__mark{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:28px}
 .reader__mark label{display:flex;flex-direction:column;gap:4px;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
 .reader__mark select,.reader__mark input{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);font:400 14px/1.4 var(--font-body);color:var(--ink)}
-.reader__mark .grow{flex:1;min-width:200px}
+.reader__mark .grow{flex:1;min-width:min(200px,100%)}
 .reader__subject{font:700 17px/1.6 var(--font-body);margin:0;word-break:keep-all;overflow-wrap:anywhere}
 .reader__pre{margin-top:4px;font-size:14px}
 .reader__text{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font:400 15px/1.8 var(--font-body);padding:20px 22px;border:1px solid var(--line-soft);border-radius:var(--r-sm);margin-top:14px}
@@ -248,15 +261,12 @@ button.email-name:hover,a.email-name:hover{color:var(--accent-text);text-decorat
 @media (max-width:900px){.bi{grid-template-columns:minmax(0,1fr);gap:32px}}
 
 /* ---------- Shop products: add-ons as tick boxes, repeating blocks (pricing options, what's included) ---------- */
-.addon-pick{border:0;margin:0;padding:0;min-width:0}
-.addon-pick legend{padding:0;margin-bottom:10px;font-weight:600}
-.addon-pick legend .hint{display:block;font-weight:400}
 .addon-pick #addon-list{display:grid;gap:2px}
-.rows-edit{display:grid;gap:10px;margin-bottom:10px}
+.rows-edit{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:10px}
 .rows-edit:empty{display:none}
 .row-edit{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--bg-alt)}
-.row-edit__head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.row-edit__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 14px}
+.row-edit__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.row-edit__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px 14px}
 .row-edit__grid--one{grid-template-columns:1fr}
 .row-edit__wide{grid-column:1/-1}
 
@@ -272,7 +282,7 @@ button.email-name:hover,a.email-name:hover{color:var(--accent-text);text-decorat
 .st-section{margin-top:32px}
 .st-section>h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font:700 22px/1.4 var(--font-head);margin:0 0 14px}
 .st-section>h2 .small{font-family:var(--font-body);font-weight:400}
-.st-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.st-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px}
 .st-round{padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:14px;line-height:1.7}
 .st-round h3{font:700 15px/1.4 var(--font-body);margin:0 0 10px}
 .st-round dl{margin:0;display:grid;grid-template-columns:130px 1fr;gap:6px 12px}
@@ -282,6 +292,8 @@ button.email-name:hover,a.email-name:hover{color:var(--accent-text);text-decorat
 .st-ko::selection,.st-ko *::selection{background:var(--bg-butter)}
 .st-pick{position:sticky;bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:var(--r-sm);background:var(--ink);color:var(--surface);font-size:14px}
 .st-pick .btn-ghost{background:var(--surface)}
+.st-pick select,.st-pick textarea{min-height:40px;padding:8px 10px;border:0;border-radius:var(--r-sm);font:400 14px/1.4 var(--font-body);color:var(--ink)}
+.st-pick textarea{flex:1;min-width:min(260px,100%);resize:vertical}
 .st-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 20px}
 .st-tab{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-pill);font-size:14px;color:var(--ink);text-decoration:none;background:var(--surface)}
 .st-tab:hover{border-color:var(--ink-2)}
@@ -292,7 +304,7 @@ button.email-name:hover,a.email-name:hover{color:var(--accent-text);text-decorat
 .st-qa__n{display:inline-block;min-width:32px;color:var(--accent-text)}
 .st-qa__ko{font-size:13px;color:var(--muted);margin:0 0 12px;word-break:keep-all}
 .st-program{display:flex;align-items:center;gap:8px;font-size:14px}
-.snip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.snip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px}
 .snip{display:flex;flex-direction:column;gap:10px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
 .snip.is-starred{border-color:var(--accent)}
 .snip.is-sensitive{background:var(--bad-bg)}
@@ -306,8 +318,9 @@ button.email-name:hover,a.email-name:hover{color:var(--accent-text);text-decorat
 .cat-chip{display:inline-block;padding:2px 9px;border-radius:var(--r-pill);background:var(--bg-alt);border:1px solid var(--line);font-size:12px;line-height:1.5}
 .snip__cats{flex-basis:100%}
 .snip__cats summary{cursor:pointer;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;min-height:32px;text-decoration:underline}
-.snip__cats fieldset{border:0;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 12px}
-.snip__cats label{display:flex;gap:6px;align-items:center;min-height:32px;font-size:13px}
+.snip__cats fieldset{border:0;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:2px 12px}
+.snip__cats label{display:flex;gap:6px;align-items:flex-start;padding:6px 0;font-size:13px;line-height:1.5}
+.snip__cats label input{flex:none;width:16px;height:16px;margin:calc((1lh - 16px) / 2) 0 0;font:inherit} /* on the first line when the text wraps */
 .snip__note-text{margin:0;font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;padding:8px 10px;border-left:3px solid var(--accent);background:var(--bg-alt);border-radius:0 var(--r-sm) var(--r-sm) 0}
 .snip__note-edit summary{cursor:pointer;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;min-height:32px;text-decoration:underline}
 .snip__note-edit textarea,.snip__remove textarea{width:100%;margin-top:4px;padding:8px 10px;font:inherit;font-size:13px;line-height:1.6;border:1px solid var(--line);border-radius:var(--r-sm);resize:vertical}

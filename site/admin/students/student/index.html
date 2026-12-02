@@ -20,9 +20,9 @@
   <div class="st-pick" id="pick" hidden>
     <span>Selected <strong id="pick-len"></strong> characters of the Korean text.</span>
     <label class="sr-only" for="pick-cat">Good for (category)</label>
-    <select id="pick-cat" style="min-height:36px;border-radius:var(--r-sm);border:0;padding:4px 8px"><option value="">Good for… (category)</option></select>
+    <select id="pick-cat"><option value="">Good for… (category)</option></select>
     <label class="sr-only" for="pick-use">Note: why you picked it</label>
-    <textarea id="pick-use" maxlength="2000" rows="1" placeholder="Note: why you picked it (optional)" style="min-height:36px;padding:7px 8px;border-radius:var(--r-sm);border:0;min-width:260px;flex:1;font:inherit;resize:vertical"></textarea>
+    <textarea id="pick-use" maxlength="2000" rows="1" placeholder="Note: why you picked it (optional)"></textarea>
     <button data-tip="Save the selected Korean passage, exactly as written, as a snippet of this student" class="btn-sm" type="button" id="pick-save">Save as snippet</button>
     <button data-tip="Forget the selection" class="btn-ghost" type="button" id="pick-cancel">Cancel</button>
     <span id="pick-out" role="status"></span>
