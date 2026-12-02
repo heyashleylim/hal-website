@@ -351,7 +351,9 @@ const actions = {
         GROUP BY p.id ORDER BY (p.status = 'open') DESC, p.name`,
     );
     const now = new Date();
-    return { products: rows.map((r) => shape(r, now, rows)) };
+    // Whether the checkout sells instalment plans right now (Settings): the form says so under "Instalment plan".
+    const plansOn = Boolean((await readSettings()).instalments.enabled);
+    return { products: rows.map((r) => shape(r, now, rows)), instalments_enabled: plansOn };
   },
 
   async 'shop-product-save'(input) {

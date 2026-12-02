@@ -103,11 +103,12 @@ a.home-card:hover{border-color:var(--ink)}
 .admin-form label{display:flex;flex-direction:column;gap:6px;font:600 13px/1.4 var(--font-body);color:var(--ink-2)}
 /* Fields sit on the bottom of their grid row, so a label with a hint (or a hint that wraps) never pushes its field lower
    than the fields beside it */
-.admin-form label>:is(input:not([type=checkbox],[type=radio]),select,textarea):last-child,.row-edit__grid label>:is(input:not([type=checkbox],[type=radio]),select,textarea):last-child{margin-top:auto}
+.admin-form label>:is(input:not([type=checkbox],[type=radio]),select,textarea):last-of-type,.row-edit__grid label>:is(input:not([type=checkbox],[type=radio]),select,textarea):last-of-type{margin-top:auto}
 .admin-form input{font:400 15px/1.4 var(--font-body);min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
 .admin-form select,.admin-form textarea{font:400 15px/1.5 var(--font-body);min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
 .admin-form textarea{min-height:110px;resize:vertical}
 .admin-form .hint{font-weight:400;color:var(--muted);font-size:12px}
+.admin-form .form-warn{margin:0;padding:10px 14px;border-radius:var(--r-sm);background:var(--bad-bg);font-size:13px;line-height:1.6;color:var(--ink)}
 .admin-form .btn{justify-self:start;padding:12px 24px}
 .admin-form__actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .admin-form__result{font-size:14px;line-height:1.6;word-break:break-all}

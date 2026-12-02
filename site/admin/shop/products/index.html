@@ -45,6 +45,7 @@
       <div class="admin-form__wide"><button data-tip="Add a version of this product with its own name, prices and tag (at least two, or none)" class="btn-ghost" type="button" id="add-option">Add pricing option</button></div>
 
       <p class="admin-h3">Instalment plan <span class="hint">KRW only; leave all three empty for none</span></p>
+      <p class="admin-form__wide form-warn" id="plans-off" hidden>Instalment plans are switched off in <a href="/admin/shop/settings/">Shop → Settings</a> ("Sell instalment plans"): the checkout and the pages linked to this product sell in full only, and their instalment buttons keep the link written in the page.</p>
       <label>First payment (₩) <span class="hint">charged at checkout</span><input name="instalment_first" inputmode="numeric" placeholder="930000"></label>
       <label>Monthly payment (₩)<input name="instalment_monthly" inputmode="numeric" placeholder="930000"></label>
       <label>Number of monthly payments <span class="hint">after the first one</span><input name="instalment_count" type="number" min="1" max="24" inputmode="numeric" placeholder="2"></label>
@@ -143,7 +144,7 @@
   var PLAN = { full: 'In full', instalment: 'Instalments' };
 
   function load() {
-    return Admin.get('shop-products').then(function (r) { products = r.products; render(); })
+    return Admin.get('shop-products').then(function (r) { products = r.products; document.getElementById('plans-off').hidden = r.instalments_enabled !== false; render(); })
       .catch(function (err) { document.getElementById('list').innerHTML = '<p class="is-error">' + Admin.esc(err.message) + '</p>'; });
   }
 
