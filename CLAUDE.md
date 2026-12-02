@@ -170,6 +170,8 @@ Plan, decisions and phases: `docs/podcast-plan.md`. Built on the `podcast` branc
   white. Drawn by `site/assets/js/admin/admin.js` (SECTIONS and ICONS; pages use `<body data-section="…">` and an empty
   `<header class="admin-bar">`); styles in `assets/css/admin/admin.css` (one rule per selector: change a value where its
   selector is, never add an override further down).
+  After changing admin pages or styles, run `tools/admin/layout-check.js` (paste it in the browser console of the
+  `shop-admin` preview): it checks field, button and checkbox alignment and overflow on every page at four widths.
   Every admin button has a `data-tip` saying what it does (shown as a tooltip by admin.js; `npm test` fails without it). API: `api/admin.js` routes actions from
   `api/_lib/admin/system.js` (health, activity) and `api/_lib/admin/podcast-*.js` (content, cohorts, students, automation);
   a new section adds its module there (unique action names). `admin_log` records each action's section.
