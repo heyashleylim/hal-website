@@ -55,7 +55,7 @@
 
 /* ---------- "12주 동안, 이렇게 함께해요" ---------- */
 .la-stack{display:flex;flex-direction:column;gap:20px}
-.la-part{background:var(--la-surface);border-radius:30px;padding:40px;display:flex;flex-direction:column;gap:16px}
+.la-part{background:var(--la-surface);border:1px solid var(--la-line);border-radius:30px;padding:40px;display:flex;flex-direction:column;gap:16px}
 .la-part__title{margin:0 0 4px;font:600 22px/1.45 var(--la-body);color:var(--la-ink)}
 .la-part p{font-size:16px;line-height:1.7}
 .la-part__quote{margin:8px 0 0;padding:16px 20px;background:var(--la-bg);border-left:3px solid var(--la-rose);border-radius:0 15px 15px 0}
@@ -65,15 +65,13 @@
 .la-prose{display:flex;flex-direction:column;gap:24px;text-align:center}
 .la-prose p{font-size:17px;line-height:1.8}
 .la-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.la-quote{margin:0;padding:28px;background:var(--la-surface);border-radius:20px;display:flex;flex-direction:column;gap:14px}
+.la-quote{margin:0;padding:28px;background:var(--la-surface);border:1px solid var(--la-line);border-radius:20px;display:flex;flex-direction:column;gap:14px}
 .la-quote p{font-size:16px;line-height:1.75}
 .la-quote footer{margin-top:auto;font-size:14px;color:var(--la-muted)}
-.la-jump{text-align:center}
-.la-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--la-ink-2);font-size:15px;text-decoration:none}
-.la-jump a:hover,.la-jump a:focus-visible{color:var(--la-accent)}
 .la-sec a:focus-visible{outline:3px solid var(--la-accent);outline-offset:3px;border-radius:6px}
 
 /* ---------- Price section ---------- */
+.la-sec.la-price{padding-top:72px}
 .la-price .la-in{gap:28px}
 .la-price__sub{margin-top:-16px;text-align:center;font:500 20px/1.5 var(--la-body);color:var(--la-accent)}
 .la-price__intro{text-align:center;font-size:17px;line-height:1.8;color:var(--la-ink-2)}
@@ -89,6 +87,8 @@
 .la-pc__price{font:400 46px/1.4 var(--la-head);color:var(--la-accent)}
 .la-pc__until{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .la-pc__until > p{font:600 17px/1.5 var(--la-body)}
+.la-pc__bonus{margin-top:26px;padding:20px 22px;background:var(--la-blush);border:1px dashed var(--la-rose);border-radius:20px;font-size:16px;line-height:1.6;color:var(--la-ink-2)}
+.la-pc .la-pc__bonus-title{margin-bottom:6px;font:700 17px/1.5 var(--la-body);color:var(--la-ink)}
 .la-pc .la-pc__list-title{margin-top:30px;font:600 17px/1.5 var(--la-body);text-align:left}
 .la-pc__list{list-style:none;margin:14px 0 0;padding:0;text-align:left;display:grid;gap:12px}
 .la-pc__list li{display:grid;grid-template-columns:14px 1fr;gap:10px;align-items:start;font-size:16px;line-height:1.5}
@@ -144,6 +144,7 @@
   .la-prose p{font-size:16px}
   .la-pair{grid-template-columns:1fr}
   .la-quote{padding:24px 20px}
+  .la-sec.la-price{padding-top:48px}
   .la-price__sub{font-size:18px;margin-top:-12px}
   .la-price__intro{font-size:15px}
   .la-pc{padding:32px 20px;border-radius:24px}
