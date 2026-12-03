@@ -8,7 +8,7 @@
  * at its end, so the page switches at that second without asking.
  *
  * → { slug, name, open, reason, now, checkout: { full, instalment }, promotion, current, regular }
- *   current / regular = { krw: { price, compare }, usd: { price, compare }, plan: { first, monthly, payments, total } | null,
+ *   current / regular = { krw: { price, compare }, usd: { price, compare }, plan: { first, monthly, payments, total, period: month|week } | null,
  *                         options: [{ key, label, note, krw, usd }] }   (amounts in won / cents; compare = null when none)
  */
 const pricing = require('./pricing.js');
@@ -20,7 +20,7 @@ function prices(p) {
   return {
     krw: pair(p.price_krw, p.compare_krw),
     usd: pair(p.price_usd, p.compare_usd),
-    plan: plan ? { first: plan.first, monthly: plan.monthly, payments: plan.payments, total: plan.total } : null,
+    plan: plan ? { first: plan.first, monthly: plan.monthly, payments: plan.payments, total: plan.total, period: plan.period } : null,
     options: pricing.priceOptions(p).map((o) => ({ key: o.key, label: String(o.label || ''), note: String(o.note || ''), krw: pair(o.price_krw, o.compare_krw), usd: pair(o.price_usd, o.compare_usd) })),
   };
 }

@@ -41,11 +41,16 @@ function vatRule(product, currency) {
   return currency === 'USD' && product.usd_vat === 'zero' ? 'zero' : 'taxable';
 }
 
-// The product's instalment plan (KRW only), or null: { first, monthly, count, payments, total }.
+// How often a plan charges after its first payment: 'month' (the default) or 'week' (Alex, 2026-12-03, for tests).
+const PERIODS = ['month', 'week'];
+const periodOf = (x) => (x === 'week' ? 'week' : 'month');
+
+// The product's instalment plan (KRW only), or null: { first, monthly, count, payments, total, period }.
+// `monthly` is the amount of each payment after the first, whatever the period.
 function instalmentPlan(product) {
   const { instalment_first: first, instalment_monthly: monthly, instalment_count: count } = product;
   if (first == null || monthly == null || count == null) return null;
-  return { first, monthly, count, payments: count + 1, total: first + monthly * count };
+  return { first, monthly, count, payments: count + 1, total: first + monthly * count, period: periodOf(product.instalment_period) };
 }
 
 /*
@@ -64,7 +69,7 @@ function discountedPlan(plan, discount = 0) {
   const monthly = Math.round((plan.monthly * total) / plan.total);
   const first = total - monthly * plan.count;
   if (monthly <= 0 || first <= 0) throw new PricingError('discount_too_big', 'the discount leaves an instalment at zero');
-  return { first, monthly, count: plan.count, payments: plan.payments, total };
+  return { first, monthly, count: plan.count, payments: plan.payments, total, period: periodOf(plan.period) };
 }
 
 // Is the product on sale at `now`? → { open, reason } with reason 'draft' | 'closed' | 'not_started' | 'ended'.
@@ -214,11 +219,13 @@ function quote(product, { currency = 'KRW', plan = 'full', discount = 0, addons 
   let subtotal = price;
   let mainAmount = price;
   let payments;
+  let period = null;
   if (plan === 'instalment') {
     const p = currency === 'KRW' ? instalmentPlan(product) : null;
     if (!p) throw new PricingError('no_plan', currency === 'KRW' ? 'this product has no instalment plan' : 'instalments are only available in KRW');
     if (addons.length) throw new PricingError('addon_plan', 'add-ons cannot be combined with the instalment plan yet');
     const d = discountedPlan(p, discount);
+    period = p.period;
     subtotal = p.total;
     mainAmount = d.total;
     payments = [{ number: 1, amount: d.first }];
@@ -247,7 +254,7 @@ function quote(product, { currency = 'KRW', plan = 'full', discount = 0, addons 
   const groups = vatGroups(items);
   const supply = groups.reduce((s, g) => s + g.supply, 0);
   const vat = groups.reduce((s, g) => s + g.vat, 0);
-  return { currency, plan, option, subtotal, discount, total, dueToday: payments[0].amount, vatRule: rule, supply, vat, payments, items, groups };
+  return { currency, plan, period, option, subtotal, discount, total, dueToday: payments[0].amount, vatRule: rule, supply, vat, payments, items, groups };
 }
 
 const priceIn = (product, currency) => (currency === 'KRW' ? product.price_krw : product.price_usd);
@@ -302,20 +309,50 @@ function billingDay(start) {
   return month === 2 && day === 29 ? 28 : Math.min(day, 30);
 }
 
+// The ISO weekday of a Seoul date 'YYYY-MM-DD': 1 = Monday … 7 = Sunday (a weekly plan's charge day).
+function weekday(date) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date));
+  if (!m) throw new PricingError('bad_schedule', 'not a date (YYYY-MM-DD)');
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).getUTCDay();
+  return d === 0 ? 7 : d;
+}
+
+// The charge day CiderPay is given for a plan started on `start`: the day of the month (billingDay), or for a
+// weekly plan the weekday (1 = Monday … 7 = Sunday).
+function chargeDay(start, period = 'month') {
+  return periodOf(period) === 'week' ? weekday(start) : billingDay(start);
+}
+
+function addDaysTo(date, n) {
+  const [y, mo, d] = date.split('-').map(Number);
+  const t = new Date(Date.UTC(y, mo - 1, d + n));
+  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`;
+}
+
 /*
  * Due dates of an instalment plan that starts on `start` ('YYYY-MM-DD', Seoul date) with `payments` charges:
- * the first is due that day, then one per month on the billing day (billingDay, or `day`), and on the month's
- * last day in shorter months (30 Jan → 28 or 29 Feb → 30 Mar).
+ * the first is due that day, then
+ *   month: one per month on the billing day (billingDay, or `day`), and on the month's last day in shorter months
+ *          (30 Jan → 28 or 29 Feb → 30 Mar);
+ *   week:  one per week on the weekday `day` (1 = Monday … 7 = Sunday; the start's weekday by default): the first
+ *          such day after the start, then every 7 days.
  */
-function schedule(start, payments, chargeDay = null) {
+function schedule(start, payments, chargeDayGiven = null, period = 'month') {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(start));
   if (!m || !Number.isInteger(payments) || payments < 1) throw new PricingError('bad_schedule', 'schedule needs a start date (YYYY-MM-DD) and a number of payments');
   const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
   if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) throw new PricingError('bad_schedule', 'not a real date');
-  // `day`: the billing day agreed with CiderPay when it differs from the start's (a plan paid after midnight).
-  const day0 = chargeDay == null ? billingDay(start) : chargeDay;
-  if (!Number.isInteger(day0) || day0 < 1 || day0 > 30) throw new PricingError('bad_schedule', 'the billing day must be 1–30');
   const dates = [`${m[1]}-${m[2]}-${m[3]}`];
+  if (periodOf(period) === 'week') {
+    const wd = chargeDayGiven == null ? weekday(start) : chargeDayGiven;
+    if (!Number.isInteger(wd) || wd < 1 || wd > 7) throw new PricingError('bad_schedule', 'the weekday must be 1–7');
+    let next = addDaysTo(dates[0], ((wd - weekday(start) + 7) % 7) || 7);
+    for (let i = 1; i < payments; i++) { dates.push(next); next = addDaysTo(next, 7); }
+    return dates;
+  }
+  // `day`: the billing day agreed with CiderPay when it differs from the start's (a plan paid after midnight).
+  const day0 = chargeDayGiven == null ? billingDay(start) : chargeDayGiven;
+  if (!Number.isInteger(day0) || day0 < 1 || day0 > 30) throw new PricingError('bad_schedule', 'the billing day must be 1–30');
   for (let i = 1; i < payments; i++) {
     const index = month - 1 + i;
     const y = year + Math.floor(index / 12);
@@ -337,4 +374,4 @@ function formatMoney(amount, currency) {
   return `${sign}₩${abs.toLocaleString('en-US')}`;
 }
 
-module.exports = { CURRENCIES, VAT_RATE, PricingError, vatSplit, vatRule, vatGroups, instalmentPlan, discountedPlan, saleState, promotionState, atTime, priceOptions, optionOf, options, quote, addonChoices, priceIn, compareIn, billingDay, schedule, formatMoney };
+module.exports = { CURRENCIES, VAT_RATE, PricingError, vatSplit, vatRule, vatGroups, instalmentPlan, discountedPlan, saleState, promotionState, atTime, priceOptions, optionOf, options, quote, addonChoices, priceIn, compareIn, billingDay, weekday, chargeDay, PERIODS, periodOf, schedule, formatMoney };

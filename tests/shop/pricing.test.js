@@ -85,7 +85,7 @@ test('a discount on an instalment plan: the total first, then every payment in p
   // A first payment that differs from the monthly one keeps its share; the first takes the rounding.
   const plan = { first: 500000, monthly: 300000, count: 3, payments: 4, total: 1400000 };
   const d = p.discountedPlan(plan, 100000); // 1,300,000 left: monthly 300000 × 13/14 = 278571.4 → 278571
-  assert.deepEqual(d, { first: 1300000 - 3 * 278571, monthly: 278571, count: 3, payments: 4, total: 1300000 });
+  assert.deepEqual(d, { first: 1300000 - 3 * 278571, monthly: 278571, count: 3, payments: 4, total: 1300000, period: 'month' });
   assert.equal(d.first, 464287);
   // The payments always add up to the new total, whatever the discount.
   for (let off = 1; off < 1400000; off += 9973) {

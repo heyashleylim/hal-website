@@ -98,20 +98,22 @@ async function createOrder({ product, currency, plan, option = null, billing, ad
 }
 
 /*
- * The terms of an instalment order (pure): { first, monthly, count, day } from its quote, the plan starting on
- * `start` (Seoul date). `day` is the day of the month CiderPay charges (pricing.billingDay).
+ * The terms of an instalment order (pure): { first, monthly, count, day, period } from its quote, the plan starting
+ * on `start` (Seoul date). period 'month': `day` is the day of the month CiderPay charges (pricing.billingDay);
+ * 'week': the weekday, 1 = Monday … 7 = Sunday. `monthly` is each later payment, whatever the period.
  */
 function planTerms(offer, start) {
   if (offer.plan !== 'instalment') return null;
   const [first, ...rest] = offer.payments.map((p) => p.amount);
   if (!rest.length || rest.some((n) => n !== rest[0])) throw new Error('an instalment plan has one first payment, then equal monthly payments');
-  return { first, monthly: rest[0], count: rest.length, day: pricing.billingDay(start) };
+  const period = pricing.periodOf(offer.period);
+  return { first, monthly: rest[0], count: rest.length, day: pricing.chargeDay(start, period), period };
 }
 
 // The schedule of an instalment order: [{ number, due_date, amount }] (pure). Number 1 is paid at checkout.
 function planRows(terms, start) {
   if (!terms) return [];
-  return pricing.schedule(start, terms.count + 1, terms.day).map((date, i) => ({ number: i + 1, due_date: date, amount: i === 0 ? terms.first : terms.monthly }));
+  return pricing.schedule(start, terms.count + 1, terms.day, terms.period).map((date, i) => ({ number: i + 1, due_date: date, amount: i === 0 ? terms.first : terms.monthly }));
 }
 
 /*

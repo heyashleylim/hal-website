@@ -46,9 +46,10 @@
 
       <p class="admin-h3">Instalment plan <span class="hint">KRW only; leave all three empty for none</span></p>
       <p class="admin-form__wide form-warn" id="plans-off" hidden>Instalment plans are switched off in <a href="/admin/shop/settings/">Shop → Settings</a> ("Sell instalment plans"): the checkout and the pages linked to this product sell in full only, and their instalment buttons keep the link written in the page.</p>
+      <label>Charged every <span class="hint">after the first payment; weekly is for tests</span><select name="instalment_period"><option value="month">Month</option><option value="week">Week (tests)</option></select></label>
       <label>First payment (₩) <span class="hint">charged at checkout</span><input name="instalment_first" inputmode="numeric" placeholder="930000"></label>
-      <label>Monthly payment (₩)<input name="instalment_monthly" inputmode="numeric" placeholder="930000"></label>
-      <label>Number of monthly payments <span class="hint">after the first one</span><input name="instalment_count" type="number" min="1" max="24" inputmode="numeric" placeholder="2"></label>
+      <label>Monthly payment (₩) <span class="hint">each payment after the first</span><input name="instalment_monthly" inputmode="numeric" placeholder="930000"></label>
+      <label>Number of later payments <span class="hint">after the first one</span><input name="instalment_count" type="number" min="1" max="24" inputmode="numeric" placeholder="2"></label>
 
       <p class="admin-h3" id="promo-title">Promotion <span class="hint">optional: from the start to the end (Seoul time) the checkout and the pages linked to this product sell at these prices, with the regular price crossed out. Before and after, nothing changes. An empty price keeps the regular one</span></p>
       <p class="admin-form__wide small" id="promo-state" hidden></p>
@@ -211,7 +212,7 @@
       id: p.id, name: p.name, slug: p.slug, status: p.status, sale_starts_at: Admin.kstInput(p.sale_starts_at), sale_ends_at: Admin.kstInput(p.sale_ends_at),
       price_krw: p.price_krw == null ? '' : p.price_krw, price_usd: Admin.dollars(p.price_usd), usd_vat: p.usd_vat,
       instalment_first: p.instalment_first == null ? '' : p.instalment_first, instalment_monthly: p.instalment_monthly == null ? '' : p.instalment_monthly,
-      instalment_count: p.instalment_count == null ? '' : p.instalment_count,
+      instalment_count: p.instalment_count == null ? '' : p.instalment_count, instalment_period: p.instalment_period || 'month',
       purchase_tag: p.purchase_tag, extra_tags: (p.extra_tags || []).join(', '), legacy_ids: (p.legacy_ids || []).join(', '),
       compare_krw: p.compare_krw == null ? '' : p.compare_krw, compare_usd: Admin.dollars(p.compare_usd),
       reward_kind: p.reward_kind || '', reward_percent: p.reward_percent == null ? '' : p.reward_percent,
@@ -359,7 +360,7 @@
       id: f.id.value || undefined, name: f.name.value, slug: f.slug.value, status: f.status.value,
       sale_starts_at: f.sale_starts_at.value, sale_ends_at: f.sale_ends_at.value,
       price_krw: f.price_krw.value.replace(/[,\s₩]/g, ''), price_usd: f.price_usd.value.replace(/[\s$]/g, ''), usd_vat: f.usd_vat.value,
-      instalment_first: f.instalment_first.value.replace(/[,\s₩]/g, ''), instalment_monthly: f.instalment_monthly.value.replace(/[,\s₩]/g, ''), instalment_count: f.instalment_count.value,
+      instalment_first: f.instalment_first.value.replace(/[,\s₩]/g, ''), instalment_monthly: f.instalment_monthly.value.replace(/[,\s₩]/g, ''), instalment_count: f.instalment_count.value, instalment_period: f.instalment_period.value,
       purchase_tag: f.purchase_tag.value, extra_tags: f.extra_tags.value, legacy_ids: f.legacy_ids.value,
       addon_ids: Array.prototype.filter.call(form.querySelectorAll('input[name=addon_ids]'), function (x) { return x.checked; }).map(function (x) { return x.value; }),
       addon_only: f.addon_only.checked, ask_address: f.ask_address.checked, compare_krw: f.compare_krw.value.replace(/[,\s₩]/g, ''), compare_usd: f.compare_usd.value.replace(/[\s$]/g, ''),

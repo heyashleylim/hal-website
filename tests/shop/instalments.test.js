@@ -96,7 +96,7 @@ test('which instalment a charge is for: turnSeq 0 is the first; without it, the 
 
 test('an order’s plan: its terms and schedule, from the quote', () => {
   const q = pricing.quote(product, { currency: 'KRW', plan: 'instalment' });
-  assert.deepEqual(orders.planTerms(q, '2026-11-10'), { first: 930000, monthly: 930000, count: 2, day: 10 });
+  assert.deepEqual(orders.planTerms(q, '2026-11-10'), { first: 930000, monthly: 930000, count: 2, day: 10, period: 'month' });
   assert.equal(orders.planTerms(pricing.quote(product, { currency: 'KRW' }), '2026-11-10'), null);
   assert.deepEqual(orders.planRows(orders.planTerms(q, '2026-12-31'), '2026-12-31'),
     [{ number: 1, due_date: '2026-12-31', amount: 930000 }, { number: 2, due_date: '2027-01-30', amount: 930000 }, { number: 3, due_date: '2027-02-28', amount: 930000 }]);
@@ -104,7 +104,30 @@ test('an order’s plan: its terms and schedule, from the quote', () => {
   assert.deepEqual(orders.planRows({ ...terms, day: 10 }, '2026-11-11').map((r) => r.due_date), ['2026-11-11', '2026-12-10', '2027-01-10']);
   // With a coupon: the first payment absorbs the rounding.
   const d = pricing.quote({ ...product, instalment_first: 500000, instalment_monthly: 300000, instalment_count: 3 }, { currency: 'KRW', plan: 'instalment', discount: 100000 });
-  assert.deepEqual(orders.planTerms(d, '2026-11-10'), { first: 464287, monthly: 278571, count: 3, day: 10 });
+  assert.deepEqual(orders.planTerms(d, '2026-11-10'), { first: 464287, monthly: 278571, count: 3, day: 10, period: 'month' });
+});
+
+test('a weekly plan (tests, Alex 2026-12-03): weekday terms, a date every 7 days, CiderPay WEEK', () => {
+  const weekly = { ...product, instalment_period: 'week' };
+  const q = pricing.quote(weekly, { currency: 'KRW', plan: 'instalment' });
+  assert.equal(q.period, 'week');
+  // 2026-12-03 is a Thursday (4).
+  const t = orders.planTerms(q, '2026-12-03');
+  assert.deepEqual(t, { first: 930000, monthly: 930000, count: 2, day: 4, period: 'week' });
+  assert.deepEqual(orders.planRows(t, '2026-12-03').map((r) => r.due_date), ['2026-12-03', '2026-12-10', '2026-12-17']);
+  // Paid after midnight (Friday): the first date is that day, the next ones on the agreed Thursday.
+  assert.deepEqual(orders.planRows(t, '2026-12-04').map((r) => r.due_date), ['2026-12-04', '2026-12-10', '2026-12-17']);
+  // Across a month and a year.
+  assert.deepEqual(pricing.schedule('2026-12-27', 3, null, 'week'), ['2026-12-27', '2027-01-03', '2027-01-10']);
+  assert.equal(pricing.weekday('2026-12-27'), 7);
+  assert.equal(pricing.weekday('2026-12-28'), 1);
+  assert.throws(() => pricing.schedule('2026-12-03', 3, 8, 'week'), (e) => e.code === 'bad_schedule');
+  // Old orders without a period stay monthly.
+  assert.deepEqual(orders.planRows({ first: 1, monthly: 1, count: 1, day: 10 }, '2026-11-10').map((r) => r.due_date), ['2026-11-10', '2026-12-10']);
+  const req = ciderpay.planRequest({ order, productName: '테스트', billing, terms: t, start: '2026-12-03' }, env);
+  assert.equal(req.periodDateType, 'WEEK');
+  assert.equal(req.periodDateVal, '4');
+  assert.equal(req.limitDateStr, '2026-12-24'); // 7 days after the last date
 });
 
 test('offers: the instalment plan only when the shop sells plans', () => {
@@ -209,7 +232,7 @@ test('one checkout: 일시불 or 분할 결제 under the card, the plan’s line
   assert.match(html, /<input type="hidden" name="shown_plan" value="full">/);
   assert.match(html, /co-method-paypal/);
   assert.match(html, /₩2,690,000 결제하기 →/);
-  assert.deepEqual(dataOf(html).instalments, { first: 930000, monthly: 930000, count: 2, payments: 3, total: 2790000, day: dataOf(html).instalments.day, vatRule: 'taxable' });
+  assert.deepEqual(dataOf(html).instalments, { first: 930000, monthly: 930000, count: 2, payments: 3, total: 2790000, period: 'month', day: dataOf(html).instalments.day, vatRule: 'taxable' });
   // Opened with PayPal: the plan choice is there but hidden (won only).
   assert.match(page.checkoutPage({ product, offers: instOffers, currency: 'USD' }), /<fieldset class="co-plans" data-cur="KRW" hidden>/);
   // Plans not sold: no choice at all.
@@ -307,4 +330,16 @@ test('instalment link page: which instalment, its amount, one button', () => {
   assert.match(html, /2026년 12월 25일/);
   assert.doesNotMatch(html, /googletagmanager/); // the address is the order's key
   assert.match(page.instalmentPayPage({ order: o, row: row(2, 'failed'), count: 3, state: 'ended' }), /사용할 수 없는 결제 링크예요/);
+});
+
+test('checkout of a weekly plan: 매주 and the weekday instead of 매월', () => {
+  const weekly = { ...product, instalment_period: 'week' };
+  const html = page.checkoutPage({ product: weekly, offers: orders.offers(weekly, undefined, { instalments: true }), currency: 'KRW', plan: 'instalment' });
+  assert.match(html, /이후 매주 [월화수목금토일]요일 ₩930,000씩 2회 · 총 ₩2,790,000/);
+  assert.match(html, /이후 매주 같은 요일에 자동으로 결제돼요/);
+  assert.match(html, /<dt data-plan-monthly-label>이후 매주 [월화수목금토일]요일 · 2회<\/dt>/);
+  assert.doesNotMatch(html, /매월/);
+  const data = JSON.parse(/<script type="application\/json" id="co-data">([\s\S]*?)<\/script>/.exec(html)[1]);
+  assert.match(String(data.instalments.day), /^[월화수목금토일]$/);
+  assert.equal(data.planTexts.note, '이후 매주 {day}요일 {monthly}씩 {count}회 · 총 {total}');
 });

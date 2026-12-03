@@ -208,7 +208,10 @@ function planRequest({ order, productName, billing, terms, start }, env = proces
   if (terms.first < 1000 || terms.monthly < 1000) throw new PayError('unavailable', `CiderPay's minimum is ₩1,000 (asked: ${terms.first} then ${terms.monthly})`);
   const mobile = localMobile(billing.phone);
   if (!mobile) throw new PayError('unavailable', 'an instalment plan needs a mobile number');
-  const last = pricing.schedule(start, terms.count + 1).at(-1);
+  // Weekly (Alex, 2026-12-03, for tests): WEEK with the weekday 1 = Monday … 7 = Sunday. CiderPay's documentation
+  // only explains periodDateVal for MONTH (the day) and YEAR (the month): the weekday numbering is our assumption.
+  const weekly = terms.period === 'week';
+  const last = pricing.schedule(start, terms.count + 1, weekly ? terms.day : null, terms.period).at(-1);
   const sig = signature(order, env);
   const back = config.callbackUrl('ciderpay', env);
   return {
@@ -226,7 +229,7 @@ function planRequest({ order, productName, billing, terms, start }, env = proces
     payFeedbackUrl: back,    // each charge, paid or failed
     payVar1: order.token,
     payVar2: sig,
-    periodDateType: 'MONTH',
+    periodDateType: weekly ? 'WEEK' : 'MONTH',
     periodDateVal: String(terms.day),
     firstBillingType: 'MUST_FIRST_PAYMENT',
     firstPrice: terms.first,

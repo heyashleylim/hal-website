@@ -557,7 +557,7 @@ link, and can move back the same way if something is wrong.
 |---|---|---|---|
 | O1 | Confirm the tax findings of 3.7: USD / PayPal sales taxable at 10%? Which exchange rate and date? | Accountant | Phase 4 (reports); the default is in place |
 | O2 | Cash referral rewards: 22% other income or 3.3% business income, the ₩50,000 threshold, and how Ashley collects the identification needed for the payment statement. How to show credit and discounts. | Accountant | Phase 6 |
-| O3 | Does CiderPay retry a failed monthly charge by itself, and can a plan run weekly for testing (`WEEK` is in the documentation)? | CiderPay support, or the first test | Phase 3 testing |
+| O3 | Does CiderPay retry a failed monthly charge by itself, and can a plan run weekly for testing (`WEEK` is in the documentation)? Weekly is built (section 21); its weekday numbering is unconfirmed. | CiderPay support, or the first test | Phase 3 testing |
 | O4 | Check in the PayPal dashboard whether "Pay Later" messaging is offered to this (Korean) account. If it is, the banner can be added next to our own line. | Alex | Nothing |
 
 Answered on 2026-11-10: PayPal account country (Korea), today's AC tags (`purchased_…`, from the AC plugin),
@@ -1133,3 +1133,19 @@ crossed-out price; at the end it goes back. And a page's pricing section reads t
   as on the page today; the page's refund promise (full refund until the first session) is longer than the shop's
   14-day plan rule.
 
+## 21. Weekly instalment plans for testing (2026-12-03)
+
+Alex asked for a product with daily instalments, to see real second and third charges without waiting two months.
+CiderPay's 정기 결제 has no daily cycle: `periodDateType` is `MONTH`, `WEEK` or `YEAR` only (developer docs,
+정기 결제 승인 요청). So a plan can now charge every **week**:
+
+- `shop_products.instalment_period` (`month` by default, or `week`; migration 026), set in the admin under
+  Instalment plan → "Charged every". A weekly product shows a warning that it is for tests.
+- An order keeps `plan_terms.period`; orders without it are monthly. `plan_terms.day` is the weekday for a weekly
+  plan (1 = Monday … 7 = Sunday), the day of the month otherwise.
+- `pricing.schedule(start, n, day, 'week')`: today, then the first agreed weekday after it, then every 7 days.
+- CiderPay is sent `periodDateType: WEEK`, `periodDateVal` = that weekday. **Assumption:** the docs explain
+  `periodDateVal` for MONTH (day) and YEAR (month) only, so the weekday numbering is a guess. The first real weekly
+  plan confirms it: check that the second charge arrives on the expected day (or ask CiderPay support).
+- The checkout says "이후 매주 목요일 ₩1,000씩 2회" and "매주 같은 요일에 자동으로 결제돼요" (new copy).
+- Preview test product: `test-plan` (₩1,000 + 2 × ₩1,000, tag `test_shop_plan`), preview database only.

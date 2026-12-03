@@ -431,7 +431,12 @@ function checkoutPage({ product, offers, currency, addons = {}, values = {}, err
   };
   // The plan with the coupon applied (its discount is on the plan's total, then spread over every payment).
   const planNow = instalmentOffer ? pricing.quote(product, { currency: 'KRW', plan: 'instalment', discount: applied && applied.planOff != null ? applied.planOff : 0 }) : null;
-  const billDay = pricing.billingDay(ledger.seoul(new Date()).date);
+  // The charge day shown: the day of the month, or for a weekly plan the weekday's name (월…일).
+  const planWeekly = Boolean(planNow && planNow.period === 'week');
+  const todaySeoul = ledger.seoul(new Date()).date;
+  const billDay = planWeekly ? pc.weekdays[pricing.weekday(todaySeoul) - 1] : pricing.billingDay(todaySeoul);
+  const pcNote = planWeekly ? pc.choiceNoteWeek : pc.choiceNote;
+  const pcEach = planWeekly ? pc.monthlyWeek : pc.monthly;
 
   // How to pay: card (won, CiderPay) or PayPal (dollars). Only the methods this product and this site can take.
   // With an instalment plan on sale, the card offers 일시불 or 분할 결제 (prices in won; hidden while PayPal is picked).
@@ -446,9 +451,9 @@ function checkoutPage({ product, offers, currency, addons = {}, values = {}, err
         ${choice({ name: 'plan', value: 'full', id: 'co-plan-full', checked: !planMode, title: esc(pc.full), price: `${compares.KRW != null && compares.KRW > fullPrice.total ? `<s><span class="sr-only">${esc(copy.promo.regular)} </span>${esc(pricing.formatMoney(compares.KRW, 'KRW'))}</s> ` : ''}<strong data-plan-full>${esc(pricing.formatMoney(fullPrice.total - fullOff, 'KRW'))}</strong>` })}
         ${choice({ name: 'plan', value: 'instalment', id: 'co-plan-instalment', checked: planMode, title: esc(pc.instalment),
     price: `<strong data-plan-first>${esc(pc.todayPrice(pricing.formatMoney(t.first, 'KRW')))}</strong>`,
-    note: `<span data-plan-note>${esc(pc.choiceNote(billDay, pricing.formatMoney(t.monthly, 'KRW'), t.count, pricing.formatMoney(planNow.total, 'KRW')))}</span>${promoOn && product.regular && product.regular.plan && product.regular.plan.total > instalmentOffer.total ? ` <s class="co-choice__was"><span class="sr-only">${esc(copy.promo.regular)} </span>${esc(pricing.formatMoney(product.regular.plan.total, 'KRW'))}</s>` : ''}` })}
+    note: `<span data-plan-note>${esc(pcNote(billDay, pricing.formatMoney(t.monthly, 'KRW'), t.count, pricing.formatMoney(planNow.total, 'KRW')))}</span>${promoOn && product.regular && product.regular.plan && product.regular.plan.total > instalmentOffer.total ? ` <s class="co-choice__was"><span class="sr-only">${esc(copy.promo.regular)} </span>${esc(pricing.formatMoney(product.regular.plan.total, 'KRW'))}</s>` : ''}` })}
         </div>
-        <p class="co-plan-note" data-plan-only${planMode ? '' : ' hidden'}>${esc(pc.note)}</p>
+        <p class="co-plan-note" data-plan-only${planMode ? '' : ' hidden'}>${esc(planWeekly ? pc.noteWeek : pc.note)}</p>
       </fieldset>`;
   }
   const methodStep = `<div class="co-choices co-choices--methods">
@@ -463,7 +468,7 @@ function checkoutPage({ product, offers, currency, addons = {}, values = {}, err
     slug: product.slug, currency, plan: offer.plan, payLabel,
     // The product's instalment plan before any discount (checkout.js spreads a coupon over it like pricing.discountedPlan).
     instalments: instalmentOffer ? { ...pricing.instalmentPlan(product), day: billDay, vatRule: pricing.vatRule(product, 'KRW') } : null,
-    planTexts: instalmentOffer ? { today: pc.todayPrice('{price}'), note: pc.choiceNote('{day}', '{monthly}', '{count}', '{total}'), monthly: pc.monthly('{day}', '{count}'), each: pc.each('{price}') } : null, payTemplate: copy.pay('{price}'), vatTemplate: copy.summary.vat('{price}'), paying: copy.paying,
+    planTexts: instalmentOffer ? { today: pc.todayPrice('{price}'), note: pcNote('{day}', '{monthly}', '{count}', '{total}'), monthly: pcEach('{day}', '{count}'), each: pc.each('{price}') } : null, payTemplate: copy.pay('{price}'), vatTemplate: copy.summary.vat('{price}'), paying: copy.paying,
     errors: copy.errors, problems: copy.problems, emailTypo: copy.emailTypo('{email}'), emailTypoUse: copy.emailTypoUse,
     search: { open: copy.fields.search, again: copy.fields.searchAgain, failed: copy.fields.searchFailed },
     postcode: { kr: copy.fields.postcode, other: copy.fields.postcodeOptional },
@@ -487,7 +492,7 @@ function checkoutPage({ product, offers, currency, addons = {}, values = {}, err
           ${planNow ? (() => {
     const t = planTerms(planNow);
     return `<div class="co-order__row co-order__row--plan" data-plan-row${planMode ? '' : ' hidden'}><dt>${esc(pc.today)}</dt><dd data-plan-today>${esc(pricing.formatMoney(t.first, 'KRW'))}</dd></div>
-          <div class="co-order__row co-order__row--plan" data-plan-row${planMode ? '' : ' hidden'}><dt data-plan-monthly-label>${esc(pc.monthly(billDay, t.count))}</dt><dd data-plan-monthly>${esc(pc.each(pricing.formatMoney(t.monthly, 'KRW')))}</dd></div>`;
+          <div class="co-order__row co-order__row--plan" data-plan-row${planMode ? '' : ' hidden'}><dt data-plan-monthly-label>${esc(pcEach(billDay, t.count))}</dt><dd data-plan-monthly>${esc(pc.each(pricing.formatMoney(t.monthly, 'KRW')))}</dd></div>`;
   })() : ''}`;
 
   let n = 0;

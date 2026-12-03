@@ -102,6 +102,11 @@ const copy = {
     today: '오늘 결제',
     monthly: (day, count) => `이후 매월 ${day}일 · ${count}회`,
     each: (amount) => `${amount}씩`,
+    // A weekly plan (Alex, 2026-12-03, for tests): the same lines with 매주 and the weekday. New copy, to review.
+    weekdays: ['월', '화', '수', '목', '금', '토', '일'],
+    choiceNoteWeek: (day, monthly, count, total) => `이후 매주 ${day}요일 ${monthly}씩 ${count}회 · 총 ${total}`,
+    noteWeek: '다음 화면에서 카드를 등록하면 첫 결제가 바로 진행되고, 이후 매주 같은 요일에 자동으로 결제돼요.',
+    monthlyWeek: (day, count) => `이후 매주 ${day}요일 · ${count}회`,
   },
 
   // Field problems. Keys are the codes api/_lib/shop/validate.js returns.

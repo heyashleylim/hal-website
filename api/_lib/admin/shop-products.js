@@ -207,6 +207,9 @@ function productInput(input) {
   if (parts !== 0 && parts !== 3) throw userError('The instalment plan needs all three: first payment, monthly payment and number of monthly payments (or leave all three empty)');
   if (parts === 3 && price_krw == null) throw userError('The instalment plan is for KRW: add a KRW price');
   if (parts === 3 && price_options.length) throw userError('Pricing options and an instalment plan can’t be combined yet: remove one');
+  // How often the plan charges after its first payment: month (default) or week (for tests, Alex 2026-12-03).
+  const instalment_period = String(input.instalment_period || 'month');
+  if (!pricing.PERIODS.includes(instalment_period)) throw userError('The instalment plan charges every month or every week');
 
   const sale_starts_at = seoulTime(input.sale_starts_at, 'Sale start');
   const sale_ends_at = seoulTime(input.sale_ends_at, 'Sale end');
@@ -262,7 +265,7 @@ function productInput(input) {
     if (reward_krw == null && reward_usd == null) throw userError('Give the referral reward in won, in dollars, or both (or choose no reward)');
   }
   const promotion = promoInput(input, { price_krw, price_usd, instalment_count, price_options });
-  return { name, slug, status, sale_starts_at, sale_ends_at, price_krw, price_usd, instalment_first, instalment_monthly, instalment_count, usd_vat, purchase_tag, extra_tags, legacy_ids, content, addon_ids, addon_only, ask_address, compare_krw, compare_usd, price_options, reward_kind, reward_percent, reward_krw, reward_usd, ...promotion };
+  return { name, slug, status, sale_starts_at, sale_ends_at, price_krw, price_usd, instalment_first, instalment_monthly, instalment_count, instalment_period, usd_vat, purchase_tag, extra_tags, legacy_ids, content, addon_ids, addon_only, ask_address, compare_krw, compare_usd, price_options, reward_kind, reward_percent, reward_krw, reward_usd, ...promotion };
 }
 
 // Every way the product can be bought, priced: [{ currency, plan, option, total, dueToday, vat, payments, label }]
@@ -280,6 +283,7 @@ function warnings(product, all = []) {
   const out = [];
   const plan = pricing.instalmentPlan(product);
   if (plan && product.price_krw != null && plan.total < product.price_krw) out.push('The instalment plan adds up to less than the pay-in-full price.');
+  if (plan && plan.period === 'week') out.push('The instalment plan charges every week: meant for tests (CiderPay’s weekly cycle hasn’t been tried yet).');
   if (product.status === 'open' && !product.purchase_tag) out.push('No purchase tag: buyers would not be tagged in ActiveCampaign.');
   if (product.compare_krw != null && product.price_krw != null && product.compare_krw <= product.price_krw) out.push('The regular KRW price is not higher than the price, so it is not shown.');
   if (product.compare_usd != null && product.price_usd != null && product.compare_usd <= product.price_usd) out.push('The regular USD price is not higher than the price, so it is not shown.');
@@ -314,7 +318,7 @@ function shape(row, now, all = []) {
   return { ...row, sale: pricing.saleState(row, now), promotion: pricing.promotionState(row, now), options: priced(pricing.atTime(row, now)), warnings: warnings(row, all) };
 }
 
-const COLUMNS = ['name', 'slug', 'status', 'sale_starts_at', 'sale_ends_at', 'price_krw', 'price_usd', 'instalment_first', 'instalment_monthly', 'instalment_count', 'usd_vat', 'purchase_tag', 'extra_tags', 'legacy_ids', 'content', 'addon_ids', 'addon_only', 'ask_address', 'compare_krw', 'compare_usd', 'price_options', 'reward_kind', 'reward_percent', 'reward_krw', 'reward_usd', 'promo_starts_at', 'promo_ends_at', 'promo'];
+const COLUMNS = ['name', 'slug', 'status', 'sale_starts_at', 'sale_ends_at', 'price_krw', 'price_usd', 'instalment_first', 'instalment_monthly', 'instalment_count', 'instalment_period', 'usd_vat', 'purchase_tag', 'extra_tags', 'legacy_ids', 'content', 'addon_ids', 'addon_only', 'ask_address', 'compare_krw', 'compare_usd', 'price_options', 'reward_kind', 'reward_percent', 'reward_krw', 'reward_usd', 'promo_starts_at', 'promo_ends_at', 'promo'];
 const CAST = { promo: '::jsonb', promo_starts_at: '::timestamptz', promo_ends_at: '::timestamptz', extra_tags: '::text[]', legacy_ids: '::int[]', addon_ids: '::int[]', addon_only: '::boolean', ask_address: '::boolean', content: '::jsonb', price_options: '::jsonb', sale_starts_at: '::timestamptz', sale_ends_at: '::timestamptz' };
 const JSON_COLUMNS = new Set(['content', 'price_options', 'promo']);
 
@@ -396,7 +400,7 @@ const actions = {
     const product = pricing.atTime(await db.one('SELECT * FROM shop_products WHERE slug = $1', [slug]));
     if (!product) throw userError('product not found', 404);
     const q = pricing.quote(product, { currency: String(input.currency || 'KRW').toUpperCase(), plan: String(input.plan || 'full'), option: input.option ? String(input.option) : null });
-    const dates = pricing.schedule(ledger.seoul(new Date()).date, q.payments.length);
+    const dates = pricing.schedule(ledger.seoul(new Date()).date, q.payments.length, null, q.period || 'month');
     return {
       product: { slug: product.slug, name: product.name },
       sale: pricing.saleState(product),

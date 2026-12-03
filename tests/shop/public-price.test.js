@@ -13,7 +13,7 @@ const at = (s) => new Date(s);
 test('during the promotion: the promotion prices now, the regular ones for its end', () => {
   const r = publicPrice.build(la, { now: at('2026-12-03T00:00:00+09:00'), instalments: true });
   assert.deepEqual(r.current.krw, { price: 1690000, compare: 2190000 });
-  assert.deepEqual(r.current.plan, { first: 590000, monthly: 590000, payments: 3, total: 1770000 });
+  assert.deepEqual(r.current.plan, { first: 590000, monthly: 590000, payments: 3, total: 1770000, period: 'month' });
   assert.deepEqual(r.regular.krw, { price: 2190000, compare: null });
   assert.deepEqual(r.promotion, { state: 'active', label: '얼리버드', ends_at: '2026-12-06T14:59:59.000Z' });
   assert.deepEqual(r.checkout, { full: '/checkout/lifeartist', instalment: '/checkout/lifeartist?plan=instalment' });

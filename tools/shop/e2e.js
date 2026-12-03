@@ -39,6 +39,9 @@ async function main() {
   const from = () => ({ 'x-forwarded-for': `198.51.100.${++net}` });
 
   try {
+    // Start from the default settings whatever the database holds (the preview may sell plans for real tests):
+    // inside the rolled-back transaction, so nothing is changed.
+    await sql('DELETE FROM shop_settings');
     // ---------- products ----------
     group('Products');
     const eft = await admin('shop-product-save', { name: 'EFT 태핑 마스터클래스', slug: 'e2e-eft', status: 'open', price_krw: '220000', purchase_tag: 'purchased_eft', extra_tags: 'customer', content: { summary: '100분 마스터클래스', included: '상황별 태핑 스크립트\n1년 다시보기', page: '/eft' } });
@@ -1188,7 +1191,7 @@ async function main() {
     let ip1 = await planOrder(301, { agree: false });
     check('the buyer is sent to CiderPay’s agreement page', ip1.res.status === 200 && ip1.b.redirect.startsWith(base + '/__fake/ciderpay/plan?id='));
     const startDay = todayKst;
-    const terms1 = { first: 930000, monthly: 930000, count: 2, day: pricingMod.billingDay(startDay) };
+    const terms1 = { first: 930000, monthly: 930000, count: 2, day: pricingMod.billingDay(startDay), period: 'month' };
     eq('the order: a plan of 3 payments, ₩930,000 now', [ip1.o.plan, ip1.o.total, ip1.o.due_today, ip1.o.status, ip1.o.plan_status, keysSorted(ip1.o.plan_terms), ip1.o.provider_request], ['instalment', 2790000, 930000, 'awaiting_payment', null, keysSorted(terms1), ip1.pid]);
     eq('its schedule is written with it, nothing paid', (await planRowsOf(ip1.o.id)).map((x) => [x.number, x.amount, x.status]), [[1, 930000, 'due'], [2, 930000, 'due'], [3, 930000, 'due']]);
     let planBody = fake.plans.get(ip1.pid).body;
@@ -1196,6 +1199,23 @@ async function main() {
       [planBody.firstBillingType, planBody.firstPrice, planBody.price, planBody.periodDateType, planBody.periodDateVal, planBody.customMobile, planBody.var1, planBody.payVar1, planBody.var2 === planBody.payVar2 && planBody.var2.length === 32],
       ['MUST_FIRST_PAYMENT', 930000, 930000, 'MONTH', String(terms1.day), '01012345678', ip1.o.token, ip1.o.token, true]);
     eq('…ending 7 days after the last due date', planBody.limitDateStr, plansMod.addDays(ordersMod.planRows(terms1, startDay)[2].due_date, 7));
+
+    group('Instalments: a weekly plan (tests)');
+    mj = await admin('shop-product-save', { name: 'E2E weekly', slug: 'e2e-weekly', status: 'open', price_krw: '3000', instalment_first: '1000', instalment_monthly: '1000', instalment_count: '2', instalment_period: 'week', purchase_tag: 'purchased_e2e_weekly', content: {} });
+    check('a product can charge every week, with a warning that it is for tests', !mj.error && mj.product && mj.product.instalment_period === 'week' && (mj.product.warnings || []).some((w) => /every week/.test(w)));
+    html = await (await get('/checkout/e2e-weekly?plan=instalment')).text();
+    check('its checkout says 매주 and the weekday', /이후 매주 [월화수목금토일]요일 ₩1,000씩 2회 · 총 ₩3,000/.test(html) && !html.includes('매월'));
+    const wRes = await postJson('/api/shop?action=order', buyer(331, { slug: 'e2e-weekly', plan: 'instalment' }), from());
+    const wB = await wRes.json();
+    const wPid = wB.redirect ? new URL(wB.redirect).searchParams.get('id') : null;
+    const wo = await orderOf('buyer331@example.com');
+    const wTerms = { first: 1000, monthly: 1000, count: 2, day: pricingMod.weekday(startDay), period: 'week' };
+    eq('the order keeps the weekly terms', keysSorted(wo && wo.plan_terms), keysSorted(wTerms));
+    eq('its schedule: today, then 7 and 14 days later', (await planRowsOf(wo.id)).map((x) => x.due_date), [startDay, plansMod.addDays(startDay, 7), plansMod.addDays(startDay, 14)]);
+    const wBody = wPid && fake.plans.get(wPid) ? fake.plans.get(wPid).body : {};
+    eq('CiderPay is asked for WEEK on that weekday, ending 7 days after the last date', [wBody.periodDateType, wBody.periodDateVal, wBody.firstPrice, wBody.price, wBody.limitDateStr], ['WEEK', String(wTerms.day), 1000, 1000, plansMod.addDays(startDay, 21)]);
+    r = await get(`/__fake/ciderpay/plan-do?id=${wPid}&act=agree`);
+    eq('paid after agreeing: the dates stay weekly', (await planRowsOf(wo.id)).map((x) => [x.due_date, x.status]), [[startDay, 'paid'], [plansMod.addDays(startDay, 7), 'due'], [plansMod.addDays(startDay, 14), 'due']]);
 
     group('Instalments: agreement and first payment');
     r = await get(`/__fake/ciderpay/plan-do?id=${ip1.pid}&act=agree`);

@@ -17,6 +17,9 @@ test('product form → stored columns', () => {
   assert.equal(p.price_krw, 2690000);
   assert.equal(p.price_usd, 229900); // cents
   assert.deepEqual([p.instalment_first, p.instalment_monthly, p.instalment_count], [930000, 930000, 2]);
+  assert.equal(p.instalment_period, 'month'); // the default
+  assert.equal(products.productInput({ ...nsmb, instalment_period: 'week' }).instalment_period, 'week');
+  assert.throws(() => products.productInput({ ...nsmb, instalment_period: 'day' }), /every month or every week/);
   assert.deepEqual(p.extra_tags, ['customer', 'nsmb']);
   assert.deepEqual(p.legacy_ids, [2882, 4536]);
   assert.deepEqual(p.content.included, [{ title: '라이브 그룹 코칭', text: '' }, { title: '프라이빗 커뮤니티', text: '' }]);

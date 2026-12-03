@@ -23,7 +23,7 @@ hal-website/
 ├── api/shop*.js           ← checkout: shop-page.js (pages), shop.js (order API), shop-callback.js (CiderPay / PayPal notices)
 ├── api/_lib/shop/         ← shop rules (pricing, ledger, orders, flow, pay/ciderpay, pay/paypal, sync, copy.ko…); admin actions in api/_lib/admin/shop-*.js (docs/commerce-plan.md)
 ├── api/_lib/emails/       ← Emails section: score.js (performance score, pure), ac-sync.js (copies AC's emails and stats), translate.js (saved English translations); admin actions in api/_lib/admin/emails.js
-├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans, 024 address per product, 025 promotions), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), snippet removal (022), strategy (023), applied with `npm run db:migrate`
+├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans, 024 address per product, 025 promotions, 026 instalment period), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), snippet removal (022), strategy (023), applied with `npm run db:migrate`
 ├── tests/                 ← `npm test` (node:test, no extra packages)
 ├── package.json           ← API function dependencies only
 ├── middleware.js          ← login pages for /preview/* (PREVIEW_USER / PREVIEW_PASSWORD) and /admin/* (ADMIN_USER / ADMIN_PASSWORD)
@@ -329,7 +329,9 @@ links still go to WordPress until go-live (phase 5).
   Not built yet: the CiderPay tax-doc check and the WooCommerce import.
 - **Instalment plans** (phase 3, `api/_lib/shop/instalments.js`, migration 018, plan section 14): KRW card only, through
   CiderPay's 정기 결제 (`ciderpay.requestPlan`: first payment at once, then monthly on the billing day, ending 7 days after
-  the last date; `devID`/`devToken` headers = the member id and API token). **Sold only while Shop → Settings → "Sell
+  the last date; **weekly** for tests: `shop_products.instalment_period` = `week` (migration 026, admin "Charged every",
+  Alex 2026-12-03) sends `WEEK` with the weekday 1 = Monday … 7 = Sunday (our assumption: CiderPay documents no
+  weekday numbering) and dates every 7 days; CiderPay has no daily cycle; orders keep `plan_terms.period`; `devID`/`devToken` headers = the member id and API token). **Sold only while Shop → Settings → "Sell
   instalment plans" is ticked** (off until a real plan has been tested): then the checkout of a product with a plan offers
   "결제 방식": 일시불 or 분할 결제, under the card only, in one page (Alex, 2026-11-20); `checkout.js` switches the order
   in place (today / each month, no add-ons, coupon spread like `pricing.discountedPlan`); `?plan=instalment` preselects
