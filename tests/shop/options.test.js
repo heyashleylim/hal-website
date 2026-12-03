@@ -47,7 +47,7 @@ test('the currencies offered come from the options', () => {
   assert.deepEqual(pricing.options({ ...nsmb, instalment_first: 1000000, instalment_monthly: 1000000, instalment_count: 2 }).map((o) => o.plan), ['full', 'full']);
 });
 
-test('the order name, the option tag in ActiveCampaign and the Slack line', () => {
+test('the order name, the option tag in ActiveCampaign and the Telegram line', () => {
   const order = { id: 7, number: 100050, customer_id: 3, product_name: '내성만방', currency: 'KRW', plan: 'full', total: 3990000, due_today: 3990000, paid_at: '2026-11-14T01:00:00Z', billing: { name: '김지연' }, price_option: { key: 'vip', label: 'VIP', tag: 'nsmb_vip' } };
   assert.equal(orders.orderName(order), '내성만방 · VIP');
   assert.equal(orders.orderName({ ...order, price_option: null }), '내성만방');

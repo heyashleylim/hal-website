@@ -1,5 +1,5 @@
 // Add-ons (an order bump offered on a product's checkout): which are offered, how an order with add-ons is
-// priced and taxed, what the buyer sees, what ActiveCampaign and Slack receive, and what the admin accepts.
+// priced and taxed, what the buyer sees, what ActiveCampaign and Telegram receive, and what the admin accepts.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const pricing = require('../../api/_lib/shop/pricing.js');
@@ -108,7 +108,7 @@ test('the add-ons a form asks for: ticked addon_<id> fields only', () => {
   assert.deepEqual(orders.requestedAddons({ addon_12345678901: '1' }), [], 'not an id');
 });
 
-test('payment page title, ActiveCampaign tags and Slack name the add-ons', () => {
+test('payment page title, ActiveCampaign tags and Telegram name the add-ons', () => {
   assert.equal(flow.orderTitle('EFT 태핑 마스터클래스', 0), 'EFT 태핑 마스터클래스');
   assert.equal(flow.orderTitle('EFT 태핑 마스터클래스', 2), 'EFT 태핑 마스터클래스 외 2건');
   const order = { id: 9, number: 100042, product_name: main.name, currency: 'KRW', plan: 'full', total: 267000, due_today: 267000, paid_at: '2026-11-13T03:00:00Z', billing: { name: '김지연' } };

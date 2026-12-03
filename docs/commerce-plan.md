@@ -1149,3 +1149,11 @@ CiderPay's 정기 결제 has no daily cycle: `periodDateType` is `MONTH`, `WEEK`
   plan confirms it: check that the second charge arrives on the expected day (or ask CiderPay support).
 - The checkout says "이후 매주 목요일 ₩1,000씩 2회" and "매주 같은 요일에 자동으로 결제돼요" (new copy).
 - Preview test product: `test-plan` (₩1,000 + 2 × ₩1,000, tag `test_shop_plan`), preview database only.
+
+## 22. Alerts on Telegram instead of Slack (2026-12-03)
+
+Alex: the shop's alerts (payments, refunds, failed or late instalments, held payments, anything needing a person)
+go to Telegram from now on; earlier sections that say "Slack" mean these alerts. `api/_lib/shop/notify.js` calls
+the Bot API `sendMessage` for each chat in `TELEGRAM_CHAT_IDS` with `TELEGRAM_BOT_TOKEN` (Vercel env vars), plain
+text, `[TEST]` on previews. Which alerts are sent is still chosen in Shop → Settings. `SLACK_WEBHOOK_*` are no
+longer read and can be deleted from Vercel.

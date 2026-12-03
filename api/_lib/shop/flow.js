@@ -1,7 +1,7 @@
 /*
  * The checkout flow, shared by the three shop endpoints:
  *   start()         a buyer submits the form → order created → provider asked for a payment page
- *   confirm()       a provider says money was received → checked → recorded once → AC, Slack
+ *   confirm()       a provider says money was received → checked → recorded once → AC, Telegram
  *   settlePaypal()  capture an approved PayPal order, then confirm()
  */
 const db = require('../db.js');
@@ -184,18 +184,18 @@ async function confirm(order, payment, { sendNow = false } = {}) {
 
 /*
  * What follows a recorded payment (or an order given for free in the admin): the customer's details, their
- * ActiveCampaign tags, Slack, the double-payment check. Each step is on its own: none may fail the caller.
+ * ActiveCampaign tags, the Telegram alert, the double-payment check. Each step is on its own: none may fail the caller.
  *   sendNow  also send the ActiveCampaign updates before returning (4 s budget; the rest goes later)
- *   slack    announce the payment on Slack (not for an order given for free)
+ *   announce announce the payment on Telegram (not for an order given for free)
  */
-async function afterPaid(order, product, payment = {}, { sendNow = false, slack = true } = {}) {
+async function afterPaid(order, product, payment = {}, { sendNow = false, announce = true } = {}) {
   const step = async (name, fn) => { try { await fn(); } catch (err) { console.error(`shop: order ${order.number}: ${name} failed`, err); } };
   await step('customer update', () => orders.refreshCustomer(order));
   await step('ActiveCampaign queue', () => sync.queuePurchase(order, product, payment));
   // The buyer's own referral code (when the program is set up), and the referrer's reward for a referred order.
   await step('referral', () => referrals.afterPayment(order));
   if (order.plan === 'instalment') await step('instalment plan started', () => require('./instalments.js').started(order, product));
-  if (slack) await step('Slack', async () => notify.paid(order, payment.method, await settings.read(), undefined, await orders.items(order.id)));
+  if (announce) await step('Telegram', async () => notify.paid(order, payment.method, await settings.read(), undefined, await orders.items(order.id)));
   await step('double payment check', async () => {
     const other = await orders.samePurchaseRecently(order);
     if (other) await notify.attention('the same buyer paid twice for the same product', [`Orders ${other.number} and ${order.number} (${order.product_name}), both paid within 24 hours.`, 'If it was a mistake, refund one at the provider.']);

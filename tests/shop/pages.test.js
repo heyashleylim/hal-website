@@ -1,4 +1,4 @@
-// The checkout and thank-you pages (HTML), the ActiveCampaign updates of a purchase, and the Slack message.
+// The checkout and thank-you pages (HTML), the ActiveCampaign updates of a purchase, and the Telegram message.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const page = require('../../api/_lib/shop/page.js');
@@ -265,7 +265,7 @@ test('JSON embedded in a page cannot break out of its script element', () => {
   assert.deepEqual(JSON.parse(out), { a: '</script><script>alert(1)</script>', b: '<!--', c: ' ' });
 });
 
-// ---------- ActiveCampaign and Slack ----------
+// ---------- ActiveCampaign and Telegram ----------
 test('a paid order queues the contact, the product’s tags and the order fields, each once', () => {
   const ops = sync.purchaseOps(order, product, { receiptUrl: 'https://ciderpay.com/receipt/1' });
   assert.deepEqual(ops.map((o) => `${o.op}:${o.payload.tag || ''}`), ['contact:', 'tag_add:purchased_nsmb_03_202701', 'tag_add:customer', 'fields:']);
@@ -283,19 +283,32 @@ test('retries wait longer each time, up to 12 hours', () => {
   assert.equal(sync.backoffMs(30), 12 * 60 * 60 * 1000);
 });
 
-test('Slack: the payment message, test payments marked, only real Slack addresses used', async () => {
+test('Telegram: the payment message, test payments marked, every chat, the token never logged', async () => {
   assert.equal(notify.paidText(order, '신한카드'), "You've got MONEY!\nYAY!! Paid ₩2,690,000 🎉 (신한카드)\n김지연 - 내성만방 프로그램 [100042]");
-  const env = { SLACK_WEBHOOK_ASHLEY: 'https://hooks.slack.com/services/T/B/x', SLACK_WEBHOOK_ALEX: 'https://evil.example/hook' };
-  assert.deepEqual(notify.webhooks(env), ['https://hooks.slack.com/services/T/B/x']);
+  const token = '123456789:AAEexampleexampleexampleexampleexam';
+  const env = { TELEGRAM_BOT_TOKEN: token, TELEGRAM_CHAT_IDS: '111222333, -1001234567890, not-a-chat' };
+  assert.deepEqual(notify.chats(env), ['111222333', '-1001234567890']);
+  assert.equal(notify.configured(env), true);
+  assert.equal(notify.configured({ TELEGRAM_BOT_TOKEN: 'nonsense', TELEGRAM_CHAT_IDS: '111222333' }), false);
   const calls = [];
-  const fetchImpl = async (url, init) => { calls.push({ url, text: JSON.parse(init.body).text }); return { ok: true }; };
-  assert.equal(await notify.paid(order, 'PayPal', { notifications: { paid: true } }, { fetchImpl, env }), 1);
+  const fetchImpl = async (url, init) => { const b = JSON.parse(init.body); calls.push({ url, chat: b.chat_id, text: b.text }); return { ok: true }; };
+  assert.equal(await notify.paid(order, 'PayPal', { notifications: { paid: true } }, { fetchImpl, env }), 2);
+  assert.equal(calls[0].url, `https://api.telegram.org/bot${token}/sendMessage`);
+  assert.deepEqual(calls.map((c) => c.chat), ['111222333', '-1001234567890']);
   assert.ok(calls[0].text.startsWith('[TEST] '), 'outside production a payment is marked as a test');
   await notify.paid(order, 'PayPal', { notifications: { paid: true } }, { fetchImpl, env: { ...env, VERCEL_ENV: 'production' } });
-  assert.ok(calls[1].text.startsWith("You've got MONEY!"));
+  assert.ok(calls[2].text.startsWith("You've got MONEY!"));
   assert.equal(await notify.paid(order, 'PayPal', { notifications: { paid: false } }, { fetchImpl, env }), 0, 'switched off in settings');
-  // A Slack failure never throws.
-  assert.equal(await notify.send('x', { fetchImpl: async () => { throw new Error('down'); }, env }), 1);
+  assert.equal(await notify.send('x', { fetchImpl, env: {} }), 0, 'no bot: nothing sent');
+  // A failure never throws, and the logged error never contains the token (it is in the address).
+  const logged = [];
+  const orig = console.error;
+  console.error = (...a) => logged.push(a.join(' '));
+  try {
+    assert.equal(await notify.send('x', { fetchImpl: async () => ({ ok: false, status: 401 }), env }), 2);
+    assert.equal(await notify.send('x', { fetchImpl: async () => { throw new Error('down'); }, env }), 2);
+  } finally { console.error = orig; }
+  assert.ok(logged.length === 4 && logged.every((l) => !l.includes(token)));
 });
 
 test('checkout page without the address: no 주소 step, the steps numbered 1, 2 instead of 1, 2, 3', () => {

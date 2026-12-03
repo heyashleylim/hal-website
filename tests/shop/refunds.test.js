@@ -82,13 +82,13 @@ test('the tax lines of a refund mirror its sale (negative, same VAT split, add-o
   assert.ok(part.every((l) => l.supply + l.vat === l.amount));
 });
 
-test('Slack message names the amount, the order, why and who', () => {
-  const t = refunds.slackText({ number: 100050, product_name: '내성만방', price_option: null, billing: { name: '김지연' } }, { amount: 1000, currency: 'KRW', reason: '환불 요청', by: 'alex', origin: 'admin' }, { full: true });
+test('Telegram message names the amount, the order, why and who', () => {
+  const t = refunds.alertText({ number: 100050, product_name: '내성만방', price_option: null, billing: { name: '김지연' } }, { amount: 1000, currency: 'KRW', reason: '환불 요청', by: 'alex', origin: 'admin' }, { full: true });
   assert.match(t, /Refunded ₩1,000/);
   assert.match(t, /김지연 - 내성만방 \[100050\]/);
   assert.match(t, /Reason: 환불 요청/);
   assert.match(t, /By: alex/);
-  assert.match(refunds.slackText({ number: 1, product_name: 'x', billing: {} }, { amount: 100, currency: 'USD', origin: 'provider' }, { full: false }), /Partly refunded \$1 \(made in PayPal\)/);
+  assert.match(refunds.alertText({ number: 1, product_name: 'x', billing: {} }, { amount: 100, currency: 'USD', origin: 'provider' }, { full: false }), /Partly refunded \$1 \(made in PayPal\)/);
 });
 
 // ---------- CiderPay ----------

@@ -255,7 +255,7 @@ links still go to WordPress until go-live (phase 5).
   our signature (`pay/ciderpay.js`), and the exact amount (`orders.decide`).
 - A payment is recorded once, with its ledger line and the order state, by one statement (`orders.recordPayment`;
   unique `(provider, kind, provider_ref)`). Opening the thank-you page never marks an order paid. A second, different
-  payment for an already-paid order is held (logged as `extra` in `shop_callbacks`, Slack alert), never recorded.
+  payment for an already-paid order is held (logged as `extra` in `shop_callbacks`, Telegram alert), never recorded.
 - Production always uses PayPal live (`PAYPAL_ENV` only applies to previews). The shop refuses to run on a preview
   without its own database (`db.separateFromProduction()`). Only payment methods with keys present are offered.
 - `shop_ledger` is the tax record: one permanent line per payment or refund (supply + VAT), built by
@@ -338,7 +338,7 @@ links still go to WordPress until go-live (phase 5).
   it; without JavaScript `plan_changed` / `plan_card_only` post back once. The order carries its terms (`plan_terms`) and schedule (`shop_instalments`, dated again from the
   first payment). Notices (`cmd`): agree (keeps `rp_token`), reject (cancels the unpaid order), completeRpPayment
   (`turnSeq` 0 = instalment 1, through `flow.confirm`; later ones recorded with their tax line by `confirmInstalment`),
-  errorRpPayment (instalment failed, plan overdue, Slack + AC `instalment_failed_<product>` at once). The daily job flags
+  errorRpPayment (instalment failed, plan overdue, Telegram + AC `instalment_failed_<product>` at once). The daily job flags
   instalments whose date was yesterday or before with no notice (same alert), and ends agreements of completed/stopped plans at
   CiderPay. A charge for an instalment already paid, or for a stopped/completed plan, is held (not recorded) with an
   alert. Admin order page: pause / resume / stop (at CiderPay; stop can be forced after checking its dashboard), record
@@ -355,7 +355,7 @@ links still go to WordPress until go-live (phase 5).
   first (`refund_pending`, one guarded UPDATE) and the database refuses refunds above what was paid. Once done, one
   statement writes the refund payment (`refund_of`), its negative tax lines and the order's totals/status; then AC
   (`refund_<product>` or `refund_partial_<product>`, `REFUND_AMOUNT`, `REFUND_DATE`; a full refund removes the purchase
-  tags), podcast access revoked on a full refund (`api/_lib/enrolments.js`, shared with the AC revoke webhook), Slack.
+  tags), podcast access revoked on a full refund (`api/_lib/enrolments.js`, shared with the AC revoke webhook), Telegram.
 - **Coupons** (phase 3, `api/_lib/shop/coupons.js`, migration 017, admin `/admin/shop/coupons/`): a campaign holds the
   rule (1–99% rounded down, or a fixed amount per currency; products; dates; paid orders per email) and the AC tag key
   (`coupon_issued_<key>`, `coupon_used_<key>`; can't change). Codes are shared (anyone, optional max uses) or personal
@@ -374,7 +374,9 @@ links still go to WordPress until go-live (phase 5).
   the token is in its address; card in won needs the customer's mobile), **already paid** (a `manual` payment on the
   day received, with its tax line), or **free** (paid at 0, no payment, no tax line, AC tags still added). Any unpaid
   order can be recorded as paid by hand or cancelled from its page. `pay` is a reserved product slug.
-- Env vars: `SHOP_SECRET` (never change once live), `CIDERPAY_*`, `PAYPAL_*`, `SLACK_WEBHOOK_*` (`.env.example`).
+- Env vars: `SHOP_SECRET` (never change once live), `CIDERPAY_*`, `PAYPAL_*`, `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_IDS` (`.env.example`).
+  **Alerts go to Telegram** (Alex, 2026-12-03; Slack before): `api/_lib/shop/notify.js` posts each payment, refund and
+  problem to every chat in `TELEGRAM_CHAT_IDS` (plain text, `[TEST]` outside production); the token is never logged.
   Previews use the PayPal sandbox and need Vercel's "Protection Bypass for Automation" so providers can reach them.
 - The Kakao address search loads from `t1.kakaocdn.net` with no parameters (the script refuses any, with an alert).
 - Local testing with nothing saved and no money: the `shop-admin` preview (`tools/shop/dev-server.js`, port 8793) runs

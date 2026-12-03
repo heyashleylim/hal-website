@@ -1,21 +1,41 @@
 /*
- * Slack alerts for the shop (payments, and anything that needs a person). Incoming-webhook addresses are
- * Vercel env vars (SLACK_WEBHOOK_ASHLEY, SLACK_WEBHOOK_ALEX); which alerts go out is set in Shop → Settings.
- * An alert never makes a payment fail: errors are logged and swallowed. Outside production, messages start
- * with [TEST] so a trial payment on a preview is never mistaken for a sale.
+ * Telegram alerts for the shop (payments, and anything that needs a person), Alex 2026-12-03 (Slack before).
+ * A Telegram bot (TELEGRAM_BOT_TOKEN, from @BotFather) posts each message to every chat in TELEGRAM_CHAT_IDS
+ * (comma-separated: a person's chat id, or a group's, which starts with -). Vercel env vars; which alerts go out is
+ * set in Shop → Settings. An alert never makes a payment fail: errors are logged and swallowed. Outside production,
+ * messages start with [TEST] so a trial payment on a preview is never mistaken for a sale. Plain text (no
+ * Markdown), so names and product titles never need escaping.
  */
 const pricing = require('./pricing.js');
 const config = require('./config.js');
 
-function webhooks(env = process.env) {
-  return [env.SLACK_WEBHOOK_ASHLEY, env.SLACK_WEBHOOK_ALEX].map((u) => (u || '').trim()).filter((u) => /^https:\/\/hooks\.slack\.com\//.test(u));
+// The bot token, if it looks like one ('123456:ABC…'), else null.
+function botToken(env = process.env) {
+  const t = String(env.TELEGRAM_BOT_TOKEN || '').trim();
+  return /^\d{5,}:[A-Za-z0-9_-]{30,}$/.test(t) ? t : null;
 }
 
+// The chats to post to: numeric ids (groups are negative) or @channel names; anything else is ignored.
+function chats(env = process.env) {
+  return String(env.TELEGRAM_CHAT_IDS || '').split(',').map((c) => c.trim()).filter((c) => /^-?\d{3,}$|^@[A-Za-z0-9_]{5,}$/.test(c));
+}
+
+const configured = (env = process.env) => Boolean(botToken(env) && chats(env).length);
+
 async function send(text, { fetchImpl = fetch, env = process.env } = {}) {
-  const body = JSON.stringify({ text: (config.isProduction(env) ? '' : '[TEST] ') + text });
-  const results = await Promise.allSettled(webhooks(env).map((url) =>
-    fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: AbortSignal.timeout(4000) })));
-  for (const r of results) if (r.status === 'rejected') console.error('shop: Slack alert failed', r.reason && r.reason.message);
+  const token = botToken(env);
+  if (!token) return 0;
+  const message = (config.isProduction(env) ? '' : '[TEST] ') + text;
+  const results = await Promise.allSettled(chats(env).map(async (chat) => {
+    const res = await fetchImpl(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chat, text: message.slice(0, 4000), disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(4000),
+    });
+    // Never log the address: it holds the bot token.
+    if (res && res.ok === false) throw new Error(`Telegram answered HTTP ${res.status} for chat ${chat}`);
+  }));
+  for (const r of results) if (r.status === 'rejected') console.error('shop: Telegram alert failed', r.reason && r.reason.message);
   return results.length;
 }
 
@@ -38,4 +58,4 @@ async function attention(title, lines, opts) {
   return send(`⚠️ Shop: ${title}\n${[].concat(lines).filter(Boolean).join('\n')}`, opts);
 }
 
-module.exports = { webhooks, send, paidText, paid, attention };
+module.exports = { botToken, chats, configured, send, paidText, paid, attention };

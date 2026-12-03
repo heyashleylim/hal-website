@@ -7,7 +7,7 @@ const DEFAULTS = {
   // Korean lines shown on the checkout; empty until Ashley provides the wording (an empty line isn't shown,
   // except the consent line, which falls back to the wording published on the WooCommerce checkout).
   checkout_texts: { consent: '', guarantee: '', secure_note: '', paypal_instalments: '' },
-  // Slack messages (webhook addresses are Vercel env vars).
+  // Telegram messages (the bot token and chat ids are Vercel env vars).
   notifications: { paid: true, refund: true, instalment_failed: true },
   // Instalment plans at checkout (docs/commerce-plan.md section 14): off until a real plan has been tested.
   instalments: { enabled: false },

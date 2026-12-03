@@ -427,7 +427,7 @@ const actions = {
         paypal: shopConfig.paypalConfigured(),
         paypal_webhook: present('PAYPAL_WEBHOOK_ID'),
         paypal_mode: shopConfig.paypalMode(),
-        slack: present('SLACK_WEBHOOK_ASHLEY') || present('SLACK_WEBHOOK_ALEX'),
+        telegram: require('../shop/notify.js').configured(),
         activecampaign: present('AC_API_URL') && present('AC_API_KEY'),
         bypass: shopConfig.isProduction() || present('VERCEL_AUTOMATION_BYPASS_SECRET'),
         production: shopConfig.isProduction(),

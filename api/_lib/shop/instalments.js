@@ -9,8 +9,8 @@
  *        agreeRegularPayment   the buyer agreed: the plan's token (rpToken) is kept, to pause or end the plan
  *        rejectRegularPayment  the buyer refused: the unpaid order is cancelled
  *        completeRpPayment     a charge went through (turnSeq 0 = the first payment, 1 = the second…): recorded
- *                              with its tax line, the instalment marked paid, ActiveCampaign and Slack told
- *        errorRpPayment        a charge failed: the instalment is "failed", the plan "overdue", Slack at once,
+ *                              with its tax line, the instalment marked paid, ActiveCampaign and Telegram told
+ *        errorRpPayment        a charge failed: the instalment is "failed", the plan "overdue", Telegram at once,
  *                              ActiveCampaign tag instalment_failed_<product> (the customer's email starts from it)
  *   3. Every morning (checkLate): an instalment whose date has passed (yesterday or before) without any word from
  *      CiderPay is "overdue", with the same alert (Alex, 2026-11-20: know right away, not days later). This doesn't depend on CiderPay telling us anything.
@@ -21,7 +21,7 @@
  *      A full refund of the order stops the plan.
  *
  * Money really received is never dropped, and never recorded twice: a charge for an instalment already paid (or
- * for a stopped plan) is held for a person, with a Slack alert, exactly like a second payment of a paid order.
+ * for a stopped plan) is held for a person, with a Telegram alert, exactly like a second payment of a paid order.
  */
 const db = require('../db.js');
 const pricing = require('./pricing.js');
@@ -216,7 +216,7 @@ async function fromCiderpay(notice, payload) {
 /*
  * A charge for instalment `number` (2 or more) of a paid order. → 'paid' | 'duplicate' | 'extra' | 'rejected'
  */
-async function confirmInstalment(order, number, payment, { sendNow = true, slack = true } = {}) {
+async function confirmInstalment(order, number, payment, { sendNow = true, announce = true } = {}) {
   const log = (outcome, reason) => orders.logCallback({ provider: payment.provider, outcome, reason, orderId: order.id, payload: payment.raw || {} });
   const rows = await rowsOf(order.id);
   const row = rows.find((r) => r.number === number);
@@ -264,12 +264,12 @@ async function confirmInstalment(order, number, payment, { sendNow = true, slack
     return 'duplicate';
   }
   await log('paid', `instalment ${number}`);
-  await afterInstalment(result.order, product, number, payment, { was: row.status, sendNow, slack });
+  await afterInstalment(result.order, product, number, payment, { was: row.status, sendNow, announce });
   return 'paid';
 }
 
-// After an instalment was recorded (never fails the caller): plan state, ActiveCampaign, Slack, end of plan.
-async function afterInstalment(order, product, number, payment, { was = 'due', sendNow = true, slack = true } = {}) {
+// After an instalment was recorded (never fails the caller): plan state, ActiveCampaign, Telegram, end of plan.
+async function afterInstalment(order, product, number, payment, { was = 'due', sendNow = true, announce = true } = {}) {
   const step = async (name, fn) => { try { await fn(); } catch (err) { console.error(`shop: order ${order.number} instalment ${number}: ${name} failed`, err); } };
   let state = { order, rows: await rowsOf(order.id), to: order.plan_status };
   await step('plan state', async () => { state = await refresh(order.id); });
@@ -279,12 +279,12 @@ async function afterInstalment(order, product, number, payment, { was = 'due', s
     if (done) await queue(state.order, product, 'completed', { rows: state.rows });
   });
   const s = await settings.read().catch(() => settings.DEFAULTS);
-  if (slack) {
-    await step('Slack', () => notify.paid(state.order, payment.method, s, undefined, [], {
+  if (announce) {
+    await step('Telegram', () => notify.paid(state.order, payment.method, s, undefined, [], {
       amount: payment.amount, suffix: ` — instalment ${ofN(number, state.rows)}${done ? ', all paid ✅' : ''}`,
     }));
     if (was === 'failed' || was === 'overdue') {
-      await step('Slack (recovered)', () => notify.send(`✅ Instalment received after all: order ${order.number} (${orders.orderName(order)}), instalment ${ofN(number, state.rows)}, ${pricing.formatMoney(payment.amount, order.currency)}`));
+      await step('Telegram (recovered)', () => notify.send(`✅ Instalment received after all: order ${order.number} (${orders.orderName(order)}), instalment ${ofN(number, state.rows)}, ${pricing.formatMoney(payment.amount, order.currency)}`));
     }
   }
   if (done) await step('end the agreement at CiderPay', () => endAtCiderpay(state.order));
@@ -299,7 +299,7 @@ async function started(order, product) {
 
 /*
  * A charge failed (CiderPay's errorRpPayment), or nothing came (checkLate, `late`). The instalment is marked, the
- * plan becomes overdue, and the first time: Slack and ActiveCampaign. → 'failed' | 'ignored'
+ * plan becomes overdue, and the first time: Telegram and ActiveCampaign. → 'failed' | 'ignored'
  */
 async function failed(order, number, message, payload = {}, { late = false } = {}) {
   const log = (outcome, reason) => orders.logCallback({ provider: late ? 'shop' : 'ciderpay', outcome, reason, orderId: order.id, payload });
@@ -329,7 +329,7 @@ async function failed(order, number, message, payload = {}, { late = false } = {
   if (s.notifications.instalment_failed !== false) {
     const customer = await db.one('SELECT name, email FROM shop_customers WHERE id = $1', [order.customer_id]);
     const b = order.billing || {};
-    await step('Slack', () => notify.attention(late ? 'an instalment is late (no payment from CiderPay)' : 'an instalment payment failed', [
+    await step('Telegram', () => notify.attention(late ? 'an instalment is late (no payment from CiderPay)' : 'an instalment payment failed', [
       `${b.name || customer.name || ''} <${customer.email}> — ${orders.orderName(order)} [order ${order.number}]`,
       `Instalment ${ofN(number, state.rows)}: ${pricing.formatMoney(row.amount, order.currency)}, due ${row.due_date}`,
       late ? 'CiderPay sent no payment notice on the due date.' : `CiderPay: ${message}`,
@@ -476,7 +476,7 @@ async function settleByHand(orderId, number, { method, at, reference = '', by = 
     provider: 'manual', currency: order.currency, amount: row.amount, ref: `manual-${order.id}-i${number}`, method: manual.METHODS[method] || 'other', at,
     raw: { recorded_by: by, reference, received: at.toISOString(), instalment: number },
   };
-  const outcome = await confirmInstalment(order, number, payment, { sendNow: true, slack: false });
+  const outcome = await confirmInstalment(order, number, payment, { sendNow: true, announce: false });
   if (outcome !== 'paid') throw new PlanError(`not recorded (${outcome}): see the order’s notices`);
   return (await refresh(orderId)).order;
 }

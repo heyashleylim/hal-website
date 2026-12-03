@@ -215,7 +215,7 @@ test('CiderPay plan notices: believed only with our token and signature (or the 
   assert.equal(ciderpay.planNoticeProblem({ ...good, rpToken: 'RP2' }, { ...order, rp_token: 'RP1' }, env), 'another plan token');
 });
 
-// ---------- pages, Slack, settings ----------
+// ---------- pages, Telegram, settings ----------
 const instOffers = orders.offers(product, undefined, { instalments: true });
 const dataOf = (html) => JSON.parse(/<script type="application\/json" id="co-data">([\s\S]*?)<\/script>/.exec(html)[1]);
 
@@ -275,7 +275,7 @@ test('thank-you page of a plan: the next payment', () => {
   assert.match(html, /다음 결제<\/dt><dd>2026년 12월 10일 ₩930,000 \(남은 결제 2회\)/);
 });
 
-test('Slack: an instalment names its number', () => {
+test('Telegram: an instalment names its number', () => {
   const o = { ...order, number: 100050, billing: { name: '김지연' } };
   assert.match(notify.paidText(o, '신한카드'), /Paid ₩930,000 🎉 \(신한카드\)\n김지연 - 내성만방 프로그램 \[100050\] — instalment 1 of 3$/);
   assert.match(notify.paidText(o, '', [], { amount: 930000, suffix: ' — instalment 3 of 3, all paid ✅' }), /\[100050\] — instalment 3 of 3, all paid ✅$/);

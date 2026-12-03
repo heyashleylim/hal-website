@@ -158,7 +158,7 @@ function paidDetails(input, now = new Date()) {
 
 /*
  * Records the order's payment as received outside the site (the whole amount still due). One per order.
- * → the order, now paid. Then the usual steps (AC tags, Slack…).
+ * → the order, now paid. Then the usual steps (AC tags, Telegram…).
  */
 async function recordByHand(order, product, { method, at, reference = '', by = 'admin' }) {
   if (!orders.UNPAID.includes(order.status)) throw new ManualError('this order is already paid');
@@ -187,7 +187,7 @@ async function giveFree(order, product, { by = 'admin' } = {}) {
       WHERE id = $1 AND status IN ('created', 'awaiting_payment', 'expired', 'cancelled') RETURNING *`, [order.id]);
   if (!row) throw new ManualError('this order is already paid');
   await orders.logCallback({ provider: 'manual', outcome: 'paid', reason: `given for free by ${by}`, orderId: order.id, payload: { by } });
-  await flow.afterPaid(row, product, { method: 'free' }, { sendNow: true, slack: false });
+  await flow.afterPaid(row, product, { method: 'free' }, { sendNow: true, announce: false });
   return row;
 }
 

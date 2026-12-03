@@ -38,13 +38,13 @@
       <p class="admin-h3">Abandoned checkouts</p>
       <label class="check-ac"><input type="checkbox" name="abandoned_enabled"> Tag abandoned checkouts in ActiveCampaign <span class="hint">(someone who gave their email on the checkout and didn’t pay within an hour gets <code>checkout_abandoned_&lt;product&gt;</code> and the field <code>CHECKOUT_LINK</code>, once per product per 30 days, from the next morning’s daily job; buying removes the tag. <b>Turn on only once the privacy policy mentions it</b>: docs/commerce-plan.md section 19)</span></label>
 
-      <p class="admin-h3">Slack alerts</p>
+      <p class="admin-h3">Telegram alerts</p>
       <label class="check-ac"><input type="checkbox" name="paid"> A payment is received</label>
       <label class="check-ac"><input type="checkbox" name="refund"> A refund or cancellation happens</label>
       <label class="check-ac"><input type="checkbox" name="instalment_failed"> An instalment fails or is overdue</label>
 
       <div class="admin-form__actions">
-        <button data-tip="Save the checkout texts, the instalment-plan switch and the Slack alert choices" class="btn-sm" type="submit">Save</button>
+        <button data-tip="Save the checkout texts, the instalment-plan switch and the Telegram alert choices" class="btn-sm" type="submit">Save</button>
       </div>
       <p class="admin-form__result" role="status" aria-live="polite"></p>
     </form>
@@ -71,7 +71,7 @@
       [c.paypal, 'PayPal (USD), ' + (c.paypal_mode === 'live' ? 'LIVE: real money' : 'sandbox: test money'), '<code>PAYPAL_CLIENT_ID</code> and <code>PAYPAL_SECRET</code>'],
       [c.paypal_webhook, 'PayPal webhook', '<code>PAYPAL_WEBHOOK_ID</code>' + (c.paypal_webhook_url ? '. In PayPal, the webhook address is <code>' + Admin.esc(c.paypal_webhook_url) + '</code>' : '')],
       [c.activecampaign, 'ActiveCampaign (tags and order fields)', '<code>AC_API_URL</code> and <code>AC_API_KEY</code>'],
-      [c.slack, 'Slack alerts', '<code>SLACK_WEBHOOK_ASHLEY</code> and/or <code>SLACK_WEBHOOK_ALEX</code>'],
+      [c.telegram, 'Telegram alerts', '<code>TELEGRAM_BOT_TOKEN</code> and <code>TELEGRAM_CHAT_IDS</code>'],
     ];
     if (!c.production) rows.push([c.bypass, 'Preview: payment providers can reach this deployment', 'Vercel’s “Protection Bypass for Automation” (Project → Settings → Deployment Protection). Without it CiderPay and PayPal cannot confirm payments on a preview']);
     document.getElementById('connections').innerHTML = rows.map(function (i) {

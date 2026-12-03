@@ -23,7 +23,7 @@ const emailsTranslate = require('./_lib/emails/translate.js');
 const contactsSync = require('./_lib/contacts/ac-sync.js');
 
 // Shop daily job: unpaid orders older than a day expire; paid orders missing their ActiveCampaign updates get them;
-// instalments late with no word from CiderPay are flagged (Slack, AC); updates still waiting are sent.
+// instalments late with no word from CiderPay are flagged (Telegram, AC); updates still waiting are sent.
 async function shopJob() {
   const expired = await shopOrders.expireStale();
   const requeued = await require('./_lib/shop/flow.js').repairSync();

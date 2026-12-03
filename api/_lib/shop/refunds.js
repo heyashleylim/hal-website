@@ -10,7 +10,7 @@
  *
  * Once the money has gone back (finish): a refund payment, its negative tax lines and the order's totals and status are
  * written by ONE statement, once. Then: ActiveCampaign (refund tag and fields; on a full refund the purchase tags
- * are removed), podcast access revoked on a full refund, Slack.
+ * are removed), podcast access revoked on a full refund, Telegram.
  *
  * Money is never sent back twice: request() and record() reserve the amount on the order (refund_pending) with a
  * single UPDATE that only succeeds while paid − refunded − reserved still covers it, and the database refuses any
@@ -91,7 +91,7 @@ function refundOps(order, product, addons, refund, { full }) {
   return ops;
 }
 
-function slackText(order, refund, { full }) {
+function alertText(order, refund, { full }) {
   const name = (order.billing || {}).name || '';
   const how = refund.origin === 'provider' ? ' (made in PayPal)' : refund.origin === 'recorded' ? ' (made at the provider, recorded by hand)' : '';
   return [`↩️ ${full ? 'Refunded' : 'Partly refunded'} ${pricing.formatMoney(refund.amount, refund.currency)}${how}`,
@@ -194,7 +194,7 @@ async function finish(refundId, { ref = null, fee = null, raw = {}, notice = fal
   return { finished: true, ...done };
 }
 
-// After the money went back (never undoes it, never fails the caller): ActiveCampaign, podcast access, Slack.
+// After the money went back (never undoes it, never fails the caller): ActiveCampaign, podcast access, Telegram.
 async function after(order, refund) {
   const step = async (name, fn) => { try { await fn(); } catch (err) { console.error(`shop: order ${order.number} refund ${refund.id}: ${name} failed`, err); } };
   const full = order.status === 'refunded';
@@ -218,7 +218,7 @@ async function after(order, refund) {
       if (r.revoked.length) await orders.logCallback({ provider: refund.provider, outcome: 'access_revoked', reason: r.result, orderId: order.id });
     });
   }
-  await step('Slack', () => notify.send(slackText(order, refund, { full })));
+  await step('Telegram', () => notify.send(alertText(order, refund, { full })));
   await step('ActiveCampaign send', () => sync.process({ orderId: order.id, budgetMs: 4000 }));
 }
 
@@ -418,4 +418,4 @@ async function sweep() {
   return rows.length;
 }
 
-module.exports = { RefundError, OPEN, REFUNDABLE, remaining, choosePayment, tagKey, purchaseTags, refundOps, slackText, request, record, resolve, finish, fromCiderpay, fromPaypal, sweep };
+module.exports = { RefundError, OPEN, REFUNDABLE, remaining, choosePayment, tagKey, purchaseTags, refundOps, alertText, request, record, resolve, finish, fromCiderpay, fromPaypal, sweep };

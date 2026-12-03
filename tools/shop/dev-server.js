@@ -12,7 +12,7 @@
  * when the server stops: migrations that haven't been applied yet are applied inside it, and whatever you
  * create (products, orders, payments) disappears on exit. It uses the previews' database
  * (PODCAST_DATABASE_URL) when set, otherwise DATABASE_URL. CiderPay and PayPal are always the fakes here,
- * whatever keys are in .env.local; ActiveCampaign and Slack are switched off. It listens on localhost only.
+ * whatever keys are in .env.local; ActiveCampaign and Telegram are switched off. It listens on localhost only.
  * The Emails section's "Sync now" reads made-up campaigns (tools/emails/fake-ac.js), never the real ActiveCampaign,
  * and its translations are a stand-in (each line prefixed with [EN]): no translation service is called.
  * The Contacts section's sync reads made-up contacts (tools/contacts/fake-ac.js) the same way.
@@ -83,7 +83,7 @@ async function start({ port = Number(process.env.PORT || 8793), quiet = false } 
     },
   };
 
-  // This process only: signed in as "dev"; fake payment providers; ActiveCampaign and Slack off.
+  // This process only: signed in as "dev"; fake payment providers; ActiveCampaign and Telegram off.
   const fakeEnv = {
     ADMIN_USER: 'dev', ADMIN_PASSWORD: crypto.randomBytes(18).toString('base64url'),
     SHOP_SECRET: crypto.randomBytes(32).toString('base64url'), SHOP_PUBLIC_URL: base,
@@ -91,7 +91,7 @@ async function start({ port = Number(process.env.PORT || 8793), quiet = false } 
     PAYPAL_CLIENT_ID: 'fake-client', PAYPAL_SECRET: 'fake-secret', PAYPAL_WEBHOOK_ID: 'WH-FAKE', PAYPAL_ENV: 'sandbox', PAYPAL_API_BASE: `${base}/__fake/paypal`,
   };
   Object.assign(process.env, fakeEnv);
-  for (const name of ['AC_API_KEY', 'AC_API_URL', 'VERCEL_ENV', 'VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_AUTOMATION_BYPASS_SECRET', 'SLACK_WEBHOOK_ASHLEY', 'SLACK_WEBHOOK_ALEX']) delete process.env[name];
+  for (const name of ['AC_API_KEY', 'AC_API_URL', 'VERCEL_ENV', 'VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_AUTOMATION_BYPASS_SECRET', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_IDS']) delete process.env[name];
 
   // The Emails section syncs from a made-up ActiveCampaign, and "translates" without calling any service.
   require(path.join(root, 'api', '_lib', 'emails', 'translate.js')).setClient(async ({ subject, body }) => {
