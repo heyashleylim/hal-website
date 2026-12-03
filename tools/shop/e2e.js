@@ -1637,6 +1637,12 @@ async function main() {
     await sql(`UPDATE shop_orders SET created_at = now() - interval '3 hours' WHERE customer_id = $1`, [ab.customer_id]);
     await abandonedMod.run();
     eq('a second abandoned checkout of the same product: tagged once', tagOps(await outboxOf(ab.customer_id)).filter((t) => t === '+checkout_abandoned_eft').length, 1);
+    // Rolling 30 days from the last tag: once it is older, a new abandoned checkout is tagged again.
+    await sql(`UPDATE shop_outbox SET created_at = now() - interval '31 days' WHERE customer_id = $1 AND dedupe_key LIKE 'abandon:%'`, [ab.customer_id]);
+    r = await postJson('/api/shop?action=order', buyer(340, { phone: '010-5555-6666' }), from());
+    await sql(`UPDATE shop_orders SET created_at = now() - interval '2 hours' WHERE customer_id = $1 AND created_at > now() - interval '1 hour'`, [ab.customer_id]);
+    await abandonedMod.run();
+    eq('…tagged again once the last tag is more than 30 days old', tagOps(await outboxOf(ab.customer_id)).filter((t) => t === '+checkout_abandoned_eft').length, 2);
     ab = await orderOf('buyer340@example.com');
     await fake.notifyCiderpay(ab.provider_request);
     const abTags = tagOps(await outboxOf(ab.customer_id));

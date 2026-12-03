@@ -28,8 +28,12 @@ function ops(row, product, { base = '', stamp = '' } = {}) {
   ];
 }
 
-// The 30-day window a tag belongs to ('2026-11-24' → a number of 30-day periods since 1970): one tag per window.
-const windowOf = (date) => String(Math.floor(new Date(date).getTime() / (ONCE_PER_DAYS * 24 * 60 * 60 * 1000)));
+// Was this person's abandoned tag for the product queued less than 30 days before `now`? (pure) A rolling 30 days
+// from the last tag (2026-12-03): the fixed 30-day blocks used before could tag twice across a block's edge.
+function taggedRecently(lastTaggedAt, now = new Date()) {
+  if (!lastTaggedAt) return false;
+  return new Date(now).getTime() - new Date(lastTaggedAt).getTime() < ONCE_PER_DAYS * 24 * 60 * 60 * 1000;
+}
 
 /*
  * The daily job: tags every abandoned checkout not tagged yet. → { tagged, skipped? }
@@ -52,9 +56,10 @@ async function run({ now = new Date() } = {}) {
   for (const row of rows) {
     const product = await db.one('SELECT id, slug, purchase_tag FROM shop_products WHERE id = $1', [row.product_id]);
     if (!product) continue;
-    const before = await db.one('SELECT count(*)::int AS n FROM shop_outbox WHERE dedupe_key LIKE $1', [`abandon:c${row.customer_id}:p${product.id}:${windowOf(row.created_at)}:%`]);
-    if (before.n) continue;
-    for (const x of ops(row, product, { base: config.publicBase(), stamp: windowOf(row.created_at) })) {
+    // The last tag for this person and product, whatever its key (older keys carried a 30-day block number).
+    const last = await db.one(`SELECT max(created_at) AS at FROM shop_outbox WHERE op = 'tag_add' AND dedupe_key LIKE $1`, [`abandon:c${row.customer_id}:p${product.id}:%`]);
+    if (taggedRecently(last && last.at, now)) continue;
+    for (const x of ops(row, product, { base: config.publicBase(), stamp: `o${row.id}` })) {
       await sync.enqueue({ customerId: row.customer_id, orderId: row.id, ...x });
     }
     tagged++;
@@ -62,4 +67,4 @@ async function run({ now = new Date() } = {}) {
   return { tagged };
 }
 
-module.exports = { AFTER_MINUTES, WITHIN_DAYS, ONCE_PER_DAYS, ops, windowOf, run };
+module.exports = { AFTER_MINUTES, WITHIN_DAYS, ONCE_PER_DAYS, ops, taggedRecently, run };

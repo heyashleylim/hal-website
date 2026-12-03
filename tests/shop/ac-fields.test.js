@@ -22,14 +22,17 @@ test('a purchase removes the abandoned-checkout tag (when it was added) and mark
   assert.equal(new Set(ops.map((o) => o.dedupe)).size, ops.length);
 });
 
-test('an abandoned checkout: the link to its checkout first, then the tag, once per 30-day window', () => {
-  const ops = abandoned.ops({ customer_id: 7 }, nsmb, { base: 'https://www.ashleylim.com', stamp: abandoned.windowOf('2026-11-24T01:00:00Z') });
+test('an abandoned checkout: the link to its checkout first, then the tag, at most once in any 30 days', () => {
+  const ops = abandoned.ops({ customer_id: 7 }, nsmb, { base: 'https://www.ashleylim.com', stamp: 'o12' });
   assert.deepEqual(ops.map((o) => o.op), ['fields', 'tag_add']);
   assert.deepEqual(ops[0].payload.fields, { CHECKOUT_LINK: 'https://www.ashleylim.com/checkout/nsmb' });
   assert.equal(ops[1].payload.tag, 'checkout_abandoned_nsmb_03_202701');
-  assert.ok(ops[1].dedupe.startsWith('abandon:c7:p4:'));
-  assert.equal(abandoned.windowOf('2026-11-24T01:00:00Z'), abandoned.windowOf('2026-11-24T23:00:00Z'));
-  assert.notEqual(abandoned.windowOf('2026-11-24T01:00:00Z'), abandoned.windowOf('2027-01-10T01:00:00Z'));
+  assert.equal(ops[1].dedupe, 'abandon:c7:p4:o12:tag');
+  assert.equal(abandoned.taggedRecently(null), false);
+  // Rolling: a tag an hour before is recent even across midnight UTC on a day that used to start a 30-day block.
+  assert.equal(abandoned.taggedRecently('2026-12-02T23:30:00Z', new Date('2026-12-03T00:30:00Z')), true);
+  assert.equal(abandoned.taggedRecently('2026-11-04T00:31:00Z', new Date('2026-12-04T00:30:00Z')), true); // 29.99 days
+  assert.equal(abandoned.taggedRecently('2026-11-04T00:30:00Z', new Date('2026-12-04T00:30:00Z')), false); // 30 days
 });
 
 test('referrals: a new referrer, a friend’s sale, an approved reward (tags removed first so automations start again)', () => {
