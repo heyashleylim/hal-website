@@ -1,13 +1,13 @@
-<!-- /lifeartist price section (Notion "LA Sales Page", <Price section>, 2026-12-02). Two plan cards side by side, stacked
-     on phones (Alex, 2026-12-04), with the December bonus above them and what's included, the start date and the refund
-     box in one box below.
+<!-- /lifeartist price section (Notion "LA Sales Page", <Price section>, 2026-12-02). Layout from Alex's mockup (2026-12-04):
+     the included list, the December bonus and the countdown above two plan cards side by side (stacked on phones;
+     name, crossed-out price, price in 만 원, saving, filled button), then the start date and a wide grey refund box.
      Replaces the live plan picker ("replace_section" in overrides.json). Styles: site/assets/css/lifeartist.css.
      Prices come from the Shop product "lifeartist" (Alex, 2026-12-02): /assets/js/shop-price.js reads it
      (data-shop-product / data-shop / data-shop-show / data-shop-href) and switches at the promotion's start and end by
      itself. Early-bird-only parts (badges, crossed-out prices, countdown, December bonus, "사전 오픈" subtitle, the two
      "best deal" lines; Alex 2026-12-04) carry data-shop-show="promo" and disappear at the promotion's end. After it:
      ₩2,190,000, or 3 × ₩760,000 (총 ₩2,280,000), from the product's regular prices. The numbers written here are what shows without JavaScript: the early bird as on Ashley's page
-     (₩2,190,000 regular, ₩1,690,000 until 2026-12-06 23:59:59 KST, 3 × ₩590,000). Change prices and dates in the admin.
+     (219만 원 regular, 169만 원 until 2026-12-06 23:59:59 KST, 3 × 59만 원). Change prices and dates in the admin.
      The lock line shows under each button once it leads to a payment (a link here, or the checkout open / selling plans).
      {{pif_link}} / {{instalment_link}}: payment links in overrides.json (e.g. WooCommerce); while the product is open
      on the new checkout, shop-price.js points the buttons there instead (the plan only while the shop sells plans).
@@ -17,60 +17,49 @@
     <h2 class="la-title" id="la-price-title">결제 플랜 선택하기</h2>
     <p class="la-price__sub" data-shop-show="promo">내성만방 수강생만을 위한 사전 오픈</p>
     <p class="la-price__intro">라이프 아티스트 2기는 2027년 6월 초에 시작해요.<span data-shop-show="promo"><br>지금은 내성만방 수강생에게만 먼저 열리는, 가장 큰 혜택이에요.</span></p>
+    <ul class="la-pc__list">
+      <li>총 6번의 격주 라이브 세션</li>
+      <li>세션 사이, 삶에 적용하는 실전 과제</li>
+      <li>12주간 매주 텔레그램 보이스 Q&amp;A</li>
+      <li>같은 방향을 바라보는 사람들의 커뮤니티</li>
+      <li>세션 녹화본 · 커뮤니티 기록 1년간 열람</li>
+    </ul>
     <div class="la-pc__bonus" data-shop-show="promo">
       <p>🎁 <strong>12월 합류 보너스</strong> · 3월 · 5월 그룹 코칭 라이브 2회</p>
     </div>
+    <div class="la-pc__until" data-shop-show="promo">
+      <p><span data-shop="ends">12월 6일(일)</span>까지</p>
+      <div class="sale-cd" data-shop="countdown" role="timer" aria-label="얼리버드 남은 시간" hidden><div class="sale-cd__t"><span class="sale-cd__u"><b data-u="d">00</b><small>일</small></span><span class="sale-cd__u"><b data-u="h">00</b><small>시간</small></span><span class="sale-cd__u"><b data-u="m">00</b><small>분</small></span><span class="sale-cd__u"><b data-u="s">00</b><small>초</small></span></div></div>
+    </div>
     <div class="la-plans" id="plans">
       <div class="la-pc la-pc--full">
-        <p class="la-pc__badge" data-shop-show="promo"><span data-shop="saving" data-shop-format="man">50만 원</span> 할인</p>
         <p class="la-pc__name">일시불</p>
-        <p class="la-pc__was" data-shop-show="promo"><span class="sr-only">정가 </span><span data-shop="compare">₩2,190,000</span></p>
-        <p class="la-pc__price" data-shop="price">₩1,690,000</p>
-        <div class="la-pc__until" data-shop-show="promo">
-          <p><span data-shop="ends">12월 6일(일)</span>까지</p>
-          <div class="sale-cd" data-shop="countdown" role="timer" aria-label="얼리버드 남은 시간" hidden><div class="sale-cd__t"><span class="sale-cd__u"><b data-u="d">00</b><small>일</small></span><span class="sale-cd__u"><b data-u="h">00</b><small>시간</small></span><span class="sale-cd__u"><b data-u="m">00</b><small>분</small></span><span class="sale-cd__u"><b data-u="s">00</b><small>초</small></span></div></div>
-        </div>
-        <div class="la-pc__cta">
-          <a class="la-btn" href="{{pif_link|mailto:hello@ashleylim.com}}" data-shop-href="full">일시불로 신청하기 →</a>
-          <p class="la-pc__secure" data-needs="pif_link">🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
-          <p class="la-pc__secure" data-unless="pif_link" data-shop-show="open" hidden>🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
-        </div>
+        <p class="la-pc__was" data-shop-show="promo"><span class="sr-only">정가 </span><span data-shop="compare" data-shop-format="man">219만 원</span></p>
+        <p class="la-pc__price"><span data-shop="price" data-shop-format="man">169만 원</span></p>
+        <p class="la-pc__saving" data-shop-show="promo"><span data-shop="saving" data-shop-format="man">50만 원</span> 할인</p>
+        <a class="la-btn" href="{{pif_link|mailto:hello@ashleylim.com}}" data-shop-href="full">일시불로 신청하기 →</a>
+        <p class="la-pc__secure" data-needs="pif_link">🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
+        <p class="la-pc__secure" data-unless="pif_link" data-shop-show="open" hidden>🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
       </div>
       <p class="la-plans__or" aria-hidden="true">또는</p>
       <div class="la-pc la-pc--plan">
-        <p class="la-pc__badge" data-shop-show="promo"><span data-shop="plan-saving" data-shop-format="man">42만 원</span> 할인</p>
         <p class="la-pc__name"><span data-shop="plan-payments">3</span>회 분할 결제</p>
-        <p class="la-pc__was" data-shop-show="promo"><span class="sr-only">정가 </span><span data-shop="plan-compare">₩2,190,000</span></p>
-        <p class="la-pc__price"><span data-shop="plan-monthly">₩590,000</span> <small>× <span data-shop="plan-payments">3</span>회</small></p>
-        <p class="la-pc__note">총 <span data-shop="plan-total">₩1,770,000</span><br>첫 결제는 바로 진행되며, 이후 다음 달 같은 날짜에 자동 결제돼요.</p>
-        <div class="la-pc__cta">
-          <a class="la-btn la-btn--line" href="{{instalment_link|mailto:hello@ashleylim.com}}" data-shop-href="instalment"><span data-shop="plan-payments">3</span>회 분할 결제로 신청하기 →</a>
-          <p class="la-pc__secure" data-needs="instalment_link">🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
-          <p class="la-pc__secure" data-unless="instalment_link" data-shop-show="plan" hidden>🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
-        </div>
+        <p class="la-pc__was" data-shop-show="promo"><span class="sr-only">정가 </span><span data-shop="plan-compare" data-shop-format="man">219만 원</span></p>
+        <p class="la-pc__price"><span data-shop="plan-monthly" data-shop-format="man">59만 원</span> <small>× <span data-shop="plan-payments">3</span>회</small></p>
+        <p class="la-pc__saving" data-shop-show="promo"><span data-shop="plan-saving" data-shop-format="man">42만 원</span> 할인</p>
+        <a class="la-btn" href="{{instalment_link|mailto:hello@ashleylim.com}}" data-shop-href="instalment"><span data-shop="plan-payments">3</span>회 분할 결제로 신청하기 →</a>
+        <p class="la-pc__note">총 <span data-shop="plan-total" data-shop-format="man">177만 원</span> · 첫 결제는 바로 진행되며, 이후 다음 달 같은 날짜에 자동 결제돼요.</p>
+        <p class="la-pc__secure" data-needs="instalment_link">🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
+        <p class="la-pc__secure" data-unless="instalment_link" data-shop-show="plan" hidden>🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
       </div>
     </div>
-    <div class="la-pc-info">
-      <div>
-        <p class="la-pc__list-title">라이프 아티스트 구성</p>
-        <ul class="la-pc__list">
-          <li>총 6번의 격주 라이브 세션</li>
-          <li>세션 사이, 삶에 적용하는 실전 과제</li>
-          <li>12주간 매주 텔레그램 보이스 Q&amp;A</li>
-          <li>같은 방향을 바라보는 사람들의 커뮤니티</li>
-          <li>세션 녹화본 · 커뮤니티 기록 1년간 열람</li>
-        </ul>
-      </div>
-      <div class="la-pc-info__side">
-        <div class="la-pc__steps">
-          <p><strong>📌 2기 시작: 2027년 6월 초</strong></p>
-          <p>✅ 신청 후 이메일을 꼭 확인해 주세요!</p>
-        </div>
-        <div class="la-pc__notice">
-          <p><strong>🤍 2기 시작 전까지는, 언제든 전액 환불이 가능해요.</strong><span data-shop-show="promo"><br>부담 없이, 지금 가장 좋은 조건으로 먼저 합류해두세요.</span></p>
-          <p>자세한 환불정책은 <a href="#faq">FAQ</a>에서 확인하실 수 있어요.</p>
-        </div>
-      </div>
+    <div class="la-pc__steps">
+      <p><strong>📌 2기 시작: 2027년 6월 초</strong></p>
+      <p>✅ 신청 후 이메일을 꼭 확인해 주세요!</p>
+    </div>
+    <div class="la-pc__notice">
+      <p><strong>🤍 2기 시작 전까지는, 언제든 전액 환불이 가능해요.</strong><span data-shop-show="promo"><br>부담 없이, 지금 가장 좋은 조건으로 먼저 합류해두세요.</span></p>
+      <p>자세한 환불정책은 <a href="#faq">FAQ</a>에서 확인하실 수 있어요.</p>
     </div>
     <div class="la-voices">
       <blockquote class="la-quote">
