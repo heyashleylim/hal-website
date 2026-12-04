@@ -57,6 +57,7 @@ hal-website/
     ├── nsmb/waitlist/index.html ← /nsmb/waitlist — the waitlist form on its own page (noindex; personal links ?c=CODE)
     ├── lifeartist/review/, nsmb/review/ ← the review forms (noindex; js/review-flow.js), saved into the admin; thanks/ for posts without JS. Written by tools/students/review-page.js
     ├── lifeartist/, eft/, chosen/, switch/              ← generated from the live pages (tools/rebuild); /lifeartist = live /lifeartist2026
+    ├── lifeartist-oto/    ← PRIVATE frozen copy of /lifeartist's December presale (Ashley, 2026-12-04): hand-copied, not generated; noindex meta + X-Robots-Tag (vercel.json), no GTM/analytics/canonical, not in robots.txt (that would reveal it) or the sitemap. Its offer texts use data-sale-frozen so sale.js leaves them
     ├── terms-and-conditions/, refund-policy/, privacy-policy/  ← generated from the live pages
     ├── preview/<page>/    ← PRIVATE copies incl. elements hidden on the live site (password + noindex)
     ├── 404.html           ← shown by Vercel for any address that doesn't exist (site header/footer, noindex)
@@ -302,7 +303,7 @@ links still go to WordPress until go-live (phase 5).
   no-promo|open|plan"`, `data-shop-href="full|instalment"` (markup documented at the top of the script). The HTML keeps
   the prices it was written with (no JS, or the request fails); the script switches at the promotion's end by itself.
   gen.py adds the script when a page has `data-shop-product=`. /lifeartist's price section is linked to `lifeartist`
-  (product created by `tools/shop/lifeartist-product.js [--preview]`, as a Draft).
+  (product created by `tools/shop/lifeartist-product.js [--preview]`, as Closed: the page reads its prices, the checkout stays shut until it is opened in the admin).
 - **Reports** (phase 4, plan section 15): `/admin/shop/reports`, read from `shop_ledger` only. Rules in
   `api/_lib/shop/reports.js` (pure, tested), actions `shop-report`, `shop-report-csv`, `shop-fx-set` in
   `api/_lib/admin/shop-reports.js`. Periods are Seoul dates. USD exchange rates are typed in the admin per Seoul day
@@ -517,6 +518,7 @@ Sales pages keep cohort-specific values in one place: the `data-state` and `data
 **Timed sales on generated pages (e.g. /eft):** `"sale"` in `tools/rebuild/overrides.json` sets the deadline (KST), the texts that disappear at the deadline, the price that changes and where the countdown goes. `site/assets/js/sale.js` shows the countdown and switches the page in the browser at the deadline (test with `?sale-now=2026-10-17T00:00:00%2B09:00`); `.github/workflows/sale-end.yml` then runs `tools/rebuild/sale_end.py` just after it and pushes the regular version, so the HTML itself changes too. The WooCommerce price is scheduled in WordPress (product → Sale price → Schedule), with the same end date and the WordPress timezone set to Seoul. For a new sale: update `"sale"`, regenerate the page, and change the cron line in the workflow (UTC).
 
 **Price section on /lifeartist (Ashley, 2026-12-02, Notion "LA Sales Page"):** `replace_section` in `overrides.json` → `tools/rebuild/partials/lifeartist-pricing.html` (styles in `assets/css/lifeartist.css`): "내성만방 수강생만을 위한 사전 오픈", the included list, two plan cards (일시불: regular ₩2,190,000 crossed out, ₩1,690,000 until 2026-12-06 23:59:59 KST; 3회 분할: ₩590,000 × 3, 총 ₩1,770,000), the refund box, three graduate quotes and a "라이프 아티스트 합류하기" button back to the cards. **Since 2026-12-02 its prices, countdown and early-bird end come from the Shop product `lifeartist` (shop-price.js, see Shop → Promotions), not sale.js / sale-end.yml**: change them in the admin. The numbers in the HTML are the no-JavaScript fallback. The payment links in `values` (`pif_link`, `instalment_link`) are used as written (e.g. WooCommerce); while the product is open on the new checkout, shop-price.js points the buttons to it instead (the plan only while the shop sells plans). While both are empty and the product isn't open, the buttons open an email to hello@ashleylim.com. Regenerate after changing them (`python3 tools/rebuild/gen.py lifeartist2026`).
+**After the early bird (from 2026-12-07 00:00 KST, Ashley 2026-12-04):** every offer text carries `data-shop-show="promo"` (badges, crossed-out prices, countdown, December bonus box, "사전 오픈" subtitle, the "가장 큰 혜택" and "가장 좋은 조건" lines, the FAQ March/May bonus paragraph; the FAQ section is also linked to `lifeartist`) and disappears when the product's promotion ends; the prices become the product's regular ones: 일시불 ₩2,190,000, 3회 분할 ₩760,000 × 3 (총 ₩2,280,000; Alex, 2026-12-04). Without JavaScript the HTML keeps the early-bird version until the page is regenerated with other fallback numbers.
 
 **New cohort checklist:** deadline, prices, payment links, refund-request date (guarantee section and FAQ), live-session count/day, waitlist form endpoint, `og:` image, footer year.
 

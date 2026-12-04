@@ -3,17 +3,18 @@
      Replaces the live plan picker ("replace_section" in overrides.json). Styles: site/assets/css/lifeartist.css.
      Prices come from the Shop product "lifeartist" (Alex, 2026-12-02): /assets/js/shop-price.js reads it
      (data-shop-product / data-shop / data-shop-show / data-shop-href) and switches at the promotion's start and end by
-     itself. The numbers written here are what shows without JavaScript: the early bird as on Ashley's page
+     itself. Early-bird-only parts (badges, crossed-out prices, countdown, December bonus, "사전 오픈" subtitle, the two
+     "best deal" lines; Alex 2026-12-04) carry data-shop-show="promo" and disappear at the promotion's end. After it:
+     ₩2,190,000, or 3 × ₩760,000 (총 ₩2,280,000), from the product's regular prices. The numbers written here are what shows without JavaScript: the early bird as on Ashley's page
      (₩2,190,000 regular, ₩1,690,000 until 2026-12-06 23:59:59 KST, 3 × ₩590,000). Change prices and dates in the admin.
      {{pif_link}} / {{instalment_link}}: payment links in overrides.json (e.g. WooCommerce); while the product is open
      on the new checkout, shop-price.js points the buttons there instead (the plan only while the shop sells plans).
      While both are empty and the product is closed, the buttons open an email to hello@ashleylim.com. -->
 <section class="la-sec la-sec--cream la-price" id="price-section" aria-labelledby="la-price-title" data-shop-product="lifeartist">
   <div class="la-in la-in--wide">
-    <p class="la-jump"><a href="#plans">↓ 결제 플랜 선택하기</a></p>
     <h2 class="la-title" id="la-price-title">결제 플랜 선택하기</h2>
-    <p class="la-price__sub">내성만방 수강생만을 위한 사전 오픈</p>
-    <p class="la-price__intro">라이프 아티스트 2기는 2027년 6월 초에 시작해요.<br>지금은 내성만방 수강생에게만 먼저 열리는, 가장 큰 혜택이에요.</p>
+    <p class="la-price__sub" data-shop-show="promo">내성만방 수강생만을 위한 사전 오픈</p>
+    <p class="la-price__intro">라이프 아티스트 2기는 2027년 6월 초에 시작해요.<span data-shop-show="promo"><br>지금은 내성만방 수강생에게만 먼저 열리는, 가장 큰 혜택이에요.</span></p>
     <div class="la-pc" id="plans">
       <p class="la-pc__badge" data-shop-show="promo"><span data-shop="saving" data-shop-format="man">50만 원</span> 할인</p>
       <p class="la-pc__name">일시불</p>
@@ -22,6 +23,10 @@
       <div class="la-pc__until" data-shop-show="promo">
         <p><span data-shop="ends">12월 6일(일)</span>까지</p>
         <div class="sale-cd" data-shop="countdown" role="timer" aria-label="얼리버드 남은 시간" hidden><div class="sale-cd__t"><span class="sale-cd__u"><b data-u="d">00</b><small>일</small></span><span class="sale-cd__u"><b data-u="h">00</b><small>시간</small></span><span class="sale-cd__u"><b data-u="m">00</b><small>분</small></span><span class="sale-cd__u"><b data-u="s">00</b><small>초</small></span></div></div>
+      </div>
+      <div class="la-pc__bonus" data-shop-show="promo">
+        <p class="la-pc__bonus-title">🎁 12월 사전 합류 특별 보너스</p>
+        <p>3월 · 5월 중, 내성만방의 모멘텀을 이어가는 그룹 코칭 라이브 2회<br>12월 6일(일)까지 합류하신 분들께만 드려요.</p>
       </div>
       <p class="la-pc__list-title">라이프 아티스트 구성</p>
       <ul class="la-pc__list">
@@ -46,7 +51,7 @@
       <p class="la-pc__alt-note">총 <span data-shop="plan-total">₩1,770,000</span><br>첫 결제는 바로 진행되며, 이후 다음 달 같은 날짜에 자동 결제돼요.</p>
       <a class="la-btn la-btn--line" href="{{instalment_link|mailto:hello@ashleylim.com}}" data-shop-href="instalment"><span data-shop="plan-payments">3</span>회 분할 결제로 신청하기 →</a>
       <div class="la-pc__notice">
-        <p><strong>🤍 2기 시작 전까지는, 언제든 전액 환불이 가능해요.</strong><br>부담 없이, 지금 가장 좋은 조건으로 먼저 합류해두세요.</p>
+        <p><strong>🤍 2기 시작 전까지는, 언제든 전액 환불이 가능해요.</strong><span data-shop-show="promo"><br>부담 없이, 지금 가장 좋은 조건으로 먼저 합류해두세요.</span></p>
         <p>자세한 환불정책은 <a href="#faq">FAQ</a>에서 확인하실 수 있어요.</p>
       </div>
     </div>

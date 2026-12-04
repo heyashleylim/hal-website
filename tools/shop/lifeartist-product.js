@@ -1,7 +1,8 @@
 /*
  * Creates (or updates) the Shop product "lifeartist" from what the /lifeartist page says (Alex, 2026-12-02).
  * Every value goes through the admin's own checks (productInput), exactly as if typed in /admin/shop/products.
- * Saved as a Draft: open it in the admin once the tests of docs/commerce-plan.md are done. Running it again overwrites
+ * Saved as Closed (the page shows its prices, its checkout is shut): open it in the admin once the tests of
+ * docs/commerce-plan.md are done. Running it again keeps the status but overwrites
  * the product's prices and texts with these, so after the first run change them in the admin instead.
  *
  *   node --env-file-if-exists=.env.local tools/shop/lifeartist-product.js --preview   (the preview database)
@@ -19,15 +20,15 @@ const { productInput } = require('../../api/_lib/admin/shop-products.js');
 const form = {
   name: '라이프 아티스트 2기',
   slug: 'lifeartist',
-  status: 'draft',
+  status: 'closed',                        // closed, not draft: /lifeartist reads its prices (and switches on 7 Dec) while its checkout stays shut; open it in the admin after the real-payment tests. A re-run keeps the status set in the admin.
   price_krw: '2190000',                    // regular (pricing partial: crossed out during the early bird)
-  instalment_first: '590000',              // 3회 분할: ₩590,000 × 3 = ₩1,770,000
-  instalment_monthly: '590000',
+  instalment_first: '760000',              // 3회 분할 after the early bird: ₩760,000 × 3 = ₩2,280,000 (Alex, 2026-12-04)
+  instalment_monthly: '760000',
   instalment_count: '2',
   // Early bird: ₩1,690,000 until 6 December (23:59:59) — the regular price is back at 00:00 on the 7th.
   promo_starts_at: '2026-12-02T00:00',
   promo_ends_at: '2026-12-07T00:00',
-  promo: { label: '얼리버드', price_krw: '1690000' },
+  promo: { label: '얼리버드', price_krw: '1690000', instalment_first: '590000', instalment_monthly: '590000' }, // early bird: ₩590,000 × 3
   // Cohort 1 had purchased_lifeartist_2026; this tag and its refund_/instalment_/cancelled_ tags exist in AC (2026-12-03).
   purchase_tag: 'purchased_lifeartist_2027',
   ask_address: false,                      // nothing is shipped
@@ -61,7 +62,7 @@ const form = {
   const values = cols.map((c) => (json.has(c) ? JSON.stringify(p[c]) : p[c]));
   const row = await db.one(
     `INSERT INTO shop_products (${cols.join(', ')}) VALUES (${cols.map((c, i) => `$${i + 1}${cast[c] || ''}`).join(', ')})
-     ON CONFLICT (slug) DO UPDATE SET ${cols.filter((c) => c !== 'slug').map((c) => `${c} = EXCLUDED.${c}`).join(', ')}, updated_at = now()
+     ON CONFLICT (slug) DO UPDATE SET ${cols.filter((c) => c !== 'slug' && c !== 'status').map((c) => `${c} = EXCLUDED.${c}`).join(', ')}, updated_at = now()
      RETURNING id, slug, status, price_krw, promo_starts_at, promo_ends_at, promo`,
     values,
   );

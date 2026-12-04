@@ -50,6 +50,24 @@
       ]
     },
     {
+      "source": "/lifeartist-oto",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/lifeartist-oto/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
       "source": "/preview/(.*)",
       "headers": [
         {
