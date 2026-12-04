@@ -1,15 +1,16 @@
 <!-- /lifeartist price section (Notion "LA Sales Page", <Price section>, 2026-12-02; one card on cream like the earlier price box
      (Alex, 2026-12-02: "looking a bit like the previous design, with the current content").
      Replaces the live plan picker ("replace_section" in overrides.json). Styles: site/assets/css/lifeartist.css.
-     Early bird: sale.js shows the countdown and, at the deadline, drops the data-sale="hide" parts and switches the
+     Early bird: sale.js shows the countdown and, at the deadline, drops the data-sale="hide" parts (badges, crossed-out
+     prices, countdown, December bonus, the "사전 오픈" subtitle and the two "best deal" lines; Alex 2026-12-04) and switches the
      one-payment price to ₩2,190,000; sale_end.py makes it permanent in the HTML (.github/workflows/sale-end.yml).
      {{pif_link}} / {{instalment_link}}: the payment links, in overrides.json; while empty, the buttons open an email to
      hello@ashleylim.com and the "secure payment" line stays hidden. Prices: Ashley's (₩2,190,000 regular, Alex 2026-12-02). -->
 <section class="la-sec la-sec--cream la-price" id="price-section" aria-labelledby="la-price-title">
   <div class="la-in la-in--wide">
     <h2 class="la-title" id="la-price-title">결제 플랜 선택하기</h2>
-    <p class="la-price__sub">내성만방 수강생만을 위한 사전 오픈</p>
-    <p class="la-price__intro">라이프 아티스트 2기는 2027년 6월 초에 시작해요.<br>지금은 내성만방 수강생에게만 먼저 열리는, 가장 큰 혜택이에요.</p>
+    <p class="la-price__sub" data-sale="hide">내성만방 수강생만을 위한 사전 오픈</p>
+    <p class="la-price__intro">라이프 아티스트 2기는 2027년 6월 초에 시작해요.<span data-sale="hide"><br>지금은 내성만방 수강생에게만 먼저 열리는, 가장 큰 혜택이에요.</span></p>
     <div class="la-pc" id="plans">
       <p class="la-pc__badge" data-sale="hide">50만 원 할인</p>
       <p class="la-pc__name">일시불</p>
@@ -45,7 +46,7 @@
       <p class="la-pc__alt-note">총 ₩1,770,000<br>첫 결제는 바로 진행되며, 이후 다음 달 같은 날짜에 자동 결제돼요.</p>
       <a class="la-btn la-btn--line" href="{{instalment_link|mailto:hello@ashleylim.com}}">3회 분할 결제로 신청하기 →</a>
       <div class="la-pc__notice">
-        <p><strong>🤍 2기 시작 전까지는, 언제든 전액 환불이 가능해요.</strong><br>부담 없이, 지금 가장 좋은 조건으로 먼저 합류해두세요.</p>
+        <p><strong>🤍 2기 시작 전까지는, 언제든 전액 환불이 가능해요.</strong><span data-sale="hide"><br>부담 없이, 지금 가장 좋은 조건으로 먼저 합류해두세요.</span></p>
         <p>자세한 환불정책은 <a href="#faq">FAQ</a>에서 확인하실 수 있어요.</p>
       </div>
     </div>
