@@ -109,7 +109,6 @@
 .la-pc .la-btn{min-height:68px;margin-top:36px;border-radius:999px;font-size:20px}
 .la-pc .la-pc__note{margin-top:18px;font-size:15px;line-height:1.6;color:var(--la-muted)}
 .la-pc .la-pc__secure{margin-top:12px;font-size:14px;line-height:1.5;color:var(--la-muted)}
-.la-pc__steps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 28px;font-size:16px;line-height:1.6;color:var(--la-ink-2)}
 .la-pc__notice{width:100%;max-width:1040px;margin:0 auto;padding:36px 32px;background:var(--la-soft);border-radius:28px;text-align:center;font-size:17px;line-height:1.7;color:var(--la-ink-2)}
 .la-pc__notice strong{font:500 21px/1.6 var(--la-body);color:var(--la-ink)}
 .la-pc__notice p+p{margin-top:10px}
@@ -164,8 +163,7 @@
   .la-pc{padding:36px 20px 28px;border-radius:22px}
   .la-pc .la-pc__price{font-size:42px}
   .la-pc .la-btn{min-height:60px;margin-top:28px;font-size:18px}
-  .la-pc__steps{flex-direction:column;align-items:center;font-size:15px}
-  .la-pc__notice{padding:28px 20px;border-radius:22px;font-size:15px}
+    .la-pc__notice{padding:28px 20px;border-radius:22px;font-size:15px}
   .la-pc__notice strong{font-size:17px}
   .la-btn--cta{min-width:0;width:100%}
 }
