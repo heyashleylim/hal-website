@@ -30,7 +30,7 @@ const november = require('../students/november.js');
 const PERSONAS = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
 const KINDS = ['sales_call_form', 'sales_call', 'onboarding', 'testimonial', 'video_testimonial', 'review'];
 const TESTIMONIAL_KINDS = ['testimonial', 'video_testimonial', 'review'];
-const PERMISSIONS = ['unknown', 'ask', 'yes', 'no'];
+const PERMISSIONS = ['unknown', 'ask', 'yes', 'name', 'no'];  // name = may be used with her full name
 // "Good for" categories of a snippet (migration 015), in the order the admin lists them.
 const USE_CATS = {
   before: 'Before: pain & struggles',
@@ -275,7 +275,7 @@ const actions = {
     if (input.removed === 'only') where.push('sn.hidden');
     else if (input.removed !== '1' && input.include_hidden !== '1') where.push('NOT sn.hidden');
     if (input.permission === 'usable') where.push(`p.permission <> 'no'`);
-    if (input.permission === 'yes') where.push(`p.permission = 'yes'`);
+    if (input.permission === 'yes') where.push(`p.permission IN ('yes', 'name')`);
     const q = text(input.q, { max: 100, label: 'search' }).toLowerCase();
     if (q) add(`position(? in lower(sn.quote || ' ' || sn.quote_en || ' ' || sn.use_for || ' ' || sn.note || ' ' || sn.removed_reason || ' ' || p.name || ' ' || p.name_en)) > 0`, q);
     const rows = await db.query(

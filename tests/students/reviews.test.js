@@ -52,6 +52,10 @@ for (const [key, form] of Object.entries(FORMS)) {
       assert.match(html, new RegExp(`name="q_${q.key}"`));
       assert.match(html, new RegExp(`id="rv-${q.key}"[^>]*${q.required ? 'data-required' : ''}`));
     }
+    // Name hidden by default, said on the page; the optional tick allows the full name (Alex, 2026-12-04).
+    assert.ok(html.includes('이름을 가린 채(예: 김00) 소개될 수 있어요'), 'name-hidden notice');
+    assert.match(html, /<input type="checkbox" name="full_name" value="1" id="rv-full-name">/);
+    assert.doesNotMatch(html, /name="share"/);
     assert.match(html, /GTM-MK4FNWNV/);
     assert.match(html, /name="robots" content="noindex"/);
     assert.ok(fs.existsSync(path.join(__dirname, '../../site', form.page.path, 'thanks', 'index.html')), 'thanks page');

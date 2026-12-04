@@ -23,7 +23,7 @@ hal-website/
 ├── api/shop*.js           ← checkout: shop-page.js (pages), shop.js (order API), shop-callback.js (CiderPay / PayPal notices)
 ├── api/_lib/shop/         ← shop rules (pricing, ledger, orders, flow, pay/ciderpay, pay/paypal, sync, copy.ko…); admin actions in api/_lib/admin/shop-*.js (docs/commerce-plan.md)
 ├── api/_lib/emails/       ← Emails section: score.js (performance score, pure), ac-sync.js (copies AC's emails and stats), translate.js (saved English translations); admin actions in api/_lib/admin/emails.js
-├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans, 024 address per product, 025 promotions, 026 instalment period), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), snippet removal (022), strategy (023), applied with `npm run db:migrate`
+├── db/migrations/         ← database schema (Neon Postgres): podcast (001–004, 012 episode types), shop (005–006, 009 add-ons, 010 pricing options, 016 refunds, 017 coupons, 018–019 instalment plans, 024 address per product, 025 promotions, 026 instalment period), emails (007–008), student area (011, 013), contacts + students (014), snippet "good for" categories (015), program reviews (016_program_reviews), snippet removal (022), strategy (023), full-name permission (027), applied with `npm run db:migrate`
 ├── tests/                 ← `npm test` (node:test, no extra packages)
 ├── package.json           ← API function dependencies only
 ├── middleware.js          ← login pages for /preview/* (PREVIEW_USER / PREVIEW_PASSWORD) and /admin/* (ADMIN_USER / ADMIN_PASSWORD)
@@ -472,7 +472,7 @@ onboarding questionnaires and testimonials, starting with NSMB. Admin section `/
   `api/_lib/students/forms.js` (the form page's labels must match: `npm test`). Line breaks are stored as `\n`.
   Reviews come from the form pages `/lifeartist/review` and `/nsmb/review` (written from forms.js by
   `node tools/students/review-page.js <form key>`: change a question there, then rerun it; `api/review.js`: same-site,
-  honeypot, 5 s minimum, 10 per network per hour in `review_requests`; the optional "name hidden" tick sets permission to yes unless the admin chose) or from
+  honeypot, 5 s minimum, 10 per network per hour in `review_requests`; the page says reviews are introduced with the name hidden (e.g. 김00), so a review sets permission to `yes`; the optional "full name" tick sets `name` = may be used with her full name (Alex, 2026-12-04; migration 027). Her latest review decides between the two; the admin's `ask` / `no` are never changed) or from
   a CSV export on `/admin/students/import` (or `tools/students/reviews.js`). Each is linked to her AC contact by email,
   and to her NSMB record when exactly one has her name and the contact has a `purchased_nsmb…` tag. Nothing goes to AC.
   The NSMB form (Alex, 2026-11-25: cohort 10's questions, found in their testimonials, no hints yet) serves every cohort:

@@ -19,7 +19,7 @@ window.StudentRecords = (function () {
     var i = ROUND_ORDER.indexOf(a), j = ROUND_ORDER.indexOf(b);
     return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || (a < b ? -1 : a > b ? 1 : 0);
   }
-  var PERMISSION = { unknown: 'Not asked', ask: 'Ask first', yes: 'May be used', no: 'Do not use' };
+  var PERMISSION = { unknown: 'Not asked', ask: 'Ask first', yes: 'May be used (name hidden)', name: 'May be used with full name', no: 'Do not use' };
   var CONFIDENCE = { H: 'high', M: 'medium', L: 'low' };
 
   function round(r) { return ROUNDS[r] || r; }
@@ -34,7 +34,7 @@ window.StudentRecords = (function () {
     return '<span class="stars" aria-label="Strength ' + n + ' out of 5">' + '★★★★★'.slice(0, n) + '<span class="stars__off">' + '★★★★★'.slice(n) + '</span></span>';
   }
   function permission(p) {
-    var cls = p === 'yes' ? 'badge--ok' : p === 'no' ? 'badge--warn' : p === 'ask' ? 'badge--info' : '';
+    var cls = p === 'yes' || p === 'name' ? 'badge--ok' : p === 'no' ? 'badge--warn' : p === 'ask' ? 'badge--info' : '';
     return '<span class="badge ' + cls + '">' + esc(PERMISSION[p] || p) + '</span>';
   }
   function name(s) {

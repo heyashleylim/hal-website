@@ -143,8 +143,14 @@ async function save(input, { source } = {}) {
   if (contact) await db.query(`UPDATE program_students SET contact_id = $2, updated_at = now() WHERE id = $1 AND contact_id IS NULL`, [student.id, contact.id]);
   const linked = await linkOtherEnrolments(student, c.name, contact, c.f.program);
   const texts = await saveAnswers(student, c, source || `review form (${c.formKey})`);
-  // She agreed that her review may be introduced with her name hidden; never overrides the admin's own choice.
-  if (input.share) await db.query(`UPDATE program_students SET permission = 'yes', updated_at = now() WHERE id = $1 AND permission = 'unknown'`, [student.id]);
+  // Permission (Alex, 2026-12-04): the form says reviews are introduced with the name hidden (e.g. 김00), so a form
+  // review means 'yes' when nobody chose yet; ticking "full name" means 'name'. Her latest review decides between
+  // the two (untick = back to name hidden); 'ask' and 'no' (the admin's) are never changed. CSV imports (no
+  // `fullName` given) leave the permission alone.
+  if (typeof input.fullName === 'boolean') {
+    await db.query(`UPDATE program_students SET permission = $2, updated_at = now() WHERE id = $1 AND permission IN ('unknown', 'yes', 'name') AND permission <> $2`,
+      [student.id, input.fullName ? 'name' : 'yes']);
+  }
   return { student_id: student.id, sheet_row: student.sheet_row, cohort, created: student.created, texts, contact_id: contact ? contact.id : null, linked };
 }
 

@@ -46,7 +46,7 @@
 
   /* Draft in this browser */
   function collect() {
-    var d = { name: field('name').value, email: field('email').value, share: field('share').checked, step: current, answers: {} };
+    var d = { name: field('name').value, email: field('email').value, full_name: field('full_name').checked, step: current, answers: {} };
     order.slice(1).forEach(function (k) { d.answers[k] = field('q_' + k).value; });
     return d;
   }
@@ -63,7 +63,7 @@
       if (!d) return 0;
       field('name').value = d.name || '';
       field('email').value = d.email || '';
-      field('share').checked = !!d.share;
+      field('full_name').checked = !!d.full_name;  // an old draft's "share" meant name hidden: never ticks this
       Object.keys(d.answers || {}).forEach(function (k) { var t = field('q_' + k); if (t) t.value = d.answers[k]; });
       return Math.min(Math.max(0, d.step | 0), order.length - 1);
     } catch (e) { return 0; }
@@ -116,7 +116,7 @@
     msg.textContent = '';
     fetch(root.getAttribute('action'), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ form: formKey, name: d.name.trim(), email: d.email.trim(), consent: true, share: d.share, answers: d.answers,
+      body: JSON.stringify({ form: formKey, name: d.name.trim(), email: d.email.trim(), consent: true, full_name: d.full_name, answers: d.answers,
         website: field('website').value, t: startedAt })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (res) {
