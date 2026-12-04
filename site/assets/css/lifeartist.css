@@ -97,11 +97,14 @@
 .la-pc__until{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .la-pc__until > p{font:600 17px/1.5 var(--la-body)}
 .la-pc .la-pc__note{margin-top:12px;font-size:15px;line-height:1.6;color:var(--la-muted)}
-.la-pc__cta{width:100%;margin-top:auto;padding-top:28px}
+.la-pc__cta{position:relative;width:100%;margin-top:auto;padding-top:28px}
+/* The lock line under the 일시불 button sits below it without pushing it up, so both buttons stay level; when it
+   shows, both cards keep room for it. */
+.la-plans:has(.la-pc__secure:not([hidden])) .la-pc__cta{padding-bottom:34px}
 .la-pc .la-btn{min-height:64px;margin-top:0;border-radius:30px;font-size:19px}
 .la-pc .la-btn--line{background:var(--la-surface);color:var(--la-accent);border:2px solid var(--la-accent)}
 .la-pc .la-btn--line:hover,.la-pc .la-btn--line:focus-visible{background:var(--la-accent);color:#fff}
-.la-pc .la-pc__secure{margin-top:12px;font-size:14px;color:var(--la-muted)}
+.la-pc .la-pc__secure{position:absolute;left:0;right:0;bottom:0;font-size:14px;line-height:22px;color:var(--la-muted)}
 .la-pc-info{width:100%;max-width:980px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:36px;background:var(--la-surface);border:1px solid var(--la-line);border-radius:30px}
 .la-pc-info__side{display:flex;flex-direction:column;gap:16px}
 .la-pc-info .la-pc__list-title{font:600 17px/1.5 var(--la-body)}
