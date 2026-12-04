@@ -8,6 +8,7 @@
      "best deal" lines; Alex 2026-12-04) carry data-shop-show="promo" and disappear at the promotion's end. After it:
      ₩2,190,000, or 3 × ₩760,000 (총 ₩2,280,000), from the product's regular prices. The numbers written here are what shows without JavaScript: the early bird as on Ashley's page
      (₩2,190,000 regular, ₩1,690,000 until 2026-12-06 23:59:59 KST, 3 × ₩590,000). Change prices and dates in the admin.
+     The lock line shows under each button once it leads to a payment (a link here, or the checkout open / selling plans).
      {{pif_link}} / {{instalment_link}}: payment links in overrides.json (e.g. WooCommerce); while the product is open
      on the new checkout, shop-price.js points the buttons there instead (the plan only while the shop sells plans).
      While both are empty and the product is closed, the buttons open an email to hello@ashleylim.com. -->
@@ -44,6 +45,8 @@
         <p class="la-pc__note">총 <span data-shop="plan-total">₩1,770,000</span><br>첫 결제는 바로 진행되며, 이후 다음 달 같은 날짜에 자동 결제돼요.</p>
         <div class="la-pc__cta">
           <a class="la-btn la-btn--line" href="{{instalment_link|mailto:hello@ashleylim.com}}" data-shop-href="instalment"><span data-shop="plan-payments">3</span>회 분할 결제로 신청하기 →</a>
+          <p class="la-pc__secure" data-needs="instalment_link">🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
+          <p class="la-pc__secure" data-unless="instalment_link" data-shop-show="plan" hidden>🔒 결제 정보는 안전하게 암호화 처리됩니다</p>
         </div>
       </div>
     </div>
