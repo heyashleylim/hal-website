@@ -30,6 +30,7 @@
   "lifeartist2026": {
     "keep_words": true,
     "path": "lifeartist",
+    "image_swap": {"life-artist-d257e8.webp": {"file": "lifeartist-hero-sunset.jpg", "shade": "linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.42))"}},
     "tab_hover": {"border-color": "rgb(160, 160, 160)"},
     "replace_text": [{"from": "\"라이프 아티스트\" 신청하기", "to": "라이프 아티스트 합류하기"}],
     "insert_section": [{"before": "착한 여자아이", "partial": "lifeartist-after-nsmb.html"}],
