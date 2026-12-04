@@ -127,6 +127,7 @@ body a[href="#price-section"] *{font:inherit}
 /* ---------- FAQ frame (accordion itself: faq.css) ---------- */
 .la-faq .la-in{gap:24px}
 .la-faq .faq{border-top:1px solid var(--la-line)}
+.la-faq .faq .ans a{color:inherit;text-decoration:underline;text-underline-offset:3px}  /* answer text colour, underlined (Alex, 2026-12-04) */
 
 @media (prefers-reduced-motion:reduce){.la-btn,body a[href="#price-section"]{transition:none}}
 @media (max-width:1024px){
