@@ -73,8 +73,9 @@
 /* ---------- Price section ---------- */
 .la-sec.la-price{padding-top:72px}
 .la-price .la-in{gap:28px}
-.la-price__sub{margin-top:-16px;text-align:center;font:500 20px/1.5 var(--la-body);color:var(--la-accent)}
-.la-price__intro{text-align:center;font-size:17px;line-height:1.8;color:var(--la-ink-2)}
+.la-price__title{color:var(--la-accent)}
+.la-price__intro{margin-top:-12px;text-align:center;font-size:17px;line-height:1.8;color:var(--la-ink-2)}
+.la-price__intro strong{font-weight:700;color:var(--la-ink)}
 .la-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;margin-top:28px;padding:14px 24px;border-radius:15px;
   background:var(--la-accent);color:#fff;font:700 18px/1.4 var(--la-body);text-decoration:none;transition:background-color .2s,color .2s}
 .la-btn:hover,.la-btn:focus-visible{background:var(--la-accent-hover);color:#fff}
@@ -148,7 +149,6 @@
   .la-pair{grid-template-columns:1fr}
   .la-quote{padding:24px 20px}
   .la-sec.la-price{padding-top:48px}
-  .la-price__sub{font-size:18px;margin-top:-12px}
   .la-price__intro{font-size:15px}
   .la-price .la-in{gap:28px}
   .la-pc__list li{font-size:16px}
