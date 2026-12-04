@@ -81,6 +81,8 @@
 .la-btn:hover,.la-btn:focus-visible{background:var(--la-accent-hover);color:#fff}
 /* Price section after Alex's mockup (2026-12-04): centred list, bonus and countdown, then two plan cards side by side
    (stacked below 768px) whose top parts match, so both filled buttons sit level; a wide grey refund box below. */
+/* One width for the bonus box, countdown, plan cards and refund box, so their edges line up (Alex, 2026-12-04). */
+.la-price{--la-price-w:860px}
 .la-price [hidden],.la-faq [hidden]{display:none} /* shop-price.js hides early-bird parts: stronger than their display rules */
 .la-price .la-in{gap:36px}
 .la-pc__list{list-style:none;margin:8px auto 0;padding:0;display:grid;gap:16px;justify-items:start}
@@ -88,18 +90,18 @@
 .la-pc__list li::before{content:"";width:16px;height:16px;margin-top:5px;background:var(--la-rose);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z'/%3E%3C/svg%3E") center/contain no-repeat}
-.la-pc__bonus{margin:0 auto;padding:16px 36px;background:var(--la-blush);border:1.5px dashed var(--la-rose);border-radius:16px;text-align:center;font-size:18px;line-height:1.6;color:var(--la-ink)}
+.la-pc__bonus{width:100%;max-width:var(--la-price-w);margin:0 auto;padding:16px 36px;background:var(--la-blush);border:1.5px dashed var(--la-rose);border-radius:16px;text-align:center;font-size:18px;line-height:1.6;color:var(--la-ink)}
 .la-pc__bonus strong{font-weight:700}
-.la-pc__until{display:flex;flex-direction:column;align-items:center;gap:14px}
+.la-pc__until{width:100%;max-width:var(--la-price-w);margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:14px}
 .la-pc__until > p{font:500 20px/1.5 var(--la-body);color:var(--la-ink)}
-.la-price .sale-cd{margin:0}
-.la-price .sale-cd__t{gap:22px}
+.la-price .sale-cd{width:100%;margin:0}
+.la-price .sale-cd__t{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .la-price .sale-cd__u{min-width:112px;padding:20px 10px 14px;border:1.5px solid var(--la-line);border-radius:22px}
 .la-price .sale-cd__u b{font:400 44px/1.15 var(--la-head);color:var(--la-ink)}
 .la-price .sale-cd__u small{margin-top:8px;font-size:15px}
-.la-plans{width:100%;max-width:1040px;margin:8px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:stretch}
+.la-plans{width:100%;max-width:var(--la-price-w);margin:8px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
 .la-plans__or{display:none}
-.la-pc{display:flex;flex-direction:column;align-items:center;background:var(--la-surface);border:1.5px solid var(--la-line);border-radius:24px;padding:48px 44px 40px;text-align:center}
+.la-pc{display:flex;flex-direction:column;align-items:center;background:var(--la-surface);border:1.5px solid var(--la-line);border-radius:24px;padding:44px 32px 36px;text-align:center}
 .la-pc--full{border-color:var(--la-rose)}
 .la-pc .la-pc__name{font:500 22px/1.4 var(--la-body);color:var(--la-ink-2)}
 .la-pc--full .la-pc__name{color:var(--la-accent)}
@@ -110,7 +112,7 @@
 .la-pc .la-btn{min-height:68px;margin-top:36px;border-radius:999px;font-size:20px}
 .la-pc .la-pc__note{margin-top:18px;font-size:15px;line-height:1.6;color:var(--la-muted)}
 .la-pc .la-pc__secure{margin-top:12px;font-size:14px;line-height:1.5;color:var(--la-muted)}
-.la-pc__notice{width:100%;max-width:1040px;margin:0 auto;padding:36px 32px;background:var(--la-soft);border-radius:28px;text-align:center;font-size:17px;line-height:1.7;color:var(--la-ink-2)}
+.la-pc__notice{width:100%;max-width:var(--la-price-w);margin:0 auto;padding:36px 32px;background:var(--la-soft);border-radius:28px;text-align:center;font-size:17px;line-height:1.7;color:var(--la-ink-2)}
 .la-pc__notice strong{font:500 21px/1.6 var(--la-body);color:var(--la-ink)}
 .la-pc__notice p+p{margin-top:10px}
 .la-pc__notice a{color:var(--la-ink-2)}

@@ -30,6 +30,7 @@
   "lifeartist2026": {
     "keep_words": true,
     "path": "lifeartist",
+    "meta": {"title": "라이프 아티스트 - Ashley Lim", "description": "내성만방에서 만난 배움과 지혜를, 일상으로 가져가는 12주 심화 프로그램이에요.", "og_image": "/og/lifeartist.jpg"},
     "tab_hover": {"border-color": "rgb(160, 160, 160)"},
     "replace_text": [{"from": "\"라이프 아티스트\" 신청하기", "to": "라이프 아티스트 합류하기"}],
     "insert_section": [{"before": "착한 여자아이", "partial": "lifeartist-after-nsmb.html"}],

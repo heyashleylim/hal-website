@@ -1083,6 +1083,17 @@ def page(body, css, preview, nhidden):
         fl = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
               '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=%s&display=swap">' % '&family='.join(gfam))
     title = meta['title']; desc = meta.get('description', '')
+    # overrides.json "meta" (Alex, 2026-12-04): {"title", "description", "og_image"} replace the captured title/description
+    # and add Open Graph / Twitter tags with the same title, so sharing shows it too.
+    mo = OVR.get('meta', {})
+    title = mo.get('title', title); desc = mo.get('description', desc)
+    social = ''
+    if mo:
+        social = ('<meta property="og:type" content="website">\n<meta property="og:title" content="%s">\n' % html.escape(title, quote=True)
+                  + ('<meta property="og:description" content="%s">\n' % html.escape(desc, quote=True) if desc else '')
+                  + '<meta property="og:url" content="https://www.ashleylim.com/%s">\n' % PAGE
+                  + ('<meta property="og:image" content="https://www.ashleylim.com%s">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' % mo['og_image'] if mo.get('og_image') else '')
+                  + '<meta name="twitter:card" content="%s">\n' % ('summary_large_image' if mo.get('og_image') else 'summary'))
     live_url = 'https://ashleylim.com' + meta['path'].replace('/p/', '/').rstrip('/')
     robots = '<meta name="robots" content="noindex, nofollow, noarchive">' if preview else '<link rel="canonical" href="%s">' % live_url
     banner = ''
@@ -1122,7 +1133,7 @@ def page(body, css, preview, nhidden):
             '<title>%s</title>\n%s%s\n<link rel="icon" href="/favicon.png">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'
             '<link rel="stylesheet" href="/assets/css/fonts.css">\n<link rel="stylesheet" href="/assets/css/header.css">\n<link rel="stylesheet" href="/assets/css/footer.css">\n%s%s\n'
             '<style>\n/* Generated from ashleylim.com%s (captured at 1440/900/390px). Edit with care: regenerate instead. */\n%s\n%s\n%s\n</style>\n</head>\n<body>\n%s%s\n%s\n</body>\n</html>\n'
-            % (html.escape(title), robots, ('<meta name="description" content="%s">' % html.escape(desc, quote=True)) if desc else '',
+            % (html.escape(title), robots, (('<meta name="description" content="%s">\n' % html.escape(desc, quote=True)) if desc else '') + social,
                ('<link rel="stylesheet" href="/assets/css/faq.css">\n' if '<details' in body else '') +
                ('<link rel="stylesheet" href="/assets/css/lv-carousel.css">\n<script src="/assets/js/lv-carousel.js" defer></script>\n'
                 if 'data-lv-carousel' in body else '') +
