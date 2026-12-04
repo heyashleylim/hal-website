@@ -299,7 +299,7 @@ links still go to WordPress until go-live (phase 5).
 - **Sales pages linked to a product**: `GET /api/shop?action=product&slug=…` (`api/_lib/shop/public-price.js`, pure;
   CDN 30 s; draft/add-on-only 404; a promotion not started shows its start only, never its prices) is read by
   `site/assets/js/shop-price.js`: a section with `data-shop-product="<slug>"` and `data-shop="price|compare|saving|
-  plan-first|plan-monthly|plan-payments|plan-total|plan-compare|plan-saving|ends|countdown"` (`data-shop-format="man"` for 만 원; on `ends`, `"long"` = "12월 8일 화요일 KST 자정", Alex 2026-12-04), `data-shop-show="promo|
+  plan-first|plan-monthly|plan-payments|plan-total|plan-compare|plan-saving|ends|countdown"` (`data-shop-format="man"` for 만 원; on `ends`, `"long"` = "12월 8일(화) 자정", Alex 2026-12-04), `data-shop-show="promo|
   no-promo|open|plan"`, `data-shop-href="full|instalment"` (markup documented at the top of the script). The HTML keeps
   the prices it was written with (no JS, or the request fails); the script switches at the promotion's end by itself.
   gen.py adds the script when a page has `data-shop-product=`. /lifeartist's price section is linked to `lifeartist`

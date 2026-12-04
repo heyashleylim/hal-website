@@ -11,7 +11,7 @@
  *   data-shop="plan-saving"   plan-compare − plan total         data-shop="ends"         the promotion's last day
  *   data-shop="countdown"     <b data-u="d|h|m|s"> to the promotion's end (hidden without one)
  *   data-shop-cur="usd"       dollars instead of won            data-shop-option="<key>" a pricing option's prices
- *   data-shop-format="man"    "50만 원" (whole 만 only); on "ends": "datetime" adds the time, "long" = "12월 8일 화요일 KST 자정"          data-shop-text="{} 할인"  the value inside a text
+ *   data-shop-format="man"    "50만 원" (whole 만 only); on "ends": "datetime" adds the time, "long" = "12월 8일(화) 자정"          data-shop-text="{} 할인"  the value inside a text
  *   data-shop-show="promo" | "no-promo" | "open" | "plan"   shown only while a promotion runs / doesn't / the product is
  *                             on sale / its instalment plan is sold
  *   data-shop-href="full" | "instalment"   the link becomes the checkout while that is on sale (else it is left as is)
@@ -37,13 +37,13 @@
     return money(n, cur);
   }
   // The promotion's last day: one that ends at 00:00 ended the day before (Seoul time).
-  // data-shop-format="long" (Alex, 2026-12-04): "12월 8일 화요일 KST 자정" for an end at 00:00, else "… KST 18:00".
+  // data-shop-format="long" (Alex, 2026-12-04): "12월 8일(화) 자정" for an end at 00:00, else "12월 8일(화) 18:00".
   function seoulDay(iso, withTime, long) {
     var d = new Date(Date.parse(iso) - 1000 + 9 * 3600 * 1000);
     if (long) {
       var end = new Date(Date.parse(iso) + 9 * 3600 * 1000);
       var at = end.getUTCHours() === 0 && end.getUTCMinutes() === 0 ? '자정' : ('0' + end.getUTCHours()).slice(-2) + ':' + ('0' + end.getUTCMinutes()).slice(-2);
-      return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 ' + DAYS[d.getUTCDay()] + '요일 KST ' + at;
+      return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일(' + DAYS[d.getUTCDay()] + ') ' + at;
     }
     var s = (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일(' + DAYS[d.getUTCDay()] + ')';
     if (withTime) s += ' ' + ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2);
