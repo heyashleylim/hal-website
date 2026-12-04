@@ -58,6 +58,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 .rvf__step+.rvf__step{margin-top:36px}
 .rvf.is-flow .rvf__step+.rvf__step{margin-top:0}
 .rvf__hint{margin:-6px 0 14px;line-height:1.6;word-break:keep-all}
+.rvf__note{font-size:14px;line-height:1.6;color:var(--ink-2);word-break:keep-all;margin:12px 0 0}
 .rvf textarea{min-height:180px}
 .rvf__send{margin-top:28px}
 .rvf.is-flow .rvf__send{display:none}
@@ -130,7 +131,8 @@ ${f.page.intro.map((p) => `      <p>${esc(p)}</p>`).join('\n')}
           <p class="err" id="rv-email-err" aria-live="polite"></p>
         </div>
         <label class="consent"><input type="checkbox" name="consent" value="1" id="rv-consent" required aria-describedby="rv-consent-err"><span>[필수] 후기 수집과 이용에 동의합니다. 자세한 내용은 <a href="/privacy-policy">개인정보처리방침</a>을 확인해 주세요.</span></label>
-        <label class="consent"><input type="checkbox" name="share" value="1" id="rv-share"><span>[선택] 제 후기를 이름을 가린 채(예: 김00) 소개하는 데 동의합니다.</span></label>
+        <p class="rvf__note">보내주신 후기는 이름을 가린 채(예: 김00) 소개될 수 있어요.</p>
+        <label class="consent"><input type="checkbox" name="full_name" value="1" id="rv-full-name"><span>[선택] 이름을 가리지 않고, 실명으로 소개되어도 괜찮아요.</span></label>
         <p class="err" id="rv-consent-err" aria-live="polite"></p>
         <div class="wlf__nav" hidden><span></span><button class="btn" type="button" data-next>시작하기 →</button></div>
       </fieldset>

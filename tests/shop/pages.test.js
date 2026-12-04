@@ -223,6 +223,18 @@ test('thank-you page: paid', () => {
   assert.ok(html.indexOf("history.replaceState") > 0);
 });
 
+test('thank-you page: no thank-you text and no receipt means no line and no link', () => {
+  for (const thanks of [undefined, '', '   ']) {
+    const html = page.completePage({ order, product: { ...product, content: { ...product.content, thanks } } });
+    assert.ok(!html.includes('class="co-thanks"'));
+    assert.ok(!html.includes(copy.complete.receipt));
+  }
+  // Only an https address becomes a link.
+  for (const receiptUrl of ['', 'http://ciderpay.com/r/1', 'ciderpay.com/r/1']) {
+    assert.ok(!page.completePage({ order, product, receiptUrl }).includes(copy.complete.receipt));
+  }
+});
+
 test('thank-you page: the purchase event is only offered once', () => {
   assert.equal(dataOf(page.completePage({ order: { ...order, tracked_at: '2026-11-11T03:01:00Z' }, product })).purchase, null);
 });

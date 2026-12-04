@@ -590,7 +590,7 @@ function kstDate(value) {
  * The page a buyer lands on after the payment page.
  *   order      the order row, or null (unknown token)
  *   product    its product (for the thank-you text and the "pay again" link)
- *   receiptUrl the provider's receipt for the payment, if any
+ *   receiptUrl CiderPay's card receipt (its csturl); linked only when it is an https address. PayPal emails its own.
  *   slow       true when the caller already waited and the payment is still unconfirmed (no-JavaScript reloads)
  *   plan       an instalment order's schedule (instalments.rowsOf): the next payment is shown
  */
@@ -612,7 +612,8 @@ function completePage({ order, product = null, items = [], receiptUrl = '', slow
 
   if (order.paid_at && !['refunded'].includes(order.status)) {
     const name = (order.billing || {}).name || '';
-    const thanks = (product && product.content && product.content.thanks) || c.thanksDefault;
+    // The product's own thank-you text; none written = no line at all.
+    const thanks = String((product && product.content && product.content.thanks) || '').trim();
     const unit = (n) => (order.currency === 'USD' ? n / 100 : n);
     const value = unit(order.total);
     // What was bought: the order's items (the product, then add-ons); an order without items is its product.
@@ -647,7 +648,7 @@ function completePage({ order, product = null, items = [], receiptUrl = '', slow
   })()}
   </dl>
   ${receiptUrl && /^https:\/\//.test(receiptUrl) ? `<p><a class="co-link" href="${esc(receiptUrl)}" target="_blank" rel="noopener noreferrer">${esc(c.receipt)}</a></p>` : ''}
-  <p class="co-thanks">${esc(thanks).replace(/\n/g, '<br>')}</p>
+  ${thanks ? `<p class="co-thanks">${esc(thanks).replace(/\n/g, '<br>')}</p>` : ''}
   <p class="co-quiet">${esc(c.contact)}</p>
 </section>`,
     });
