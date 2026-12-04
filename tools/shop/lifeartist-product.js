@@ -20,14 +20,14 @@ const { productInput } = require('../../api/_lib/admin/shop-products.js');
 const form = {
   name: '라이프 아티스트 2기',
   slug: 'lifeartist',
-  status: 'closed',                        // closed, not draft: /lifeartist reads its prices (and switches on 7 Dec) while its checkout stays shut; open it in the admin after the real-payment tests. A re-run keeps the status set in the admin.
+  status: 'closed',                        // closed, not draft: /lifeartist reads its prices (and switches when the promotion ends) while its checkout stays shut; open it in the admin after the real-payment tests. A re-run keeps the status set in the admin.
   price_krw: '2190000',                    // regular (pricing partial: crossed out during the early bird)
   instalment_first: '760000',              // 3회 분할 after the early bird: ₩760,000 × 3 = ₩2,280,000 (Alex, 2026-12-04)
   instalment_monthly: '760000',
   instalment_count: '2',
   // Early bird: ₩1,690,000 until 6 December (23:59:59) — the regular price is back at 00:00 on the 7th.
   promo_starts_at: '2026-12-02T00:00',
-  promo_ends_at: '2026-12-07T00:00',
+  promo_ends_at: '2026-12-09T00:00',     // last day 2026-12-08 (Alex moved it in the admin, 2026-12-04)
   promo: { label: '얼리버드', price_krw: '1690000', instalment_first: '590000', instalment_monthly: '590000' }, // early bird: ₩590,000 × 3
   // Cohort 1 had purchased_lifeartist_2026; this tag and its refund_/instalment_/cancelled_ tags exist in AC (2026-12-03).
   purchase_tag: 'purchased_lifeartist_2027',
