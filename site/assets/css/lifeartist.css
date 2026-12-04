@@ -110,7 +110,7 @@
 .la-pc__price small{font:500 19px/1 var(--la-body);color:var(--la-ink);margin-left:6px}
 .la-pc .la-pc__saving{margin-top:6px;font:500 19px/1.5 var(--la-body);color:var(--la-accent)}
 .la-pc .la-btn{min-height:52px;margin-top:28px;padding:11px 16px;border-radius:999px;font-size:18px}
-.la-pc .la-pc__note{margin-top:16px;font-size:14px;line-height:1.6;color:var(--la-muted)}
+.la-pc .la-pc__note{margin-top:16px;font-size:13px;line-height:1.6;color:var(--la-muted)}
 .la-pc .la-pc__secure{margin-top:12px;font-size:13px;line-height:1.5;color:var(--la-muted)}
 .la-pc__notice{width:100%;max-width:var(--la-price-w);margin:0 auto;padding:36px 32px;background:var(--la-soft);border-radius:28px;text-align:center;font-size:17px;line-height:1.7;color:var(--la-ink-2)}
 .la-pc__notice strong{font:500 21px/1.6 var(--la-body);color:var(--la-ink)}
