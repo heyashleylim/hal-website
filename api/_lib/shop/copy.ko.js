@@ -188,7 +188,6 @@ const copy = {
     amount: '결제 금액',
     date: '결제일',
     receipt: '영수증 보기',
-    thanksDefault: '함께하게 되어 기뻐요.',
     contact: `궁금한 점은 ${SUPPORT_EMAIL}으로 알려 주세요.`,
 
     pendingTitle: '결제를 확인하고 있어요',
