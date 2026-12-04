@@ -1139,23 +1139,9 @@ apply_overrides()
 for preview in MODES:
     body, css, nh = build(preview)
     localize_images(body, css)
-    # overrides.json "image_swap": {"<captured file>": "<file in site/assets/img/<page>/>"}: show another picture in its
-    # place (e.g. a new hero photo, Alex 2026-12-04), so regenerating keeps it. The value can also be
-    # {"file": "...", "shade": "<CSS gradient>"}: a background image then gets that gradient on top (text legibility).
-    shades_ = {}
-    for old_, new_ in OVR.get('image_swap', {}).items():
-        shade_ = new_.get('shade') if isinstance(new_, dict) else None
-        new_ = new_['file'] if isinstance(new_, dict) else new_
-        if not os.path.exists(os.path.join(SITE, 'assets', 'img', PAGE, new_)): sys.exit('overrides.json: image_swap file missing: %s' % new_)
-        hits_ = [u_ for u_, v_ in IMGMAP.items() if v_.endswith('/' + old_) or v_.endswith('/' + new_)]  # second mode: already swapped
-        if not hits_: sys.exit('overrides.json: image_swap: no captured image %s' % old_)
-        for u_ in hits_: IMGMAP[u_] = '/assets/img/%s/%s' % (PAGE, new_); IMGDIM.pop(u_, None)
-        if shade_: shades_['/assets/img/%s/%s' % (PAGE, new_)] = shade_
     body = re.sub(r'@@IMG:(.*?)@@', lambda m: IMGMAP.get(m.group(1), m.group(1)), body)
     body = re.sub(r'@@DIM:(.*?)@@', lambda m: (' width="%d" height="%d"' % IMGDIM[m.group(1)]) if m.group(1) in IMGDIM else '', body)
     css = re.sub(r'url\("?(https?://[^")]+)"?\)', lambda m: 'url("%s")' % IMGMAP.get(m.group(1), m.group(1)), css)
-    for img_, shade_ in shades_.items():
-        css = css.replace('background-image:url("%s")' % img_, 'background-image:%s,url("%s")' % (shade_, img_))
     out = os.path.join(SITE, 'preview', PAGE) if preview else os.path.join(SITE, PAGE)
     if DEBUG: out = os.path.join(SITE, '_debug', PAGE)
     os.makedirs(out, exist_ok=True)
