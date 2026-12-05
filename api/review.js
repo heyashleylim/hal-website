@@ -1,17 +1,20 @@
 /*
  * /api/review: the review form pages (/lifeartist/review, /nsmb/review) → the Students section of the admin.
  *
- *   POST /api/review   { form: 'lifeartist-2026', name, email, consent, full_name, answers: { <question key>: text }, website, t }
+ *   POST /api/review   { form: 'lifeartist-2026', name, email, consent, full_name, video, answers: { <question key>: text }, website, t }
  *                      ← { ok: true }  |  { ok: false, error: 'invalid', fields: [...] }  |  429 rate_limited
  *                      Without JavaScript the page posts a normal form (q_<question key> fields): the answer is then a
  *                      redirect to the form page's thanks/ (e.g. /nsmb/review/thanks), or a short page saying what's missing.
  *   Reviews are introduced with the name hidden (e.g. 김00), as the form says: a review sets the student's "may her
  *   words be used publicly?" to yes (name hidden) when nobody chose yet.
  *   full_name = she ticked that her full name may be shown instead (Alex, 2026-12-04): permission 'name'.
+ *   video = on forms that ask (forms.js page.ask_video: NSMB), she is open to a video interview (Alex, 2026-12-05):
+ *   ticked = 'yes', left unticked = 'no' (program_students.video_interview).
  *
  * Saved by api/_lib/students/reviews.js: her enrolment (program + cohort + email), one text per answer (a second
  * review from her keeps the first as an earlier version), and links to her ActiveCampaign contact and her other
- * enrolments. Nothing is sent to ActiveCampaign.
+ * enrolments. Then the form's ac_tag (review_submitted_nsmb / _lifeartist) is added to her AC contact, so the
+ * reminder emails can leave her out; if AC fails the review is still saved (logged, never shown to her).
  *
  * Spam protection: same-site requests only, a hidden honeypot field ("website"), a minimum fill time, and 10 reviews
  * per network per hour (review_requests keeps a keyed hash of the address, never the address itself).
@@ -100,7 +103,9 @@ module.exports = async function handler(req, res) {
     if (recent.n >= PER_HOUR) return reply(429, { ok: false, error: 'rate_limited' });
     await db.query(`INSERT INTO review_requests (ip_hash, form) VALUES ($1, $2)`, [hash, b.form]);
     await db.query(`DELETE FROM review_requests WHERE at < now() - interval '2 days'`);
-    await reviews.save({ form: b.form, name: b.name, email: b.email, answers: b.answers, fullName: Boolean(b.full_name), strict: true });
+    await reviews.save({ form: b.form, name: b.name, email: b.email, answers: b.answers, fullName: Boolean(b.full_name),
+      video: FORMS[b.form].page.ask_video ? Boolean(b.video) : undefined, strict: true });
+    try { await reviews.tagInAC(b.form, b.email, b.name); } catch (err) { console.error('review: AC tag failed:', err.message); }
     return reply(200, { ok: true });
   } catch (err) {
     if (err.problems) return reply(400, { ok: false, error: 'invalid', fields: err.problems });

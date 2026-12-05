@@ -94,7 +94,7 @@
             '<span class="vs">' + esc(s.occupation_en || s.occupation || '') + (s.age ? ' · ' + esc(s.age) : '') + '</span>' + (also ? '<span class="vs">Also: ' + also + '</span>' : '') + '</td>' +
           '<td>' + personaCell + '</td><td>' + ratingCell + '</td>' +
           '<td class="st-kinds">' + (s.kinds || []).map(function (k) { return S.SHORT[k]; }).join(' · ') + (s.untranslated ? ' <span class="badge badge--warn">' + s.untranslated + ' not translated</span>' : '') + '</td>' +
-          '<td>' + S.permission(s.permission) + '</td></tr>';
+          '<td>' + S.permission(s.permission) + (s.video_interview === 'yes' ? ' <span class="badge badge--info" title="Open to a video interview">🎥 Video</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>';
   }
 

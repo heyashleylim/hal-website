@@ -45,6 +45,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 .rvf__send{margin-top:28px}
 .rvf.is-flow .rvf__send{display:none}
 .consent+.consent{margin-top:10px}
+.rvf__note+.consent{margin-top:16px}
+.rvf__video{margin:14px 0 4px;word-break:keep-all}
 .rvf__saved{font-size:12.5px;color:var(--muted);margin-top:8px;min-height:1em}
 @media (max-width:767px){.wl-page{padding:28px var(--gutter) 48px}.wl-card{padding:30px 20px}.wl-card h1{font-size:22px}}
 </style>
@@ -66,14 +68,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <main class="wl-page" id="main">
   <div class="wl-card">
     <p class="wl-card__k">내성만방 후기</p>
-    <h1>내성만방 여정, 어떠셨나요?</h1>
+    <h1>내성만방과 함께한 12주, 어떠셨나요?</h1>
     <div class="wl-card__intro">
-      <p>12주 동안 경험한 변화와 마음을 편하게 들려주세요.</p>
-      <p>질문은 모두 8가지예요. 적어 주신 내용은 이 기기에 임시로 저장되니, 천천히 써 주셔도 괜찮아요.</p>
+      <p>그동안 경험한 변화와 마음을 편하게 들려주세요.</p>
+      <p>질문은 모두 8가지예요. 작성 중인 내용은 브라우저에 자동으로 저장되니, 천천히 써주셔도 괜찮아요.</p>
     </div>
     <!-- One review = name, email, then each answer. Posts to /api/review (api/review.js) → the admin's Students section.
          Written by tools/students/review-page.js from api/_lib/students/forms.js (nsmb): edit the questions there. -->
-    <form class="wlf rvf" data-review-flow data-form="nsmb" action="/api/review" method="post" novalidate>
+    <form class="wlf rvf" data-review-flow data-form="nsmb" data-saved-text="브라우저에 자동으로 저장됐어요." action="/api/review" method="post" novalidate>
       <input type="hidden" name="form" value="nsmb">
       <div class="wlf__progress" hidden aria-hidden="true"><span class="wlf__bar"><i></i></span><span class="wlf__count">1 / 9</span></div>
 
@@ -88,12 +90,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="field">
           <label for="rv-email">이메일 <span class="req" aria-hidden="true">*</span></label>
           <input id="rv-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="email@example.com" required aria-describedby="rv-email-err rv-email-hint">
-          <p class="wlf__hint" id="rv-email-hint">내성만방을 신청하실 때 사용한 이메일을 적어 주세요.</p>
+          <p class="wlf__hint" id="rv-email-hint">내성만방을 신청하실 때 사용한 이메일을 적어주세요.</p>
           <p class="err" id="rv-email-err" aria-live="polite"></p>
         </div>
-        <label class="consent"><input type="checkbox" name="consent" value="1" id="rv-consent" required aria-describedby="rv-consent-err"><span>[필수] 후기 수집과 이용에 동의합니다. 자세한 내용은 <a href="/privacy-policy">개인정보처리방침</a>을 확인해 주세요.</span></label>
-        <p class="rvf__note">보내주신 후기는 이름을 가린 채(예: 김00) 소개될 수 있어요.</p>
-        <label class="consent"><input type="checkbox" name="full_name" value="1" id="rv-full-name"><span>[선택] 이름을 가리지 않고, 실명으로 소개되어도 괜찮아요.</span></label>
+        <label class="consent"><input type="checkbox" name="consent" value="1" id="rv-consent" required aria-describedby="rv-consent-err"><span>[필수] 후기의 마케팅·홍보 활용에 동의합니다.</span></label>
+        <p class="rvf__note">보내주신 후기는 이름을 가린 채(예: 김○○) 마케팅·홍보 및 광고 목적으로 활용될 수 있어요. 본래 의미를 바꾸지 않는 범위에서 일부를 발췌하거나 다듬을 수 있습니다. 자세한 내용은 <a href="/privacy-policy">개인정보처리방침</a>을 확인해 주세요.</p>
+        <label class="consent"><input type="checkbox" name="full_name" value="1" id="rv-full-name"><span>[선택] 실명으로 소개되어도 괜찮아요.</span></label>
         <p class="err" id="rv-consent-err" aria-live="polite"></p>
         <div class="wlf__nav" hidden><span></span><button class="btn" type="button" data-next>시작하기 →</button></div>
       </fieldset>
@@ -111,32 +113,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="wlf__nav" hidden><button class="wlf__back" type="button">← 이전</button><button class="btn" type="button" data-next>다음 →</button></div>
         </fieldset>
         <fieldset class="wlf__step rvf__step" data-step="how_different">
-          <label class="wlf__q" for="rv-how_different"><span class="wlf__n">Q3</span>지금의 나는, 12주 전의 나와 비교해 무엇이 가장 달라졌나요?</label>
+          <label class="wlf__q" for="rv-how_different"><span class="wlf__n">Q3</span>지금의 나는, 12주 전의 나와 비교해 무엇이 가장 달라졌나요? 떠오르는 구체적인 장면이나 순간이 있다면 함께 적어주세요.</label>
           <textarea id="rv-how_different" name="q_how_different" rows="7" maxlength="10000" data-required aria-describedby="rv-how_different-err"></textarea>
           <p class="err" id="rv-how_different-err" aria-live="polite"></p>
           <div class="wlf__nav" hidden><button class="wlf__back" type="button">← 이전</button><button class="btn" type="button" data-next>다음 →</button></div>
         </fieldset>
-        <fieldset class="wlf__step rvf__step" data-step="recommend">
-          <label class="wlf__q" for="rv-recommend"><span class="wlf__n">Q4</span>그때의 나처럼 내성만방을 망설이고 있는 사람에게, 꼭 전하고 싶은 말이 있다면 자유롭게 적어주세요.</label>
-          <textarea id="rv-recommend" name="q_recommend" rows="7" maxlength="10000" data-required aria-describedby="rv-recommend-err"></textarea>
-          <p class="err" id="rv-recommend-err" aria-live="polite"></p>
-          <div class="wlf__nav" hidden><button class="wlf__back" type="button">← 이전</button><button class="btn" type="button" data-next>다음 →</button></div>
-        </fieldset>
         <fieldset class="wlf__step rvf__step" data-step="worth_it">
-          <label class="wlf__q" for="rv-worth_it"><span class="wlf__n">Q5</span>내성만방은 시간, 에너지, 비용을 들일 만큼 가치 있는 여정이었나요?</label>
+          <label class="wlf__q" for="rv-worth_it"><span class="wlf__n">Q4</span>내성만방은 시간, 에너지, 비용을 들일 만큼 가치 있는 여정이었나요? 그렇게 느끼신 이유도 함께 들려주세요.</label>
           <textarea id="rv-worth_it" name="q_worth_it" rows="7" maxlength="10000" data-required aria-describedby="rv-worth_it-err"></textarea>
           <p class="err" id="rv-worth_it-err" aria-live="polite"></p>
           <div class="wlf__nav" hidden><button class="wlf__back" type="button">← 이전</button><button class="btn" type="button" data-next>다음 →</button></div>
         </fieldset>
         <fieldset class="wlf__step rvf__step" data-step="best_part">
-          <label class="wlf__q" for="rv-best_part"><span class="wlf__n">Q6</span>내성만방에서 특히 가장 좋았던 점, 혹은 가장 크게 도움이 되었던 부분은 무엇이었나요?</label>
+          <label class="wlf__q" for="rv-best_part"><span class="wlf__n">Q5</span>내성만방에서 가장 좋았던 점, 혹은 가장 크게 도움이 되었던 부분은 무엇이었나요?</label>
           <textarea id="rv-best_part" name="q_best_part" rows="7" maxlength="10000" data-required aria-describedby="rv-best_part-err"></textarea>
           <p class="err" id="rv-best_part-err" aria-live="polite"></p>
           <div class="wlf__nav" hidden><button class="wlf__back" type="button">← 이전</button><button class="btn" type="button" data-next>다음 →</button></div>
         </fieldset>
+        <fieldset class="wlf__step rvf__step" data-step="recommend">
+          <label class="wlf__q" for="rv-recommend"><span class="wlf__n">Q6</span>그때의 나처럼 내성만방을 망설이고 있는 사람에게, 꼭 전하고 싶은 말이 있다면 자유롭게 적어주세요.</label>
+          <textarea id="rv-recommend" name="q_recommend" rows="7" maxlength="10000" data-required aria-describedby="rv-recommend-err"></textarea>
+          <p class="err" id="rv-recommend-err" aria-live="polite"></p>
+          <div class="wlf__nav" hidden><button class="wlf__back" type="button">← 이전</button><button class="btn" type="button" data-next>다음 →</button></div>
+        </fieldset>
         <fieldset class="wlf__step rvf__step" data-step="improve">
           <label class="wlf__q" for="rv-improve"><span class="wlf__n">Q7</span>더 좋아질 수 있는 점이 있다면 무엇일까요?</label>
-          <textarea id="rv-improve" name="q_improve" rows="7" maxlength="10000" data-required aria-describedby="rv-improve-err"></textarea>
+          <p class="wlf__hint rvf__hint" id="rv-improve-hint">이 답변은 외부에 공개되지 않아요. 솔직하게 적어주세요.</p>
+          <textarea id="rv-improve" name="q_improve" rows="7" maxlength="10000" data-required aria-describedby="rv-improve-err rv-improve-hint"></textarea>
           <p class="err" id="rv-improve-err" aria-live="polite"></p>
           <div class="wlf__nav" hidden><button class="wlf__back" type="button">← 이전</button><button class="btn" type="button" data-next>다음 →</button></div>
         </fieldset>
@@ -144,6 +147,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <label class="wlf__q" for="rv-final_thoughts"><span class="wlf__n">Q8 · 선택</span>💌 마지막으로 남기고 싶은 말이 있다면?</label>
           <textarea id="rv-final_thoughts" name="q_final_thoughts" rows="7" maxlength="10000" aria-describedby="rv-final_thoughts-err"></textarea>
           <p class="err" id="rv-final_thoughts-err" aria-live="polite"></p>
+          <label class="consent rvf__video"><input type="checkbox" name="video" value="1" id="rv-video"><span>[선택] 🎥 내 이야기를 짧은 영상 인터뷰로도 나눠볼 의향이 있어요. 함께해 주실 분께는 애슐리가 따로 연락드릴게요.</span></label>
           <div class="wlf__nav" hidden><button class="wlf__back" type="button">← 이전</button><button class="btn" type="button" data-next>후기 보내기</button></div>
         </fieldset>
 

@@ -47,6 +47,7 @@
   /* Draft in this browser */
   function collect() {
     var d = { name: field('name').value, email: field('email').value, full_name: field('full_name').checked, step: current, answers: {} };
+    if (field('video')) d.video = field('video').checked;  // only on forms that ask (NSMB)
     order.slice(1).forEach(function (k) { d.answers[k] = field('q_' + k).value; });
     return d;
   }
@@ -54,7 +55,7 @@
   function saveDraft() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      try { localStorage.setItem(KEY, JSON.stringify(collect())); if (saved) saved.textContent = '이 기기에 임시 저장됐어요.'; } catch (e) {}
+      try { localStorage.setItem(KEY, JSON.stringify(collect())); if (saved) saved.textContent = root.getAttribute('data-saved-text') || '이 기기에 임시 저장됐어요.'; } catch (e) {}
     }, 400);
   }
   function loadDraft() {
@@ -64,6 +65,7 @@
       field('name').value = d.name || '';
       field('email').value = d.email || '';
       field('full_name').checked = !!d.full_name;  // an old draft's "share" meant name hidden: never ticks this
+      if (field('video')) field('video').checked = !!d.video;
       Object.keys(d.answers || {}).forEach(function (k) { var t = field('q_' + k); if (t) t.value = d.answers[k]; });
       return Math.min(Math.max(0, d.step | 0), order.length - 1);
     } catch (e) { return 0; }
@@ -116,7 +118,7 @@
     msg.textContent = '';
     fetch(root.getAttribute('action'), {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ form: formKey, name: d.name.trim(), email: d.email.trim(), consent: true, full_name: d.full_name, answers: d.answers,
+      body: JSON.stringify({ form: formKey, name: d.name.trim(), email: d.email.trim(), consent: true, full_name: d.full_name, video: d.video, answers: d.answers,
         website: field('website').value, t: startedAt })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (res) {

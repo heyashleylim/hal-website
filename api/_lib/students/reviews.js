@@ -8,8 +8,9 @@
  * - Each answer is a student text (kind 'review', question_key). An unchanged answer is left alone; a changed one is
  *   saved as a new version and the old one is kept (the database never lets a student's words be changed).
  * - She is linked to her ActiveCampaign contact by email, and her other enrolments (e.g. NSMB, where we have no email)
- *   to the same contact when exactly one of them has her name and the contact bought that program. Nothing is
- *   sent to ActiveCampaign.
+ *   to the same contact when exactly one of them has her name and the contact bought that program.
+ * - tagInAC (form page only, not the CSV import): adds the form's ac_tag to her ActiveCampaign contact (Alex,
+ *   2026-12-05), creating the contact with her email and name when AC doesn't have it. Nothing else goes to AC.
  */
 const db = require('../db.js');
 const { form, MAX_ANSWER } = require('./forms.js');
@@ -151,6 +152,11 @@ async function save(input, { source } = {}) {
     await db.query(`UPDATE program_students SET permission = $2, updated_at = now() WHERE id = $1 AND permission IN ('unknown', 'yes', 'name') AND permission <> $2`,
       [student.id, input.fullName ? 'name' : 'yes']);
   }
+  // Video interview (Alex, 2026-12-05): only forms that ask send `video`; her latest review decides.
+  if (typeof input.video === 'boolean') {
+    await db.query(`UPDATE program_students SET video_interview = $2, updated_at = now() WHERE id = $1 AND video_interview <> $2`,
+      [student.id, input.video ? 'yes' : 'no']);
+  }
   return { student_id: student.id, sheet_row: student.sheet_row, cohort, created: student.created, texts, contact_id: contact ? contact.id : null, linked };
 }
 
@@ -193,4 +199,18 @@ function fromCsv(formKey, records) {
   }));
 }
 
-module.exports = { save, clean, parseCsv, fromCsv, cohortFromTags };
+
+// The form's ActiveCampaign tag on her contact (found by email; created with her name when AC doesn't have her).
+// `client` is api/_lib/ac.js (a stand-in in the tests). Throws on failure: the caller decides what that means.
+async function tagInAC(formKey, email, name, client = require('../ac.js')) {
+  const tag = form(formKey).ac_tag;
+  if (!tag) return null;
+  const mail = String(email || '').trim().toLowerCase();
+  if (!EMAIL.test(mail)) return null;
+  const found = await client.findContactByEmail(mail);
+  const id = found ? found.id : await client.syncContact({ email: mail, firstName: String(name || '').trim().slice(0, 100) });
+  await client.addTag(id, tag, { description: 'Sent the review form (hal-website)' });
+  return tag;
+}
+
+module.exports = { save, clean, parseCsv, fromCsv, cohortFromTags, tagInAC };

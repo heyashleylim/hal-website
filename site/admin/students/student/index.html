@@ -156,6 +156,7 @@
           '<label>Alternate persona <select name="persona_alt">' + personaOptions(s.persona_alt, 'None') + '</select></label>' : '') +
           '<label>Strength <select name="rating">' + options([[5, '5 · hero'], [4, '4 · strong'], [3, '3 · adequate'], [2, '2 · single lines only'], [1, '1 · unusable']], s.rating, 'No rating') + '</select></label>' +
           '<label>May her words be used publicly? <select name="permission">' + options(Object.keys(S.PERMISSION).map(function (k) { return [k, S.PERMISSION[k]]; }), s.permission) + '</select></label>' +
+          '<label>Video interview? <select name="video_interview">' + options(Object.keys(S.VIDEO).map(function (k) { return [k, S.VIDEO[k]]; }), s.video_interview) + '</select></label>' +
           '<label class="row-edit__wide">Why this decision <input name="decided_note" maxlength="2000" value="' + esc(s.decided_note || '') + '"></label>' +
           '<label class="row-edit__wide">Note <textarea name="note" rows="2" maxlength="5000">' + esc(s.note || '') + '</textarea></label>' +
         '</div><p class="admin-actions" style="margin-top:12px"><button data-tip="Save the persona, strength, permission and notes of this student" class="btn-sm" type="submit">Save</button><span class="muted" id="decision-out" role="status"></span></p></form>' +
@@ -198,7 +199,7 @@
     if (f.id === 'decision') {
       var out = document.getElementById('decision-out');
       Admin.say(out, 'Saving…');
-      Admin.post('program-student-save', { id: id, persona: f.persona ? f.persona.value : undefined, persona_alt: f.persona_alt ? f.persona_alt.value : undefined, rating: f.rating.value, permission: f.permission.value, decided_note: f.decided_note.value, note: f.note.value })
+      Admin.post('program-student-save', { id: id, persona: f.persona ? f.persona.value : undefined, persona_alt: f.persona_alt ? f.persona_alt.value : undefined, rating: f.rating.value, permission: f.permission.value, video_interview: f.video_interview.value, decided_note: f.decided_note.value, note: f.note.value })
         .then(function () { return load(); }).then(function () { Admin.say(document.getElementById('decision-out'), 'Saved.'); })
         .catch(function (err) { Admin.say(out, err.message, true); });
     } else if (f.id === 'find-contact') {

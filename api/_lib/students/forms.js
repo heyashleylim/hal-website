@@ -12,6 +12,8 @@ const FORMS = {
   'lifeartist-2026': {
     program: 'lifeartist',
     cohort: 1,
+    // added to her ActiveCampaign contact when she sends the form page (Alex, 2026-12-05), so reminder emails can skip her
+    ac_tag: 'review_submitted_lifeartist',
     title: 'Life Artist 2026 review',
     title_ko: '라이프 아티스트 2026 후기',
     page: {
@@ -79,20 +81,32 @@ const FORMS = {
     ],
     csv: { name: 'Name', email: 'Email Address', submitted_at: 'created_at' },
   },
-  // The questions of the NSMB review form as cohort 10 answered them (in their testimonials, with the export's
-  // column names), Alex 2026-11-25. No hints were found: add them here when Ashley has them.
+  // The NSMB review form: cohort 10's questions (from their testimonials, with the export's column names), Alex
+  // 2026-11-25; reworded and reordered 2026-12-05.
   'nsmb': {
     program: 'nsmb',
     cohort: 'tags',
+    ac_tag: 'review_submitted_nsmb',
     title: 'NSMB review',
     title_ko: '내성만방 후기',
     page: {
       path: 'nsmb/review',
-      heading: '내성만방 여정, 어떠셨나요?',
-      intro: ['12주 동안 경험한 변화와 마음을 편하게 들려주세요.'],
-      email_hint: '내성만방을 신청하실 때 사용한 이메일을 적어 주세요.',
+      // page copy from Alex, 2026-12-05
+      heading: '내성만방과 함께한 12주, 어떠셨나요?',
+      intro: ['그동안 경험한 변화와 마음을 편하게 들려주세요.'],
+      save_note: '질문은 모두 {n}가지예요. 작성 중인 내용은 브라우저에 자동으로 저장되니, 천천히 써주셔도 괜찮아요.',
+      saved_text: '브라우저에 자동으로 저장됐어요.', // the note under the buttons after each change
+      email_hint: '내성만방을 신청하실 때 사용한 이메일을 적어주세요.',
+      consent: {
+        label: '[필수] 후기의 마케팅·홍보 활용에 동의합니다.',
+        note: '보내주신 후기는 이름을 가린 채(예: 김○○) 마케팅·홍보 및 광고 목적으로 활용될 수 있어요. 본래 의미를 바꾸지 않는 범위에서 일부를 발췌하거나 다듬을 수 있습니다. 자세한 내용은 개인정보처리방침을 확인해 주세요.',
+      },
+      full_name_label: '[선택] 실명으로 소개되어도 괜찮아요.',
       description: '내성만방 후기를 들려주세요.',
+      // optional tick on the last step: open to a video interview (Alex, 2026-12-05) → program_students.video_interview
+      ask_video: true,
     },
+    // Order and wording of 2026-12-05 (Alex). Keys and CSV columns are unchanged, so earlier answers keep their question.
     questions: [
       { key: 'life_before', csv: 'review-life-before-nsmb', required: true, short: 'Her life 12 weeks before',
         ko: '12주 전으로 돌아가 보세요. 그때의 일상은 어떤 모습이었나요?', en: 'Go back 12 weeks. What did your everyday life look like then?' },
@@ -100,16 +114,19 @@ const FORMS = {
         ko: '내성만방을 신청하기 전, 가장 망설였던 이유는 무엇이었나요? 그리고 그 망설임을 넘어서게 만든 결정적인 계기는요?',
         en: 'Before signing up for NSMB, what made you hesitate most? And what finally got you past it?' },
       { key: 'how_different', csv: 'review-how-different-now', required: true, short: 'What changed most',
-        ko: '지금의 나는, 12주 전의 나와 비교해 무엇이 가장 달라졌나요?', en: 'Compared with yourself 12 weeks ago, what has changed most?' },
+        ko: '지금의 나는, 12주 전의 나와 비교해 무엇이 가장 달라졌나요? 떠오르는 구체적인 장면이나 순간이 있다면 함께 적어주세요.',
+        en: 'Compared with yourself 12 weeks ago, what has changed most? If a specific scene or moment comes to mind, please describe it too.' },
+      { key: 'worth_it', csv: 'review-nsmb-worth-it', required: true, short: 'Was it worth the time, energy and money',
+        ko: '내성만방은 시간, 에너지, 비용을 들일 만큼 가치 있는 여정이었나요? 그렇게 느끼신 이유도 함께 들려주세요.',
+        en: 'Was NSMB a journey worth the time, energy and money you put in? Please tell us why you feel that way.' },
+      { key: 'best_part', csv: 'review_best_about_nsmb', required: true, short: 'The best part',
+        ko: '내성만방에서 가장 좋았던 점, 혹은 가장 크게 도움이 되었던 부분은 무엇이었나요?', en: 'What did you like most about NSMB, or what helped you most?' },
       { key: 'recommend', csv: 'review-recommend-friend', required: true, short: 'Her message to someone hesitating',
         ko: '그때의 나처럼 내성만방을 망설이고 있는 사람에게, 꼭 전하고 싶은 말이 있다면 자유롭게 적어주세요.',
         en: 'If someone is hesitating about NSMB the way you once did, what would you most like to tell them?' },
-      { key: 'worth_it', csv: 'review-nsmb-worth-it', required: true, short: 'Was it worth the time, energy and money',
-        ko: '내성만방은 시간, 에너지, 비용을 들일 만큼 가치 있는 여정이었나요?', en: 'Was NSMB a journey worth the time, energy and money you put in?' },
-      { key: 'best_part', csv: 'review_best_about_nsmb', required: true, short: 'The best part',
-        ko: '내성만방에서 특히 가장 좋았던 점, 혹은 가장 크게 도움이 되었던 부분은 무엇이었나요?', en: 'What did you like most about NSMB, or what helped you most?' },
       { key: 'improve', csv: 'review_advice_better_nsmb', required: true, short: 'What could be better',
-        ko: '더 좋아질 수 있는 점이 있다면 무엇일까요?', en: 'What could be better?' },
+        ko: '더 좋아질 수 있는 점이 있다면 무엇일까요?', hint: '이 답변은 외부에 공개되지 않아요. 솔직하게 적어주세요.',
+        en: 'What could be better? (This answer is never made public.)' },
       { key: 'final_thoughts', csv: 'review-final-thoughts', required: false, short: 'Last words',
         ko: '💌 마지막으로 남기고 싶은 말이 있다면?', en: 'Anything else you’d like to say?' },
     ],

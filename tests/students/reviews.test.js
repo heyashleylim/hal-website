@@ -53,14 +53,22 @@ for (const [key, form] of Object.entries(FORMS)) {
       assert.match(html, new RegExp(`id="rv-${q.key}"[^>]*${q.required ? 'data-required' : ''}`));
     }
     // Name hidden by default, said on the page; the optional tick allows the full name (Alex, 2026-12-04).
-    assert.ok(html.includes('이름을 가린 채(예: 김00) 소개될 수 있어요'), 'name-hidden notice');
+    assert.match(html, /이름을 가린 채\(예: 김(00|○○)\)/, 'name-hidden notice');
     assert.match(html, /<input type="checkbox" name="full_name" value="1" id="rv-full-name">/);
     assert.doesNotMatch(html, /name="share"/);
+    // The video-interview tick only on forms that ask, on the last step (Alex, 2026-12-05).
+    if (form.page.ask_video) assert.match(html, /<input type="checkbox" name="video" value="1" id="rv-video">/);
+    else assert.doesNotMatch(html, /name="video"/);
     assert.match(html, /GTM-MK4FNWNV/);
     assert.match(html, /name="robots" content="noindex"/);
     assert.ok(fs.existsSync(path.join(__dirname, '../../site', form.page.path, 'thanks', 'index.html')), 'thanks page');
   });
 }
+
+test('the NSMB form asks about a video interview, Life Artist does not', () => {
+  assert.equal(FORMS.nsmb.page.ask_video, true);
+  assert.ok(!FORMS['lifeartist-2026'].page.ask_video);
+});
 
 test('NSMB reviews take the cohort from her highest purchase tag', () => {
   assert.equal(cohortFromTags(['purchased_nsmb_3_202311', 'purchased_nsmb_11_202609', 'purchased_lifeartist_2026'], 'nsmb'), 11);
@@ -81,4 +89,22 @@ test('question labels for the admin are keyed by program and question', () => {
   const l = questionLabels();
   assert.equal(l['lifeartist:why_continue'].n, 1);
   assert.equal(l['lifeartist:final_thoughts'].n, 9);
+});
+
+test('tagInAC: adds the form tag to her AC contact, creating the contact only when AC lacks her', async () => {
+  const { tagInAC } = require('../../api/_lib/students/reviews.js');
+  const calls = [];
+  const client = (known) => ({
+    findContactByEmail: async (e) => { calls.push(['find', e]); return known ? { id: '7' } : null; },
+    syncContact: async (c) => { calls.push(['create', c.email, c.firstName]); return '9'; },
+    addTag: async (id, tag) => { calls.push(['tag', id, tag]); },
+  });
+  assert.equal(await tagInAC('nsmb', ' Kim@Example.com ', '김지연', client(true)), 'review_submitted_nsmb');
+  assert.deepEqual(calls, [['find', 'kim@example.com'], ['tag', '7', 'review_submitted_nsmb']]);
+  calls.length = 0;
+  assert.equal(await tagInAC('lifeartist-2026', 'new@example.com', '이수진', client(false)), 'review_submitted_lifeartist');
+  assert.deepEqual(calls, [['find', 'new@example.com'], ['create', 'new@example.com', '이수진'], ['tag', '9', 'review_submitted_lifeartist']]);
+  calls.length = 0;
+  assert.equal(await tagInAC('nsmb', 'not-an-email', 'x', client(true)), null);
+  assert.deepEqual(calls, []);
 });

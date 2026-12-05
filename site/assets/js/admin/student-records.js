@@ -20,6 +20,7 @@ window.StudentRecords = (function () {
     return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || (a < b ? -1 : a > b ? 1 : 0);
   }
   var PERMISSION = { unknown: 'Not asked', ask: 'Ask first', yes: 'May be used (name hidden)', name: 'May be used with full name', no: 'Do not use' };
+  var VIDEO = { unknown: 'Not asked', yes: 'Open to it', no: 'Not this time' };  // review form tick (migration 028)
   var CONFIDENCE = { H: 'high', M: 'medium', L: 'low' };
 
   function round(r) { return ROUNDS[r] || r; }
@@ -133,6 +134,6 @@ window.StudentRecords = (function () {
     return 'Review · ' + (q ? 'Q' + q.n + ' · ' + q.short : questionKey);
   }
   return { programName: programName, textLabel: textLabel, goodFor: goodFor, catsIn: catsIn, noteBlock: noteBlock, removedBlock: removedBlock,
-    removeButton: removeButton, bindCards: bindCards, sensitiveBadge: sensitiveBadge, KINDS: KINDS, SHORT: SHORT, ROUNDS: ROUNDS, PERMISSION: PERMISSION, CONFIDENCE: CONFIDENCE, round: round, roundShort: roundShort, byRound: byRound,
+    removeButton: removeButton, bindCards: bindCards, sensitiveBadge: sensitiveBadge, KINDS: KINDS, SHORT: SHORT, ROUNDS: ROUNDS, PERMISSION: PERMISSION, VIDEO: VIDEO, CONFIDENCE: CONFIDENCE, round: round, roundShort: roundShort, byRound: byRound,
     persona: persona, stars: stars, permission: permission, name: name, bilingual: bilingual };
 })();

@@ -31,6 +31,7 @@ const PERSONAS = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
 const KINDS = ['sales_call_form', 'sales_call', 'onboarding', 'testimonial', 'video_testimonial', 'review'];
 const TESTIMONIAL_KINDS = ['testimonial', 'video_testimonial', 'review'];
 const PERMISSIONS = ['unknown', 'ask', 'yes', 'name', 'no'];  // name = may be used with her full name
+const VIDEO = ['unknown', 'yes', 'no'];  // open to a video interview (migration 028)
 // "Good for" categories of a snippet (migration 015), in the order the admin lists them.
 const USE_CATS = {
   before: 'Before: pain & struggles',
@@ -62,7 +63,7 @@ const SAME_PERSON = (a, b) => `${b}.id <> ${a}.id AND ((${a}.contact_id IS NOT N
 const LIST = `
   SELECT p.id, p.program, sp.name AS program_name, sp.name_ko AS program_name_ko, sp.position AS program_position, coalesce(sp.personas, false) AS has_personas,
          p.cohort, p.sheet_row, p.name, p.name_en, p.occupation, p.occupation_en, p.age, p.email, p.persona, p.persona_alt,
-         p.rating, p.permission, p.contact_id, p.same_as, p.note,
+         p.rating, p.permission, p.video_interview, p.contact_id, p.same_as, p.note,
          -- her persona from another program (Life Artist students: their NSMB persona)
          (SELECT q.persona FROM program_students q WHERE ${SAME_PERSON('p', 'q')} AND q.persona IS NOT NULL ORDER BY q.id LIMIT 1) AS other_persona,
          coalesce((SELECT json_agg(json_build_object('id', q.id, 'program', q.program, 'cohort', q.cohort) ORDER BY q.program, q.cohort)
@@ -234,6 +235,10 @@ const actions = {
     if ('permission' in input) {
       if (!PERMISSIONS.includes(input.permission)) throw userError('unknown permission value');
       set('permission', input.permission);
+    }
+    if ('video_interview' in input) {
+      if (!VIDEO.includes(input.video_interview)) throw userError('unknown video interview value');
+      set('video_interview', input.video_interview);
     }
     if ('note' in input) set('note', text(input.note, { max: 5000, label: 'note' }));
     if ('contact_id' in input) {
