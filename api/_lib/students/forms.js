@@ -100,7 +100,7 @@ const FORMS = {
       mark_required: true, // a red * after each required question and the consent (Alex, 2026-12-05)
       email_hint: '내성만방을 신청하실 때 사용한 이메일을 적어주세요.',
       consent: {
-        label: '후기의 마케팅·홍보 활용에 동의합니다.',
+        label: '[필수] 후기의 마케팅·홍보 활용에 동의합니다.',
         note: '보내주신 후기는 이름을 가린 채(예: 김○○) 마케팅·홍보 및 광고 목적으로 활용될 수 있어요. 본래 의미를 바꾸지 않는 범위에서 일부를 발췌하거나 다듬을 수 있습니다. 자세한 내용은 개인정보처리방침을 확인해 주세요.',
       },
       full_name_label: '[선택] 실명으로 소개되어도 괜찮아요.',

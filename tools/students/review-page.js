@@ -65,6 +65,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 .rvf.is-flow .rvf__send{display:none}
 .consent+.consent{margin-top:10px}
 .rvf__note+.consent{margin-top:16px}
+.rvf .field+.consent{margin-top:28px}  /* more room between the email hint and the consent checkbox (Alex, 2026-12-05) */
+.consent+.err{margin:4px 0 0 30px}  /* the consent error sits right under its checkbox, lined up with its text */
 .rvf__video{margin:14px 0 4px;word-break:keep-all}
 .rvf__saved{font-size:12.5px;color:var(--muted);margin-top:8px;min-height:1em}
 @media (max-width:767px){.wl-page{padding:28px var(--gutter) 48px}.wl-card{padding:30px 20px}.wl-card h1{font-size:22px}}
@@ -143,9 +145,9 @@ ${f.page.intro.map((p) => `      <p>${esc(p)}</p>`).join('\n')}
           <p class="err" id="rv-email-err" aria-live="polite"></p>
         </div>
         <label class="consent"><input type="checkbox" name="consent" value="1" id="rv-consent" required aria-describedby="rv-consent-err"><span>${f.page.consent ? esc(f.page.consent.label) + (f.page.mark_required ? REQ : '') : '[필수] 후기 수집과 이용에 동의합니다. 자세한 내용은 <a href="/privacy-policy">개인정보처리방침</a>을 확인해 주세요.'}</span></label>
+        <p class="err" id="rv-consent-err" aria-live="polite"></p>
         <p class="rvf__note">${f.page.consent ? linkPolicy(esc(f.page.consent.note)) : '보내주신 후기는 이름을 가린 채(예: 김00) 소개될 수 있어요.'}</p>
         <label class="consent"><input type="checkbox" name="full_name" value="1" id="rv-full-name"><span>${esc(f.page.full_name_label || '[선택] 이름을 가리지 않고, 실명으로 소개되어도 괜찮아요.')}</span></label>
-        <p class="err" id="rv-consent-err" aria-live="polite"></p>
         <div class="wlf__nav" hidden><span></span><button class="btn" type="button" data-next>시작하기 →</button></div>
       </fieldset>
 ${steps}
