@@ -58,7 +58,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 .rvf__step+.rvf__step{margin-top:36px}
 .rvf.is-flow .rvf__step+.rvf__step{margin-top:0}
 .rvf__hint{margin:-6px 0 14px;line-height:1.6;word-break:keep-all}
-.rvf__note{font-size:14px;line-height:1.6;color:var(--ink-2);word-break:keep-all;margin:12px 0 0}
+.rvf__note{font-size:14px;line-height:1.6;color:var(--ink-2);word-break:keep-all;margin:4px 0 0}
+.rvf .req{color:var(--accent)}
 .rvf textarea{min-height:180px}
 .rvf__send{margin-top:28px}
 .rvf.is-flow .rvf__send{display:none}
@@ -89,6 +90,9 @@ function chrome() {
 }
 
 // "개인정보처리방침" in a consent note becomes the link to the privacy policy (the text in forms.js stays plain).
+// The red "required" star, as on the name and email labels (decorative: the inputs carry required / data-required; &nbsp; keeps it on the line of the last word).
+const REQ = '&nbsp;<span class="req" aria-hidden="true">*</span>';
+
 const linkPolicy = (html) => html.replace('개인정보처리방침', '<a href="/privacy-policy">개인정보처리방침</a>');
 
 function formPage(key, f, { header, footer }) {
@@ -97,7 +101,7 @@ function formPage(key, f, { header, footer }) {
     const hintId = `rv-${q.key}-hint`;
     return `
         <fieldset class="wlf__step rvf__step" data-step="${q.key}">
-          <label class="wlf__q" for="rv-${q.key}"><span class="wlf__n">Q${i + 1}${q.required ? '' : ' · 선택'}</span>${esc(q.ko)}</label>` +
+          <label class="wlf__q" for="rv-${q.key}"><span class="wlf__n">Q${i + 1}${q.required ? '' : ' · 선택'}</span>${esc(q.ko)}${q.required && f.page.mark_required ? REQ : ''}</label>` +
       (q.hint ? `
           <p class="wlf__hint rvf__hint" id="${hintId}">${esc(q.hint)}</p>` : '') + `
           <textarea id="rv-${q.key}" name="q_${q.key}" rows="7" maxlength="10000"${q.required ? ' data-required' : ''} aria-describedby="rv-${q.key}-err${q.hint ? ' ' + hintId : ''}"></textarea>
@@ -112,15 +116,15 @@ function formPage(key, f, { header, footer }) {
 
 <main class="wl-page" id="main">
   <div class="wl-card">
-    <p class="wl-card__k">${esc(f.title_ko)}</p>
-    <h1>${esc(f.page.heading)}</h1>
+${f.page.eyebrow === false ? '' : `    <p class="wl-card__k">${esc(f.title_ko)}</p>
+`}    <h1>${esc(f.page.heading)}</h1>
     <div class="wl-card__intro">
 ${f.page.intro.map((p) => `      <p>${esc(p)}</p>`).join('\n')}
       <p>${esc((f.page.save_note || '질문은 모두 {n}가지예요. 적어 주신 내용은 이 기기에 임시로 저장되니, 천천히 써 주셔도 괜찮아요.').replace('{n}', f.questions.length))}</p>
     </div>
     <!-- One review = name, email, then each answer. Posts to /api/review (api/review.js) → the admin's Students section.
          Written by tools/students/review-page.js from api/_lib/students/forms.js (${key}): edit the questions there. -->
-    <form class="wlf rvf" data-review-flow data-form="${key}"${f.page.saved_text ? ` data-saved-text="${esc(f.page.saved_text)}"` : ''} action="/api/review" method="post" novalidate>
+    <form class="wlf rvf" data-review-flow data-form="${key}"${f.page.saved_text !== undefined ? ` data-saved-text="${esc(f.page.saved_text)}"` : ''} action="/api/review" method="post" novalidate>
       <input type="hidden" name="form" value="${key}">
       <div class="wlf__progress" hidden aria-hidden="true"><span class="wlf__bar"><i></i></span><span class="wlf__count">1 / ${n}</span></div>
 
@@ -138,7 +142,7 @@ ${f.page.intro.map((p) => `      <p>${esc(p)}</p>`).join('\n')}
           <p class="wlf__hint" id="rv-email-hint">${esc(f.page.email_hint)}</p>
           <p class="err" id="rv-email-err" aria-live="polite"></p>
         </div>
-        <label class="consent"><input type="checkbox" name="consent" value="1" id="rv-consent" required aria-describedby="rv-consent-err"><span>${f.page.consent ? esc(f.page.consent.label) : '[필수] 후기 수집과 이용에 동의합니다. 자세한 내용은 <a href="/privacy-policy">개인정보처리방침</a>을 확인해 주세요.'}</span></label>
+        <label class="consent"><input type="checkbox" name="consent" value="1" id="rv-consent" required aria-describedby="rv-consent-err"><span>${f.page.consent ? esc(f.page.consent.label) + (f.page.mark_required ? REQ : '') : '[필수] 후기 수집과 이용에 동의합니다. 자세한 내용은 <a href="/privacy-policy">개인정보처리방침</a>을 확인해 주세요.'}</span></label>
         <p class="rvf__note">${f.page.consent ? linkPolicy(esc(f.page.consent.note)) : '보내주신 후기는 이름을 가린 채(예: 김00) 소개될 수 있어요.'}</p>
         <label class="consent"><input type="checkbox" name="full_name" value="1" id="rv-full-name"><span>${esc(f.page.full_name_label || '[선택] 이름을 가리지 않고, 실명으로 소개되어도 괜찮아요.')}</span></label>
         <p class="err" id="rv-consent-err" aria-live="polite"></p>

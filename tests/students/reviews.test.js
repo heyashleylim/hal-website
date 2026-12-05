@@ -45,7 +45,7 @@ for (const [key, form] of Object.entries(FORMS)) {
     const html = fs.readFileSync(path.join(__dirname, '../../site', form.page.path, 'index.html'), 'utf8');
     assert.match(html, new RegExp(`data-form="${key}"`));
     const unescape = (x) => x.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-    const asked = [...html.matchAll(/<label class="wlf__q" for="rv-([a-z_]+)"><span class="wlf__n">[^<]*<\/span>([^<]*)<\/label>/g)].map((m) => [m[1], unescape(m[2])]);
+    const asked = [...html.matchAll(/<label class="wlf__q" for="rv-([a-z_]+)"><span class="wlf__n">[^<]*<\/span>([^<]*)(?:&nbsp;<span class="req" aria-hidden="true">\*<\/span>)?<\/label>/g)].map((m) => [m[1], unescape(m[2])]);
     assert.deepEqual(asked, form.questions.map((q) => [q.key, q.ko]));
     for (const q of form.questions) {
       if (q.hint) assert.ok(unescape(html).includes(q.hint), `hint of ${q.key}`);

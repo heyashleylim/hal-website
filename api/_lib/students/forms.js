@@ -95,10 +95,12 @@ const FORMS = {
       heading: '내성만방과 함께한 12주, 어떠셨나요?',
       intro: ['그동안 경험한 변화와 마음을 편하게 들려주세요.'],
       save_note: '질문은 모두 {n}가지예요. 작성 중인 내용은 브라우저에 자동으로 저장되니, 천천히 써주셔도 괜찮아요.',
-      saved_text: '브라우저에 자동으로 저장됐어요.', // the note under the buttons after each change
+      saved_text: '', // no note under the buttons after each change (Alex, 2026-12-05)
+      eyebrow: false, // no "내성만방 후기" above the heading (Alex, 2026-12-05)
+      mark_required: true, // a red * after each required question and the consent (Alex, 2026-12-05)
       email_hint: '내성만방을 신청하실 때 사용한 이메일을 적어주세요.',
       consent: {
-        label: '[필수] 후기의 마케팅·홍보 활용에 동의합니다.',
+        label: '후기의 마케팅·홍보 활용에 동의합니다.',
         note: '보내주신 후기는 이름을 가린 채(예: 김○○) 마케팅·홍보 및 광고 목적으로 활용될 수 있어요. 본래 의미를 바꾸지 않는 범위에서 일부를 발췌하거나 다듬을 수 있습니다. 자세한 내용은 개인정보처리방침을 확인해 주세요.',
       },
       full_name_label: '[선택] 실명으로 소개되어도 괜찮아요.',

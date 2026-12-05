@@ -55,7 +55,7 @@
   function saveDraft() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      try { localStorage.setItem(KEY, JSON.stringify(collect())); if (saved) saved.textContent = root.getAttribute('data-saved-text') || '이 기기에 임시 저장됐어요.'; } catch (e) {}
+      try { localStorage.setItem(KEY, JSON.stringify(collect())); if (saved) saved.textContent = root.hasAttribute('data-saved-text') ? root.getAttribute('data-saved-text') : '이 기기에 임시 저장됐어요.'; } catch (e) {}
     }, 400);
   }
   function loadDraft() {
