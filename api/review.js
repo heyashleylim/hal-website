@@ -15,6 +15,7 @@
  * review from her keeps the first as an earlier version), and links to her ActiveCampaign contact and her other
  * enrolments. Then the form's ac_tag (review_submitted_nsmb / _lifeartist) is added to her AC contact, so the
  * reminder emails can leave her out; if AC fails the review is still saved (logged, never shown to her).
+ * Then a Telegram message (api/_lib/students/notify.js: name, program, ticks, admin link; never her answers or email).
  *
  * Spam protection: same-site requests only, a hidden honeypot field ("website"), a minimum fill time, and 10 reviews
  * per network per hour (review_requests keeps a keyed hash of the address, never the address itself).
@@ -23,6 +24,7 @@ const crypto = require('node:crypto');
 const db = require('./_lib/db.js');
 const reviews = require('./_lib/students/reviews.js');
 const { FORMS } = require('./_lib/students/forms.js');
+const notify = require('./_lib/students/notify.js');
 
 const MIN_FILL_MS = 5000;
 const PER_HOUR = 10;
@@ -103,9 +105,11 @@ module.exports = async function handler(req, res) {
     if (recent.n >= PER_HOUR) return reply(429, { ok: false, error: 'rate_limited' });
     await db.query(`INSERT INTO review_requests (ip_hash, form) VALUES ($1, $2)`, [hash, b.form]);
     await db.query(`DELETE FROM review_requests WHERE at < now() - interval '2 days'`);
-    await reviews.save({ form: b.form, name: b.name, email: b.email, answers: b.answers, fullName: Boolean(b.full_name),
-      video: FORMS[b.form].page.ask_video ? Boolean(b.video) : undefined, strict: true });
+    const video = FORMS[b.form].page.ask_video ? Boolean(b.video) : undefined;
+    const saved = await reviews.save({ form: b.form, name: b.name, email: b.email, answers: b.answers, fullName: Boolean(b.full_name),
+      video, strict: true });
     try { await reviews.tagInAC(b.form, b.email, b.name); } catch (err) { console.error('review: AC tag failed:', err.message); }
+    await notify.reviewSubmitted(FORMS[b.form], saved, { name: b.name, fullName: Boolean(b.full_name), video });
     return reply(200, { ok: true });
   } catch (err) {
     if (err.problems) return reply(400, { ok: false, error: 'invalid', fields: err.problems });

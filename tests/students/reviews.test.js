@@ -108,3 +108,25 @@ test('tagInAC: adds the form tag to her AC contact, creating the contact only wh
   assert.equal(await tagInAC('nsmb', 'not-an-email', 'x', client(true)), null);
   assert.deepEqual(calls, []);
 });
+
+test('Telegram message for a new review: name, program, ticks and admin link, never email or answers', async () => {
+  const notify = require('../../api/_lib/students/notify.js');
+  const nsmb = FORMS.nsmb;
+  const saved = { student_id: 42, cohort: 11, texts: { added: 6, new_version: 0, unchanged: 0 } };
+  assert.equal(notify.reviewText(nsmb, saved, { name: ' 김지연 ', video: true, fullName: false }, 'https://www.ashleylim.com'),
+    '📝 New review: 내성만방 후기 (cohort 11)\n김지연\n🎥 Open to a video interview\nhttps://www.ashleylim.com/admin/students/student?id=42');
+  assert.match(notify.reviewText(nsmb, { ...saved, texts: { added: 0, new_version: 3, unchanged: 3 } }, { name: 'A', fullName: true }, null),
+    /^📝 Updated review: .*\nA\n🪪 Full name may be shown$/);
+
+  const sent = [];
+  const fetchImpl = async (url, opts) => { sent.push(JSON.parse(opts.body)); return { ok: true }; };
+  const env = { TELEGRAM_BOT_TOKEN: '123456:' + 'a'.repeat(35), TELEGRAM_CHAT_IDS: '-100111', TELEGRAM_REVIEW_CHAT_IDS: '-100222', VERCEL_ENV: 'production' };
+  assert.equal(await notify.reviewSubmitted(nsmb, saved, { name: '김지연', email: 'kim@example.com' }, { env, fetchImpl }), 1);
+  assert.equal(sent[0].chat_id, '-100222');
+  assert.ok(!sent[0].text.includes('kim@example.com'));
+  sent.length = 0;
+  await notify.reviewSubmitted(nsmb, saved, { name: '김지연' }, { env: { ...env, TELEGRAM_REVIEW_CHAT_IDS: '' }, fetchImpl });
+  assert.equal(sent[0].chat_id, '-100111');
+  // a failing Telegram never throws
+  assert.equal(await notify.reviewSubmitted(nsmb, saved, { name: 'x' }, { env, fetchImpl: async () => { throw new Error('down'); } }), 1);
+});

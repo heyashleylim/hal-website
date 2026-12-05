@@ -16,17 +16,19 @@ function botToken(env = process.env) {
 }
 
 // The chats to post to: numeric ids (groups are negative) or @channel names; anything else is ignored.
-function chats(env = process.env) {
-  return String(env.TELEGRAM_CHAT_IDS || '').split(',').map((c) => c.trim()).filter((c) => /^-?\d{3,}$|^@[A-Za-z0-9_]{5,}$/.test(c));
+// `list` = another env var's value (e.g. TELEGRAM_REVIEW_CHAT_IDS for the review alerts); default TELEGRAM_CHAT_IDS.
+function chats(env = process.env, list = env.TELEGRAM_CHAT_IDS) {
+  return String(list || '').split(',').map((c) => c.trim()).filter((c) => /^-?\d{3,}$|^@[A-Za-z0-9_]{5,}$/.test(c));
 }
 
 const configured = (env = process.env) => Boolean(botToken(env) && chats(env).length);
 
-async function send(text, { fetchImpl = fetch, env = process.env } = {}) {
+// `chatIds`: post to these chats instead of TELEGRAM_CHAT_IDS (a comma-separated string, like the env var).
+async function send(text, { fetchImpl = fetch, env = process.env, chatIds } = {}) {
   const token = botToken(env);
   if (!token) return 0;
   const message = (config.isProduction(env) ? '' : '[TEST] ') + text;
-  const results = await Promise.allSettled(chats(env).map(async (chat) => {
+  const results = await Promise.allSettled(chats(env, chatIds == null ? env.TELEGRAM_CHAT_IDS : chatIds).map(async (chat) => {
     const res = await fetchImpl(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chat, text: message.slice(0, 4000), disable_web_page_preview: true }),
@@ -35,7 +37,7 @@ async function send(text, { fetchImpl = fetch, env = process.env } = {}) {
     // Never log the address: it holds the bot token.
     if (res && res.ok === false) throw new Error(`Telegram answered HTTP ${res.status} for chat ${chat}`);
   }));
-  for (const r of results) if (r.status === 'rejected') console.error('shop: Telegram alert failed', r.reason && r.reason.message);
+  for (const r of results) if (r.status === 'rejected') console.error('Telegram alert failed', r.reason && r.reason.message);
   return results.length;
 }
 
